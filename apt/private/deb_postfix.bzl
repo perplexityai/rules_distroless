@@ -25,7 +25,6 @@ def deb_postfix(name, srcs, outs, mergedusr = False, **kwargs):
         Label("@coreutils_toolchains//:resolved_toolchain"),
         Label("@zstd_toolchains//:resolved_toolchain"),
     ]
-    tools = []
 
     # If mergedusr, then rewrite paths to hoist bins/libs from / of the fs to /usr counterpart.
     # Be careful with this option as it assumes that /usr/ is mounted as one filesystem.
@@ -38,36 +37,24 @@ def deb_postfix(name, srcs, outs, mergedusr = False, **kwargs):
     # https://salsa.debian.org/md/usrmerge/-/tree/master/debian?ref_type=heads
     if mergedusr:
         toolchains = [Label("@bsd_tar_toolchains//:resolved_toolchain")]
-        tools.append("@ape//ape:awk")
-        apply = """\
-            # bsdtar reads the end of input as "no", so compute all answers first.
-            # A failure inside a process substitution would drop entries silently.
-            answers="$$(
-                $(BSDTAR_BIN) -tvf "$$data_file" | $(location @ape//ape:awk) '{
-                    ORS=""
-                    keep="y"
-                    if (substr($$1, 1, 1) == "d" && (\\
-                            $$9 == "./bin/" ||\\
-                            $$9 == "./sbin/" ||\\
-                            $$9 == "./lib/" ||\\
-                            $$9 == "./lib32/" ||\\
-                            $$9 == "./lib64/" ||\\
-                            $$9 == "./libx32/" \\
-                        )) {
-                        keep="n"
-                    }
-                    for (j=0; j<31; j++) print keep
-                }'
-            )"
 
-            $(BSDTAR_BIN) --confirmation --gzip --options 'gzip:!timestamp' -cf "$$layer" \
+        # An empty replacement leaves the entry out. These directories are
+        # symlinks to their counterparts in /usr on a merged system.
+        apply = """\
+            $(BSDTAR_BIN) --gzip --options 'gzip:!timestamp' -cf "$$layer" \
+            -s "#^\\./bin/\\$$##" \
+            -s "#^\\./sbin/\\$$##" \
+            -s "#^\\./lib/\\$$##" \
+            -s "#^\\./lib32/\\$$##" \
+            -s "#^\\./lib64/\\$$##" \
+            -s "#^\\./libx32/\\$$##" \
             -s "#^\\./bin/\\(.\\)#./usr/bin/\\1#" \
             -s "#^\\./sbin/\\(.\\)#./usr/sbin/\\1#" \
             -s "#^\\./lib/\\(.\\)#./usr/lib/\\1#" \
             -s "#^\\./lib32/\\(.\\)#./usr/lib32/\\1#" \
             -s "#^\\./lib64/\\(.\\)#./usr/lib64/\\1#" \
             -s "#^\\./libx32/\\(.\\)#./usr/libx32/\\1#" \
-            "@$$data_file" 2<<<"$$answers"
+            "@$$data_file"
         """
 
     native.genrule(
@@ -99,6 +86,5 @@ def deb_postfix(name, srcs, outs, mergedusr = False, **kwargs):
         %s
         """ % apply,
         toolchains = toolchains,
-        tools = tools,
         **kwargs
     )
