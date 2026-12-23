@@ -106,6 +106,7 @@ def resolve_installs(resolver, glock, installs, report_progress):
                     arch,
                     install.suites,
                     install.mergedusr,
+                    install.include_transitive,
                     False,
                 ))
 
@@ -115,7 +116,7 @@ def resolve_installs(resolver, glock, installs, report_progress):
         if i == _ITERATION_MAX:
             fail("apt.install exhausted, please file a bug")
 
-        (dependency_set_name, name, version, arch, suites, mergedusr, is_transitive_dependency) = resolution_queue.pop()
+        (dependency_set_name, name, version, arch, suites, mergedusr, include_transitive, is_transitive_dependency) = resolution_queue.pop()
 
         report_progress("Resolving %s:%s" % (name, arch))
 
@@ -124,7 +125,7 @@ def resolve_installs(resolver, glock, installs, report_progress):
             name = name,
             version = version,
             arch = arch,
-            include_transitive = True,
+            include_transitive = include_transitive,
             suites = suites,
         )
 
@@ -161,7 +162,10 @@ def resolve_installs(resolver, glock, installs, report_progress):
 
         pkg_short_key = lockfile.short_package_key(package, arch)
 
-        already_resolved[pkg_short_key] = True
+        # A package that was resolved without its dependencies still needs them if
+        # another one depends on it.
+        if include_transitive:
+            already_resolved[pkg_short_key] = True
 
         for dep in dependencies:
             glock.add_package(dep, arch)
@@ -174,6 +178,7 @@ def resolve_installs(resolver, glock, installs, report_progress):
                     arch,
                     suites,
                     mergedusr,
+                    True,
                     True,
                 ))
             glock.add_package_dependency(package, dep, arch)

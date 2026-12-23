@@ -87,5 +87,40 @@ def _default_architectures_test(ctx):
 
 default_architectures_test = unittest.make(_default_architectures_test)
 
+def _include_transitive_test(ctx):
+    env = unittest.begin(ctx)
+
+    suites = {
+        "stable": (["amd64"], [
+            _package("app", "amd64", depends = "libfoo"),
+            _package("libfoo", "amd64", depends = "libbar"),
+            _package("libbar", "amd64"),
+        ]),
+    }
+
+    glock = _resolve(suites, [_install(["app"], include_transitive = False)])
+    asserts.equals(env, ["/stable/app:amd64=1.0"], glock.packages().keys())
+    asserts.equals(env, [], glock.packages()["/stable/app:amd64=1.0"]["depends_on"])
+
+    # The order in which a package is requested with and without its
+    # dependencies does not matter.
+    installs = [
+        _install(["app"]),
+        _install(["libfoo"], dependency_set = "other", include_transitive = False),
+    ]
+    for order in [installs, reversed(installs)]:
+        packages = _resolve(suites, order).packages()
+        asserts.equals(env, 3, len(packages))
+        asserts.equals(
+            env,
+            ["/stable/libbar:amd64=1.0"],
+            packages["/stable/libfoo:amd64=1.0"]["depends_on"],
+        )
+
+    return unittest.end(env)
+
+include_transitive_test = unittest.make(_include_transitive_test)
+
 def install_resolver_tests():
     default_architectures_test(name = _TEST_SUITE_PREFIX + "default_architectures")
+    include_transitive_test(name = _TEST_SUITE_PREFIX + "include_transitive")

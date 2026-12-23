@@ -628,7 +628,11 @@ install = tag_class(
         ),
         "dependency_set": attr.string(),
         "suites": attr.string_list(),
-        "include_transitive": attr.bool(default = True),
+        "include_transitive": attr.bool(
+            default = True,
+            doc = "Whether to also install the dependencies of the packages. " +
+                  "A package has them regardless if another `apt.install` in the build needs them.",
+        ),
         "mergedusr": attr.bool(default = False),
     },
 )
