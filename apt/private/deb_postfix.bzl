@@ -6,7 +6,7 @@ def deb_postfix(name, srcs, outs, mergedusr = False, **kwargs):
     apply = """
     case "$$data_file" in
         *data.tar.gz)
-            mv "$$data_file" "$$layer"
+            cat "$$data_file" > "$$layer"
         ;;
         *data.tar)
             (exec -a gzip $(ZSTD_BIN) -n) < "$$data_file" > "$$layer"

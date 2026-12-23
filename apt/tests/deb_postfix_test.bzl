@@ -1,5 +1,6 @@
 "tests for deb_postfix"
 
+load("@bazel_lib//lib:diff_test.bzl", "diff_test")
 load("//apt/private:deb_postfix.bzl", "deb_postfix")
 load("//distroless/tests:asserts.bzl", "assert_tar_listing")
 
@@ -219,4 +220,52 @@ cd "$$tmpdir"
 ./usr/local/bin/
 ./usr/local/bin/myapp
 """,
+    )
+
+    # Run without a sandbox, where an action can damage its real inputs.
+    native.genrule(
+        name = "_deb_postfix_gzip_local_data",
+        outs = ["gzip_local/data.tar.gz"],
+        cmd = """
+#!/usr/bin/env bash
+set -o pipefail -o errexit -o nounset
+
+tmpdir=$$(mktemp -d)
+bsdtar="$$(pwd)/$(BSDTAR_BIN)"
+out="$$(pwd)/$@"
+trap 'rm -rf "$$tmpdir"' EXIT
+
+mkdir -p "$$tmpdir/usr/bin"
+echo "executable" > "$$tmpdir/usr/bin/app"
+
+cd "$$tmpdir"
+"$$bsdtar" --gzip --options 'gzip:!timestamp' -cf "$$out" ./usr
+""",
+        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+    )
+
+    deb_postfix(
+        name = "_deb_postfix_gzip_local_layer",
+        srcs = [":_deb_postfix_gzip_local_data"],
+        outs = ["deb_postfix_gzip_local.tar.gz"],
+        local = True,
+    )
+
+    # Reads the input only after the layer has been built.
+    native.genrule(
+        name = "_deb_postfix_gzip_local_input_after",
+        srcs = [
+            ":_deb_postfix_gzip_local_data",
+            ":_deb_postfix_gzip_local_layer",
+        ],
+        outs = ["deb_postfix_gzip_local_input_after.tar.gz"],
+        cmd = "cat $(execpath :_deb_postfix_gzip_local_data) > $@",
+        local = True,
+    )
+
+    diff_test(
+        name = _TEST_SUITE_PREFIX + "gzip_keeps_input",
+        file1 = ":_deb_postfix_gzip_local_input_after",
+        file2 = ":_deb_postfix_gzip_local_layer",
+        timeout = "short",
     )
