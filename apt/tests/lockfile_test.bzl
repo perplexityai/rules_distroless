@@ -63,6 +63,7 @@ def _add_source_merges_architectures_test(ctx):
 add_source_merges_architectures_test = unittest.make(_add_source_merges_architectures_test)
 
 def lockfile_tests():
+    package_without_section_test(name = _TEST_SUITE_PREFIX + "package_without_section")
     package_source_urls_test(name = _TEST_SUITE_PREFIX + "package_source_urls")
     add_source_merges_architectures_test(name = _TEST_SUITE_PREFIX + "add_source_merges_architectures")
 
@@ -97,3 +98,23 @@ def _package_source_urls_test(ctx):
     return unittest.end(env)
 
 package_source_urls_test = unittest.make(_package_source_urls_test)
+
+# `Section` is optional, and third-party repositories often leave it out.
+def _package_without_section_test(ctx):
+    env = unittest.begin(ctx)
+    lock = lockfile.empty(struct())
+    package = {
+        "Architecture": "amd64",
+        "Dist": "stable",
+        "Filename": "pool/example_1_amd64.deb",
+        "Package": "example",
+        "Roots": ["https://example.org/apt"],
+        "SHA256": "abc",
+        "Size": "1",
+        "Version": "1",
+    }
+    lock.add_package(package)
+    asserts.equals(env, "", lock.packages()[lockfile.package_key(package)]["section"])
+    return unittest.end(env)
+
+package_without_section_test = unittest.make(_package_without_section_test)

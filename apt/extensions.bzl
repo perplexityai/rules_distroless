@@ -12,7 +12,7 @@ load("//apt/private:util.bzl", "util")
 load("//apt/private:version_constraint.bzl", "version_constraint")
 
 # https://wiki.debian.org/SupportedArchitectures
-ALL_SUPPORTED_ARCHES = ["armel", "armhf", "arm64", "i386", "amd64", "mips64el", "ppc64el", "x390x"]
+ALL_SUPPORTED_ARCHES = ["armel", "armhf", "arm64", "i386", "amd64", "mips64el", "ppc64el", "s390x"]
 
 ITERATION_MAX = 2147483646
 
@@ -56,7 +56,8 @@ def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_
             fail("No Packages index found in Release file for suite '{}', component '{}', arch '{}'".format(dist, comp, arch))
 
     if cached_format != None:
-        extensions = [(ext, cmd) for (ext, cmd) in extensions if ext == cached_format]
+        # The repository may have stopped serving the cached format.
+        extensions = [(ext, cmd) for (ext, cmd) in extensions if ext == cached_format] or extensions
 
     base_auth = _get_auth(mctx, urls)
     tokens = []
@@ -412,9 +413,9 @@ def _distroless_extension(mctx):
 
         if not package:
             suite_msg = " in suite(s) [%s]" % ", ".join(suites) if suites else ""
-            version_str = "".join(version)
+            version_msg = " at version `%s`" % "".join(version) if version else ""
             fail(
-                "\n\nUnable to locate package `%s` at version `%s` for %s%s. It may only exist for specific set of architectures or suites. \n" % (name, version_str, arch, suite_msg) +
+                "\n\nUnable to locate package `%s`%s for %s%s. It may only exist for specific set of architectures or suites. \n" % (name, version_msg, arch, suite_msg) +
                 "   1 - Ensure that the package is available for the specified architecture. \n" +
                 "   2 - Ensure that the specified version of the package is available for the specified architecture. \n" +
                 "   3 - Ensure that an apt.sources_list is added for the specified architecture.\n" +

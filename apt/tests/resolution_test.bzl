@@ -549,6 +549,28 @@ resolve_multiple_virtual_packages_test = unittest.make(_resolve_multiple_virtual
 
 _TEST_SUITE_PREFIX = "package_resolution/"
 
+# deb822 continuation lines may start with a tab as well as a space.
+def _parse_folded_fields_test(ctx):
+    env = unittest.begin(ctx)
+
+    for indent in [" ", "\t"]:
+        index = _make_index()
+        index.add_package(package = "foo")
+        index.add_package(package = "bar")
+        index.add_package(package = "app", depends = "foo,\n" + indent + "bar")
+
+        (_, dependencies, unmet, _) = index.resolution.resolve_all(
+            name = "app",
+            version = None,
+            arch = _test_arch,
+        )
+        asserts.equals(env, ["bar", "foo"], sorted([d["Package"] for d in dependencies]))
+        asserts.equals(env, [], unmet)
+
+    return unittest.end(env)
+
+parse_folded_fields_test = unittest.make(_parse_folded_fields_test)
+
 def resolution_tests():
     """Repository macro to create package resolution tests.
 
@@ -587,6 +609,7 @@ def resolution_tests():
         Depends: ruby
         ```
     """
+    parse_folded_fields_test(name = _TEST_SUITE_PREFIX + "parse_folded_fields")
     parse_depends_test(name = _TEST_SUITE_PREFIX + "parse_depends")
     resolve_optionals_test(name = _TEST_SUITE_PREFIX + "resolve_optionals")
     resolve_architecture_specific_packages_test(name = _TEST_SUITE_PREFIX + "resolve_architectures_specific")

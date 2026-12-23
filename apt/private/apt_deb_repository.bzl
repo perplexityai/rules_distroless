@@ -10,7 +10,7 @@ def _parse_repository(state, contents, roots, dist):
         for line in group.split("\n"):
             if line.strip() == "":
                 continue
-            if line[0] == " ":
+            if line[0] in [" ", "\t"]:
                 pkg[last_key] += "\n" + line
                 continue
 

@@ -51,7 +51,7 @@ def _add_package(lock, package, arch = None):
         "filename": package["Filename"],
         "urls": [root + "/" + package["Filename"] for root in package["Roots"]],
         "suite": package["Dist"],
-        "section": package["Section"],
+        "section": package.get("Section", ""),
         "size": int(package["Size"]),
         "depends_on": [],
     }
