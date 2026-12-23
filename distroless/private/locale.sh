@@ -15,6 +15,7 @@ shift 6
 # "$bsdtar" --older "0" -Uf $out @to.mtree
 
 tmp=$($coreutils mktemp -d)
+trap '"$coreutils" rm -rf "$tmp"' EXIT
 "$bsdtar" -xf "$package_path" $@ -C "$tmp"
 "$bsdtar" -cf - $@ --format=mtree --options '!gname,!uname,!sha1,!nlink,!time' "@$package_path" |
     $awk '{ print $0 " time='"$time"'" }' |

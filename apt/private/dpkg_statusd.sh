@@ -12,6 +12,7 @@ shift 6
 include=(--include "^./control$" --include "^./md5sums$")
 
 tmp=$($coreutils mktemp -d)
+trap '"$coreutils" rm -rf "$tmp"' EXIT
 "$bsdtar" -xf "$control_path" "${include[@]}" -C "$tmp"
 
 "$bsdtar" -cf - $@ --format=mtree "${include[@]}" --options '!gname,!uname,!sha1,!nlink,!time' "@$control_path" | \
