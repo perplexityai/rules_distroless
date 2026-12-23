@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         # Bazel versions used in BCR presubmit
-        bazel-version: [7.x, 8.x]
+        bazel-version: [7.x, 8.x, 9.x]
         os: [ubuntu-latest, macos-latest]
         workspace:
           - dir: "."
