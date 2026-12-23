@@ -11,6 +11,7 @@ shift 4;
 if [[ "$deduplicate" == "True" ]]; then
 
     mtree=$($coreutils mktemp)
+    trap '"$coreutils" rm -f "$mtree"' EXIT
 
     # List files in all archives and append to single column mtree.
     for arg in "$@"; do
@@ -44,9 +45,9 @@ if [[ "$deduplicate" == "True" ]]; then
         return "./" p
     }
     {
-        key = normalize($1)
+        # Paths may contain spaces, so use the whole line.
+        key = normalize($0)
         count[key]++
-        files[NR] = $1
         keys[NR] = key
     }
     END {
@@ -61,7 +62,6 @@ if [[ "$deduplicate" == "True" ]]; then
             fflush()
         }
     }' "$mtree")
-    $coreutils rm "$mtree"
 else
     # No deduplication, business as usual
     $bsdtar "$@"

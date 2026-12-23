@@ -199,3 +199,42 @@ cd "$$tmpdir"
 ./opt/app/lib/lib1.a
 """,
     )
+
+    # Paths that only differ after a space are different files.
+    native.genrule(
+        name = "_flatten_spaces_data",
+        outs = ["flatten_spaces.tar"],
+        cmd = """
+#!/usr/bin/env bash
+set -o pipefail -o errexit -o nounset
+
+tmpdir=$$(mktemp -d)
+bsdtar="$$(pwd)/$(BSDTAR_BIN)"
+out="$$(pwd)/$@"
+trap 'rm -rf "$$tmpdir"' EXIT
+
+mkdir -p "$$tmpdir/opt"
+echo "one" > "$$tmpdir/opt/release notes.txt"
+echo "two" > "$$tmpdir/opt/release plan.txt"
+
+cd "$$tmpdir"
+"$$bsdtar" -cf "$$out" ./opt
+""",
+        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+    )
+
+    flatten(
+        name = "_flatten_spaces_layer",
+        tars = [":_flatten_spaces_data"],
+        deduplicate = True,
+    )
+
+    assert_tar_listing(
+        name = _TEST_SUITE_PREFIX + "deduplicate_paths_with_spaces",
+        actual = ":_flatten_spaces_layer",
+        expected = """\
+./opt/
+./opt/release notes.txt
+./opt/release plan.txt
+""",
+    )
