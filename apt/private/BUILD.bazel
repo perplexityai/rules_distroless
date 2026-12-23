@@ -21,6 +21,17 @@ bzl_library(
 )
 
 bzl_library(
+    name = "install_resolver",
+    srcs = ["install_resolver.bzl"],
+    visibility = ["//apt:__subpackages__"],
+    deps = [
+        ":lockfile",
+        ":util",
+        ":version_constraint",
+    ],
+)
+
+bzl_library(
     name = "lockfile",
     srcs = ["lockfile.bzl"],
     visibility = ["//apt:__subpackages__"],

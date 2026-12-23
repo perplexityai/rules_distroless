@@ -6,13 +6,11 @@ load("//apt/private:auth.bzl", "get_auth")
 load("//apt/private:deb_archive.bzl", "host_zstd")
 load("//apt/private:deb_filemap.bzl", "deb_filemap")
 load("//apt/private:deb_import.bzl", "deb_import")
+load("//apt/private:install_resolver.bzl", "resolve_installs")
 load("//apt/private:lockfile.bzl", "lockfile")
 load("//apt/private:pgp.bzl", "pgp")
 load("//apt/private:translate_dependency_set.bzl", "check_template_variable_collision", "translate_dependency_set")
 load("//apt/private:util.bzl", "util")
-load("//apt/private:version_constraint.bzl", "version_constraint")
-
-ITERATION_MAX = 2147483646
 
 def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_format = None, hashes = None):
     """Initiate package index downloads with block=False.
@@ -326,152 +324,14 @@ def _distroless_extension(mctx):
     # of fact keys for the current sources, used below to prune stale facts.
     used_keys = _fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats)
 
-    sources = glock.sources()
     dependency_sets = glock.dependency_sets()
 
-    resolution_queue = []
-    already_resolved = {}
-    dependency_set_mergedusr = {}
-    package_repo_roots = {
-        False: {},
-        True: {},
-    }
-
-    for mod in mctx.modules:
-        for install in mod.tags.install:
-            if install.dependency_set:
-                current_mergedusr = dependency_set_mergedusr.get(install.dependency_set, False)
-                dependency_set_mergedusr[install.dependency_set] = current_mergedusr or install.mergedusr
-
-            for dep_constraint in install.packages:
-                constraint = version_constraint.parse_dep(dep_constraint)
-                architectures = constraint["arch"]
-                if not architectures:
-                    # For cases where architecture for the package is not specified we need
-                    # to first find out which source contains the package. in order to do
-                    # that we first need to resolve the package for amd64 architecture.
-                    # Once the repository is found, then resolve the package for all the
-                    # architectures the repository supports.
-                    package = resolver.resolve_package(
-                        name = constraint["name"],
-                        version = constraint["version"],
-                        arch = "amd64",
-                        suites = install.suites,
-                    )
-
-                    # If the package is not found then add the package
-                    # to the resolution_queue to let the resolver handle
-                    # the error messages.
-                    if not package:
-                        resolution_queue.append((
-                            install.dependency_set,
-                            constraint["name"],
-                            constraint["version"],
-                            "amd64",
-                            install.suites,
-                            install.mergedusr,
-                            False,
-                        ))
-                        continue
-
-                    source = sources[package["Dist"]]
-                    architectures = source["architectures"]
-
-                for arch in architectures:
-                    resolution_queue.append((
-                        install.dependency_set,
-                        constraint["name"],
-                        constraint["version"],
-                        arch,
-                        install.suites,
-                        install.mergedusr,
-                        False,
-                    ))
-
-    for i in range(0, ITERATION_MAX + 1):
-        if not len(resolution_queue):
-            break
-        if i == ITERATION_MAX:
-            fail("apt.install exhausted, please file a bug")
-
-        (dependency_set_name, name, version, arch, suites, mergedusr, is_transitive_dependency) = resolution_queue.pop()
-
-        mctx.report_progress("Resolving %s:%s" % (name, arch))
-
-        # TODO: Flattening approach of resolving dependencies has to change.
-        (package, dependencies, unmet_dependencies) = resolver.resolve_all(
-            name = name,
-            version = version,
-            arch = arch,
-            include_transitive = True,
-            suites = suites,
-        )
-
-        if not package:
-            suite_msg = " in suite(s) [%s]" % ", ".join(suites) if suites else ""
-            version_msg = " at version `%s`" % "".join(version) if version else ""
-            fail(
-                "\n\nUnable to locate package `%s`%s for %s%s. It may only exist for specific set of architectures or suites. \n" % (name, version_msg, arch, suite_msg) +
-                "   1 - Ensure that the package is available for the specified architecture. \n" +
-                "   2 - Ensure that the specified version of the package is available for the specified architecture. \n" +
-                "   3 - Ensure that an apt.sources_list is added for the specified architecture.\n" +
-                "   4 - If using suite constraints, ensure the package exists in the specified suite(s).",
-            )
-
-        if len(unmet_dependencies):
-            util.warning(
-                "Following dependencies could not be resolved for %s: %s (dependency set %s)" % (
-                    name,
-                    ",".join([up[0] for up in unmet_dependencies]),
-                    dependency_set_name,
-                ),
-            )
-
-        # Key every package by the architecture we are resolving for, not by the
-        # package's own `Architecture` field.
-        # For arch-specific packages these are the same.
-        # For `Architecture: all` packages this "expands" them into one entry per target architecture,
-        # so each carries its own arch-specific dependency closure instead of a single frozen one shared across arches.
-        # This solves the cases where an `Architecture: all` package depends on a per-architecture package
-        # (e.g. bullseye ucf: https://packages.debian.org/bullseye/ucf).
-        #
-        # TODO:
-        # Ensure following statements are true.
-        #  1- Package was resolved from a source that module listed explicitly.
-        #  2- Package resolution was skipped because some other module asked for this package.
-        #  3- 1) is enforced even if 2) is the case.
-        glock.add_package(package, arch)
-
-        package_key = lockfile.package_key(package, arch)
-        if not is_transitive_dependency:
-            package_repo_roots[mergedusr][package_key] = True
-
-        pkg_short_key = lockfile.short_package_key(package, arch)
-
-        already_resolved[pkg_short_key] = True
-
-        for dep in dependencies:
-            glock.add_package(dep, arch)
-            dep_key = lockfile.short_package_key(dep, arch)
-            if dep_key not in already_resolved:
-                resolution_queue.append((
-                    None,
-                    dep["Package"],
-                    ("=", dep["Version"]),
-                    arch,
-                    suites,
-                    mergedusr,
-                    True,
-                ))
-            glock.add_package_dependency(package, dep, arch)
-
-        # Add it to dependency set
-        if dependency_set_name:
-            dependency_set = dependency_sets.setdefault(dependency_set_name, {
-                "sets": {},
-            })
-            arch_set = dependency_set["sets"].setdefault(arch, {})
-            arch_set[pkg_short_key] = package["Version"]
+    (package_repo_roots, dependency_set_mergedusr) = resolve_installs(
+        resolver = resolver,
+        glock = glock,
+        installs = [install for mod in mctx.modules for install in mod.tags.install],
+        report_progress = mctx.report_progress,
+    )
 
     package_templates = []
     for mod in mctx.modules:
