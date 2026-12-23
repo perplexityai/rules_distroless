@@ -19,8 +19,8 @@ def assert_tar_mtree(name, actual, expected):
         name = actual_mtree,
         srcs = [actual],
         outs = ["_{}.mtree".format(name)],
-        cmd = "cat $(execpath {}) | $(BSDTAR_BIN) -cf $@ --format=mtree --options '!nlink' @-".format(actual),
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        cmd = "$(BSDTAR_BIN) -cf $@ --format=mtree --options '!nlink' @$(execpath {})".format(actual),
+        toolchains = [Label("@bsd_tar_toolchains//:resolved_toolchain")],
     )
 
     write_file(
@@ -59,8 +59,11 @@ def assert_tar_listing(name, actual, expected):
         name = actual_listing,
         srcs = [actual],
         outs = ["_{}.listing".format(name)],
-        cmd = "cat $(execpath {}) | $(BSDTAR_BIN) -tf - | sort > $@".format(actual),
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        cmd = "$(BSDTAR_BIN) -tf $(execpath {}) | LC_ALL=C $(COREUTILS_BIN) sort > $@".format(actual),
+        toolchains = [
+            Label("@bsd_tar_toolchains//:resolved_toolchain"),
+            Label("@coreutils_toolchains//:resolved_toolchain"),
+        ],
     )
 
     write_file(
@@ -74,7 +77,8 @@ def assert_tar_listing(name, actual, expected):
         name = expected_listing,
         srcs = [":" + expected_listing_raw],
         outs = ["_{}.expected".format(name)],
-        cmd = "sort $< > $@",
+        cmd = "LC_ALL=C $(COREUTILS_BIN) sort $< > $@",
+        toolchains = [Label("@coreutils_toolchains//:resolved_toolchain")],
     )
 
     diff_test(
@@ -95,16 +99,11 @@ def assert_jks_listing(name, actual, expected):
             "@rules_java//toolchains:current_java_runtime",
         ],
         outs = ["_{}.listing".format(name)],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-BINS=($(locations @rules_java//toolchains:current_java_runtime))
-KEYTOOL=$$(dirname $${BINS[1]})/keytool
-
-$$KEYTOOL -J-Duser.language=en -J-Duser.country=US -J-Duser.timezone=UTC \\
--list -rfc -keystore $(location %s) -storepass changeit > $@
+        cmd = """\
+$(JAVABASE)/bin/keytool -J-Duser.language=en -J-Duser.country=US -J-Duser.timezone=UTC \\
+    -list -rfc -keystore $(location %s) -storepass changeit > $@
 """ % actual,
+        toolchains = ["@rules_java//toolchains:current_java_runtime"],
     )
 
     diff_test(
