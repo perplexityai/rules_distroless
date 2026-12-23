@@ -1,8 +1,8 @@
 "apt extensions"
 
-load("@bazel_tools//tools/build_defs/repo:utils.bzl", "read_netrc", "read_user_netrc", "use_netrc")
 load("//apt/private:apt_deb_repository.bzl", "deb_repository")
 load("//apt/private:apt_dep_resolver.bzl", "dependency_resolver")
+load("//apt/private:auth.bzl", "get_auth")
 load("//apt/private:deb_filemap.bzl", "deb_filemap")
 load("//apt/private:deb_import.bzl", "deb_import")
 load("//apt/private:lockfile.bzl", "lockfile")
@@ -15,14 +15,6 @@ load("//apt/private:version_constraint.bzl", "version_constraint")
 ALL_SUPPORTED_ARCHES = ["armel", "armhf", "arm64", "i386", "amd64", "mips64el", "ppc64el", "s390x"]
 
 ITERATION_MAX = 2147483646
-
-def _get_auth(mctx, urls):
-    """Given the list of URLs obtain the correct auth dict."""
-    if "NETRC" in mctx.os.environ:
-        netrc = read_netrc(mctx, mctx.os.environ["NETRC"])
-    else:
-        netrc = read_user_netrc(mctx)
-    return use_netrc(netrc, urls, {})
 
 def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_format = None, hashes = None):
     """Initiate package index downloads with block=False.
@@ -59,7 +51,7 @@ def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_
         # The repository may have stopped serving the cached format.
         extensions = [(ext, cmd) for (ext, cmd) in extensions if ext == cached_format] or extensions
 
-    base_auth = _get_auth(mctx, urls)
+    base_auth = get_auth(mctx, urls)
     tokens = []
 
     for (url_idx, url) in enumerate(urls):

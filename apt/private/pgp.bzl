@@ -1,5 +1,6 @@
 "OpenPGP verification utilities for APT repositories"
 
+load(":auth.bzl", "get_auth")
 load(":util.bzl", "util")
 
 def _find_pgp_verifier(mctx):
@@ -194,6 +195,7 @@ def _download_and_verify_release(mctx, urls, dist, gpg_keys):
             url = in_release_url,
             output = in_release_path,
             allow_fail = True,
+            auth = get_auth(mctx, [in_release_url]),
         )
         if download.success:
             mctx.report_progress("Verifying InRelease signature using {}".format(verifier))
@@ -211,10 +213,10 @@ def _download_and_verify_release(mctx, urls, dist, gpg_keys):
         release_gpg_path = "inrelease/{}/{}/Release.gpg".format(dist, url_idx)
 
         mctx.report_progress("Downloading Release from {}".format(release_url))
-        dl_rel = mctx.download(url = release_url, output = release_path, allow_fail = True)
+        dl_rel = mctx.download(url = release_url, output = release_path, allow_fail = True, auth = get_auth(mctx, [release_url]))
         if dl_rel.success:
             mctx.report_progress("Downloading Release.gpg from {}".format(release_gpg_url))
-            dl_gpg = mctx.download(url = release_gpg_url, output = release_gpg_path, allow_fail = True)
+            dl_gpg = mctx.download(url = release_gpg_url, output = release_gpg_path, allow_fail = True, auth = get_auth(mctx, [release_gpg_url]))
             if dl_gpg.success:
                 mctx.report_progress("Verifying Release signature using {}".format(verifier))
                 ok, res = _verify_detached_release(mctx, verifier, keyring_args, release_gpg_path, release_path)

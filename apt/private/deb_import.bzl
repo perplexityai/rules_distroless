@@ -1,5 +1,6 @@
 "deb_import"
 
+load(":auth.bzl", "get_auth")
 load(":deb_archive.bzl", "control_archive", "data_archive", "host_bsdtar", "parse_verbose_listing", "with_hardlink_targets")
 load(":linker_script.bzl", "linker_script")
 load(":lockfile.bzl", "lockfile")
@@ -453,6 +454,7 @@ def _deb_import_impl(rctx):
     rctx.download_and_extract(
         url = rctx.attr.urls,
         sha256 = rctx.attr.sha256,
+        auth = get_auth(rctx, rctx.attr.urls),
     )
 
     # Rebuild the {file: canonical_name(dependency_repo)} index from each dependency's own filemap.
