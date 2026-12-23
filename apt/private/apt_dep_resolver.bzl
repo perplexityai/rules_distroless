@@ -54,8 +54,9 @@ def _resolve_virtual_package(state, name, version, arch, suites):
 
     if len(candidates) > 1:
         versions = {}
+        required = None
         for package in candidates:
-            # Return 'required' packages immediately since it is implicit that
+            # Prefer 'required' packages since it is implicit that
             # they should exist on a default debian install.
             # https://wiki.debian.org/Proposals/EssentialOnDiet.
             #
@@ -64,9 +65,21 @@ def _resolve_virtual_package(state, name, version, arch, suites):
             #  Depends: mawk | awk
             #
             # In the case of required packages, these defaults are not specified.
+            #
+            # Suites such as `-security` add newer builds of the same package.
+            # Take the newest, whatever the order of the sources.
             if "Priority" in package and package["Priority"] == "required":
-                return package
+                if not required:
+                    required = package
+                elif package["Package"] == required["Package"] and version_lib.gt(package["Version"], required["Version"]):
+                    required = package
             versions[package["Version"]] = package
+
+        if required:
+            # Several suites can carry this version. Pick the same copy as a
+            # lookup by name; otherwise one closure can contain both copies.
+            # That lookup misses if only a suite outside of `suites` is indexed.
+            return _resolve_real_package(state, required["Package"], ("=", required["Version"]), arch, suites) or required
 
         sortedversions = version_lib.sort(versions.keys(), reverse = True)
 
