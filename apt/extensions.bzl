@@ -128,16 +128,53 @@ def _resolve_downloads(mctx, zstd, tokens):
 {}
         """.format(len(failed_attempts), "\n".join(attempt_messages)))
 
-def _fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
+def _key_digests(mctx, gpg_keys):
+    """Returns a dict from each keyring label to the sha256 of the file."""
+    gpg_keys = {key: True for key in gpg_keys}.keys()
+    if not gpg_keys:
+        return {}
+
+    paths = [mctx.path(key) for key in gpg_keys]
+
+    # Bazel 8 and later do not watch the path of a label, and nothing else may
+    # read the keyring when all of its indices are pinned.
+    for path in paths:
+        mctx.watch(path)
+
+    coreutils = host_coreutils(mctx)
+    digests = {}
+    for (key, path) in zip(gpg_keys, paths):
+        result = mctx.execute([coreutils, "sha256sum", path])
+        if result.return_code != 0:
+            fail("Could not hash the keyring {}: {}".format(key, result.stderr))
+
+        # The line starts with a backslash if the path needs escaping.
+        digests[key] = result.stdout.split(" ")[0].removeprefix("\\")
+    return digests
+
+def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
     """Fetch all package indices in parallel, then parse them.
 
-    Returns the set (as a dict) of fact keys that belong to the current sources,
-    so the caller can prune stale facts left behind by previous URLs.
+    Args:
+        mctx: the module_ctx.
+        repo: a deb_repository with the sources. The indices are added to it.
+        glock: the lockfile, which holds the pinned index hashes.
+        snapshot_indices: dict to which the fact keys of snapshot indices are added.
+        formats: dict from fact key to the known index format. Updated in place.
+
+    Returns:
+        The set (as a dict) of fact keys that belong to the current sources,
+        so the caller can prune stale facts left behind by previous URLs.
     """
 
     # Resolving a label can restart the extension, and Bazel 7 crashes if that
     # happens while downloads are running. Do it before starting any.
     zstd = host_zstd(mctx)
+    key_digests = _key_digests(mctx, [
+        key
+        for (_, _, _, _, gpg_keys) in repo.sources().values()
+        for key in gpg_keys
+    ])
 
     pending = []
     seen = {}
@@ -169,7 +206,11 @@ def _fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         # redirects properly when a path contains "//"
         urls = [url.rstrip("/") for url in urls]
 
-        pkg_fact_key = util.index_fact_key(dist, component, architecture, "Packages", urls)
+        # A pinned hash is only as trustworthy as the check it passed when it was
+        # pinned. Separate the pins of unsigned sources, and the pins that were
+        # verified with other keyrings, so that those get verified again.
+        index_type = util.signed_index_type([key_digests[key] for key in gpg_keys])
+        pkg_fact_key = util.index_fact_key(dist, component, architecture, index_type, urls)
         used_keys[pkg_fact_key] = True
         if urls and all([util.is_snapshot_uri(url) for url in urls]):
             snapshot_indices[pkg_fact_key] = True
@@ -177,8 +218,11 @@ def _fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         # Check cached format info to avoid 404 warnings on subsequent runs
         cached_pkg_format = formats.get(pkg_fact_key)
 
+        # A snapshot does not change, so a pinned index needs no Release file.
+        # Its hash is checked by the download.
+        pinned = pkg_fact_key in snapshot_indices and glock.facts().get(pkg_fact_key)
         hashes = None
-        if gpg_keys:
+        if gpg_keys and not pinned:
             hashes = get_release_hashes(dist, urls, gpg_keys)
 
         # Pass 1: Initiate all downloads with block=False
@@ -327,7 +371,7 @@ def _distroless_extension(mctx):
 
     # Fetch all sources_list in parallel and parse them. `used_keys` is the set
     # of fact keys for the current sources, used below to prune stale facts.
-    used_keys = _fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats)
+    used_keys = fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats)
 
     dependency_sets = glock.dependency_sets()
 
@@ -574,6 +618,12 @@ The extension auto-detects `gpgv` or `sqv` (Sequoia PGP) on `PATH`:
 - Verifies `InRelease` clearsigned files (or `Release.gpg` detached signatures).
 - Extracts the verified `SHA256:` checksum table for package index files (`Packages.xz`, `Packages.gz`).
 - Passes SHA256 hashes to Bazel download actions to guarantee end-to-end repository integrity.
+
+The hashes of the indices of snapshot archives are pinned in the lockfile. While a
+pin is present, the index is downloaded by that hash and the `Release` signature is
+not checked again. A pin belongs to the content of the `gpg_keys` files that verified
+it, so replacing a keyring verifies the signature again. Pins of `allow_unsigned`
+sources are never used for a source that has `gpg_keys`.
 
 > **Keyring Formats**: Both binary OpenPGP keyrings (`.gpg` / `.kbx`) and ASCII-armored
 > keyrings (`.asc`) are supported. When using `gpgv`, ASCII-armored keyrings are

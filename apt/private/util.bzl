@@ -53,6 +53,12 @@ def _is_snapshot_uri(uri):
         return False
     return rest.split("/")[0] in _SNAPSHOT_DOMAINS
 
+def _signed_index_type(key_digests):
+    """The index type for `index_fact_key`, including which keyrings verify the index."""
+    if not key_digests:
+        return "Packages+unsigned"
+    return "Packages+signed-by=" + ",".join(sorted({digest: None for digest in key_digests}.keys()))
+
 def _index_fact_key(dist, component, architecture, index_type, urls):
     """Cache key for the integrity/format facts of a single package index.
 
@@ -161,6 +167,7 @@ util = struct(
     get_repo_name = _get_repo_name,
     is_snapshot_uri = _is_snapshot_uri,
     index_fact_key = _index_fact_key,
+    signed_index_type = _signed_index_type,
     prune_uncacheable_facts = _prune_uncacheable_facts,
     parse_release_file = _parse_release_file,
     glob_match = _glob_match,
