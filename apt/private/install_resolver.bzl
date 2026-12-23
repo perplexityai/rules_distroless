@@ -6,6 +6,49 @@ load(":version_constraint.bzl", "version_constraint")
 
 _ITERATION_MAX = 2147483646
 
+def _fail_not_found(name, version, arch, suites):
+    suite_msg = " in suite(s) [%s]" % ", ".join(suites) if suites else ""
+    version_msg = " at version `%s`" % "".join(version) if version else ""
+    fail(
+        "\n\nUnable to locate package `%s`%s for %s%s. It may only exist for specific set of architectures or suites. \n" % (name, version_msg, arch, suite_msg) +
+        "   1 - Ensure that the package is available for the specified architecture. \n" +
+        "   2 - Ensure that the specified version of the package is available for the specified architecture. \n" +
+        "   3 - Ensure that an apt.sources_list is added for the specified architecture.\n" +
+        "   4 - If using suite constraints, ensure the package exists in the specified suite(s).\n" +
+        "   5 - If the package only exists for some architectures, request each one, e.g. `%s:arm64`." % name,
+    )
+
+def _find_architectures(resolver, sources, name, version, suites):
+    """Finds the architectures to install a package for if none is given.
+
+    These are all architectures of every suite that has the package. Resolving
+    it fails later if one of them lacks it, so that no architecture is left out
+    without notice.
+
+    Returns:
+        A tuple of the architectures, and the architectures that were searched.
+    """
+    searched = {
+        arch: True
+        for suite in (suites or sources.keys())
+        if suite in sources
+        for arch in sources[suite]["architectures"]
+    }.keys()
+
+    architectures = {}
+    for arch in searched:
+        package = resolver.resolve_package(
+            name = name,
+            version = version,
+            arch = arch,
+            suites = suites,
+        )
+        if package:
+            for supported in sources[package["Dist"]]["architectures"]:
+                architectures[supported] = True
+
+    return (architectures.keys(), searched)
+
 def resolve_installs(resolver, glock, installs, report_progress):
     """Resolves packages and their dependencies, and adds them to the lockfile.
 
@@ -40,35 +83,20 @@ def resolve_installs(resolver, glock, installs, report_progress):
             constraint = version_constraint.parse_dep(dep_constraint)
             architectures = constraint["arch"]
             if not architectures:
-                # For cases where architecture for the package is not specified we need
-                # to first find out which source contains the package. in order to do
-                # that we first need to resolve the package for amd64 architecture.
-                # Once the repository is found, then resolve the package for all the
-                # architectures the repository supports.
-                package = resolver.resolve_package(
-                    name = constraint["name"],
-                    version = constraint["version"],
-                    arch = "amd64",
-                    suites = install.suites,
+                (architectures, searched) = _find_architectures(
+                    resolver,
+                    sources,
+                    constraint["name"],
+                    constraint["version"],
+                    install.suites,
                 )
-
-                # If the package is not found then add the package
-                # to the resolution_queue to let the resolver handle
-                # the error messages.
-                if not package:
-                    resolution_queue.append((
-                        install.dependency_set,
+                if not architectures:
+                    _fail_not_found(
                         constraint["name"],
                         constraint["version"],
-                        "amd64",
+                        "any of [%s]" % ", ".join(searched),
                         install.suites,
-                        install.mergedusr,
-                        False,
-                    ))
-                    continue
-
-                source = sources[package["Dist"]]
-                architectures = source["architectures"]
+                    )
 
             for arch in architectures:
                 resolution_queue.append((
@@ -101,15 +129,7 @@ def resolve_installs(resolver, glock, installs, report_progress):
         )
 
         if not package:
-            suite_msg = " in suite(s) [%s]" % ", ".join(suites) if suites else ""
-            version_msg = " at version `%s`" % "".join(version) if version else ""
-            fail(
-                "\n\nUnable to locate package `%s`%s for %s%s. It may only exist for specific set of architectures or suites. \n" % (name, version_msg, arch, suite_msg) +
-                "   1 - Ensure that the package is available for the specified architecture. \n" +
-                "   2 - Ensure that the specified version of the package is available for the specified architecture. \n" +
-                "   3 - Ensure that an apt.sources_list is added for the specified architecture.\n" +
-                "   4 - If using suite constraints, ensure the package exists in the specified suite(s).",
-            )
+            _fail_not_found(name, version, arch, suites)
 
         if len(unmet_dependencies):
             util.warning(
