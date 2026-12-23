@@ -146,6 +146,7 @@ container_structure_test(
     }),
     image = ":image_platform",
     tags = [
+        "no-remote-exec",
         "requires-docker",
     ],
     target_compatible_with = COMPATIBLE_WITH,
