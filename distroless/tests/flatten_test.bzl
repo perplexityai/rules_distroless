@@ -3,53 +3,28 @@
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
 load("//distroless:defs.bzl", "flatten")
 load("//distroless/tests:asserts.bzl", "assert_tar_listing")
+load("//distroless/tests:fixtures.bzl", "tar_fixture")
 
 _TEST_SUITE_PREFIX = "flatten/"
 
 def flatten_tests():
     # Test flattening two simple tar archives
-    native.genrule(
+    tar_fixture(
         name = "_flatten_data_layer1",
-        outs = ["flatten_layer1.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/bin" "$$tmpdir/usr/lib"
-echo "tool1" > "$$tmpdir/usr/bin/tool1"
-echo "libfoo.so" > "$$tmpdir/usr/lib/libfoo.so"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "flatten_layer1.tar",
+        files = {
+            "./usr/bin/tool1": "tool1\n",
+            "./usr/lib/libfoo.so": "libfoo.so\n",
+        },
     )
 
-    native.genrule(
+    tar_fixture(
         name = "_flatten_data_layer2",
-        outs = ["flatten_layer2.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/share/doc"
-echo "readme" > "$$tmpdir/usr/share/doc/README"
-echo "license" > "$$tmpdir/usr/share/doc/LICENSE"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "flatten_layer2.tar",
+        files = {
+            "./usr/share/doc/README": "readme\n",
+            "./usr/share/doc/LICENSE": "license\n",
+        },
     )
 
     flatten(
@@ -75,48 +50,22 @@ cd "$$tmpdir"
     )
 
     # Test flattening with deduplication
-    native.genrule(
+    tar_fixture(
         name = "_flatten_dedup_layer1",
-        outs = ["flatten_dedup1.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/bin" "$$tmpdir/etc"
-echo "version1" > "$$tmpdir/usr/bin/app"
-echo "config1" > "$$tmpdir/etc/app.conf"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr ./etc
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "flatten_dedup1.tar",
+        files = {
+            "./usr/bin/app": "version1\n",
+            "./etc/app.conf": "config1\n",
+        },
     )
 
-    native.genrule(
+    tar_fixture(
         name = "_flatten_dedup_layer2",
-        outs = ["flatten_dedup2.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/bin" "$$tmpdir/etc"
-echo "version2" > "$$tmpdir/usr/bin/app"
-echo "config2" > "$$tmpdir/etc/app.conf"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr ./etc
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "flatten_dedup2.tar",
+        files = {
+            "./usr/bin/app": "version2\n",
+            "./etc/app.conf": "config2\n",
+        },
     )
 
     flatten(
@@ -138,46 +87,20 @@ cd "$$tmpdir"
     )
 
     # Test flattening with compression (gzip)
-    native.genrule(
+    tar_fixture(
         name = "_flatten_compress_data1",
-        outs = ["flatten_compress1.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/opt/app/bin"
-echo "app1" > "$$tmpdir/opt/app/bin/main"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./opt
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "flatten_compress1.tar",
+        files = {
+            "./opt/app/bin/main": "app1\n",
+        },
     )
 
-    native.genrule(
+    tar_fixture(
         name = "_flatten_compress_data2",
-        outs = ["flatten_compress2.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/opt/app/lib"
-echo "lib1.a" > "$$tmpdir/opt/app/lib/lib1.a"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./opt
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "flatten_compress2.tar",
+        files = {
+            "./opt/app/lib/lib1.a": "lib1.a\n",
+        },
     )
 
     flatten(
@@ -202,26 +125,13 @@ cd "$$tmpdir"
     )
 
     # Paths that only differ after a space are different files.
-    native.genrule(
+    tar_fixture(
         name = "_flatten_spaces_data",
-        outs = ["flatten_spaces.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/opt"
-echo "one" > "$$tmpdir/opt/release notes.txt"
-echo "two" > "$$tmpdir/opt/release plan.txt"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./opt
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "flatten_spaces.tar",
+        files = {
+            "./opt/release notes.txt": "one\n",
+            "./opt/release plan.txt": "two\n",
+        },
     )
 
     flatten(

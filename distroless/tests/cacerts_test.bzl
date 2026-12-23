@@ -3,32 +3,20 @@
 load("@bazel_lib//lib:diff_test.bzl", "diff_test")
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("//distroless:defs.bzl", "cacerts")
+load("//distroless/tests:fixtures.bzl", "tar_fixture")
 
 _TEST_SUITE_PREFIX = "cacerts/"
 
 def cacerts_tests():
     # A certificate file does not have to end with a newline.
-    native.genrule(
+    tar_fixture(
         name = "_cacerts_no_newline_package",
-        outs = ["cacerts_no_newline.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/share/ca-certificates" "$$tmpdir/usr/share/doc/ca-certificates"
-echo "copyright" > "$$tmpdir/usr/share/doc/ca-certificates/copyright"
-printf 'BEGIN a\\nEND a' > "$$tmpdir/usr/share/ca-certificates/a.crt"
-printf 'BEGIN b\\nEND b\\n' > "$$tmpdir/usr/share/ca-certificates/b.crt"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "cacerts_no_newline.tar",
+        files = {
+            "./usr/share/doc/ca-certificates/copyright": "copyright\n",
+            "./usr/share/ca-certificates/a.crt": "BEGIN a\nEND a",
+            "./usr/share/ca-certificates/b.crt": "BEGIN b\nEND b\n",
+        },
     )
 
     cacerts(

@@ -3,32 +3,20 @@
 load("@bazel_lib//lib:diff_test.bzl", "diff_test")
 load("//apt/private:deb_postfix.bzl", "deb_postfix")
 load("//distroless/tests:asserts.bzl", "assert_tar_listing")
+load("//distroless/tests:fixtures.bzl", "tar_fixture")
 
 _TEST_SUITE_PREFIX = "deb_postfix/"
 
 def deb_postfix_tests():
-    native.genrule(
+    tar_fixture(
         name = "_deb_postfix_mergedusr_data",
-        outs = ["deb_postfix_data.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/bin" "$$tmpdir/sbin" "$$tmpdir/lib" "$$tmpdir/usr/share/doc"
-: > "$$tmpdir/bin/tool"
-: > "$$tmpdir/sbin/helper"
-: > "$$tmpdir/lib/libfoo.so"
-: > "$$tmpdir/usr/share/doc/keep"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./bin ./sbin ./lib ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "deb_postfix_data.tar",
+        files = {
+            "./bin/tool": "",
+            "./sbin/helper": "",
+            "./lib/libfoo.so": "",
+            "./usr/share/doc/keep": "",
+        },
     )
 
     deb_postfix(
@@ -53,26 +41,13 @@ cd "$$tmpdir"
     )
 
     # Test basic normalization without mergedusr (uncompressed tar input)
-    native.genrule(
+    tar_fixture(
         name = "_deb_postfix_basic_data",
-        outs = ["basic_data.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/bin" "$$tmpdir/usr/lib"
-echo "executable" > "$$tmpdir/usr/bin/app"
-echo "library" > "$$tmpdir/usr/lib/libapp.so"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "basic_data.tar",
+        files = {
+            "./usr/bin/app": "executable\n",
+            "./usr/lib/libapp.so": "library\n",
+        },
     )
 
     deb_postfix(
@@ -94,25 +69,13 @@ cd "$$tmpdir"
     )
 
     # Test with pre-gzipped input (already compressed)
-    native.genrule(
+    tar_fixture(
         name = "_deb_postfix_gzip_data",
-        outs = ["pkg_data.tar.gz"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/etc/config"
-echo "config_value=1" > "$$tmpdir/etc/config/app.conf"
-
-cd "$$tmpdir"
-"$$bsdtar" -czf "$$out" ./etc
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "pkg_data.tar.gz",
+        compress = "gzip",
+        files = {
+            "./etc/config/app.conf": "config_value=1\n",
+        },
     )
 
     deb_postfix(
@@ -132,26 +95,13 @@ cd "$$tmpdir"
     )
 
     # Test with xz-compressed input
-    native.genrule(
+    tar_fixture(
         name = "_deb_postfix_xz_data",
-        outs = ["lib_data.tar.xz"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-zstd="$$(pwd)/$(ZSTD_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/var/log"
-touch "$$tmpdir/var/log/app.log"
-
-cd "$$tmpdir"
-"$$bsdtar" --xz -cf "$$out" ./var
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain", "@zstd_toolchains//:resolved_toolchain"],
+        out = "lib_data.tar.xz",
+        compress = "xz",
+        files = {
+            "./var/log/app.log": "",
+        },
     )
 
     deb_postfix(
@@ -171,30 +121,14 @@ cd "$$tmpdir"
     )
 
     # Test with complex directory structure (multiple levels)
-    native.genrule(
+    tar_fixture(
         name = "_deb_postfix_complex_data",
-        outs = ["complex_data.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/share/doc/myapp"
-mkdir -p "$$tmpdir/usr/share/man/man1"
-mkdir -p "$$tmpdir/usr/local/bin"
-
-echo "documentation" > "$$tmpdir/usr/share/doc/myapp/README"
-echo ".TH myapp" > "$$tmpdir/usr/share/man/man1/myapp.1"
-echo "#!/bin/sh" > "$$tmpdir/usr/local/bin/myapp"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "complex_data.tar",
+        files = {
+            "./usr/share/doc/myapp/README": "documentation\n",
+            "./usr/share/man/man1/myapp.1": ".TH myapp\n",
+            "./usr/local/bin/myapp": "#!/bin/sh\n",
+        },
     )
 
     deb_postfix(
@@ -222,25 +156,13 @@ cd "$$tmpdir"
     )
 
     # Run without a sandbox, where an action can damage its real inputs.
-    native.genrule(
+    tar_fixture(
         name = "_deb_postfix_gzip_local_data",
-        outs = ["gzip_local/data.tar.gz"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/bin"
-echo "executable" > "$$tmpdir/usr/bin/app"
-
-cd "$$tmpdir"
-"$$bsdtar" --gzip --options 'gzip:!timestamp' -cf "$$out" ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "gzip_local/data.tar.gz",
+        compress = "gzip",
+        files = {
+            "./usr/bin/app": "executable\n",
+        },
     )
 
     deb_postfix(
@@ -258,7 +180,8 @@ cd "$$tmpdir"
             ":_deb_postfix_gzip_local_layer",
         ],
         outs = ["deb_postfix_gzip_local_input_after.tar.gz"],
-        cmd = "cat $(execpath :_deb_postfix_gzip_local_data) > $@",
+        cmd = "$(COREUTILS_BIN) cat $(execpath :_deb_postfix_gzip_local_data) > $@",
+        toolchains = ["@coreutils_toolchains//:resolved_toolchain"],
         local = True,
     )
 

@@ -2,31 +2,19 @@
 
 load("//distroless:defs.bzl", "locale")
 load("//distroless/tests:asserts.bzl", "assert_tar_listing")
+load("//distroless/tests:fixtures.bzl", "tar_fixture")
 
 _TEST_SUITE_PREFIX = "locale/"
 
 def locale_tests():
     # Test basic locale extraction
-    native.genrule(
+    tar_fixture(
         name = "_locale_data_basic",
-        outs = ["locale_basic.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/lib/locale/C.utf8/LC_COLLATE" "$$tmpdir/usr/share/doc/libc-bin"
-echo "collate_data" > "$$tmpdir/usr/lib/locale/C.utf8/LC_COLLATE/COLLATE"
-echo "LICENSE" > "$$tmpdir/usr/share/doc/libc-bin/copyright"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "locale_basic.tar",
+        files = {
+            "./usr/lib/locale/C.utf8/LC_COLLATE/COLLATE": "collate_data\n",
+            "./usr/share/doc/libc-bin/copyright": "LICENSE\n",
+        },
     )
 
     locale(
@@ -53,32 +41,15 @@ cd "$$tmpdir"
     )
 
     # Test locale with multiple character sets (keeps only specified one)
-    native.genrule(
+    tar_fixture(
         name = "_locale_data_multi",
-        outs = ["locale_multi.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/lib/locale/C.utf8/LC_COLLATE"
-mkdir -p "$$tmpdir/usr/lib/locale/en_US.UTF-8/LC_COLLATE"
-mkdir -p "$$tmpdir/usr/lib/locale/de_DE.UTF-8/LC_COLLATE"
-mkdir -p "$$tmpdir/usr/share/doc/libc-bin"
-
-echo "utf8_collate" > "$$tmpdir/usr/lib/locale/C.utf8/LC_COLLATE/COLLATE"
-echo "en_collate" > "$$tmpdir/usr/lib/locale/en_US.UTF-8/LC_COLLATE/COLLATE"
-echo "de_collate" > "$$tmpdir/usr/lib/locale/de_DE.UTF-8/LC_COLLATE/COLLATE"
-echo "COPYRIGHT" > "$$tmpdir/usr/share/doc/libc-bin/copyright"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "locale_multi.tar",
+        files = {
+            "./usr/lib/locale/C.utf8/LC_COLLATE/COLLATE": "utf8_collate\n",
+            "./usr/lib/locale/en_US.UTF-8/LC_COLLATE/COLLATE": "en_collate\n",
+            "./usr/lib/locale/de_DE.UTF-8/LC_COLLATE/COLLATE": "de_collate\n",
+            "./usr/share/doc/libc-bin/copyright": "COPYRIGHT\n",
+        },
     )
 
     locale(
@@ -105,26 +76,13 @@ cd "$$tmpdir"
     )
 
     # Test locale with custom time parameter
-    native.genrule(
+    tar_fixture(
         name = "_locale_data_time",
-        outs = ["locale_time.tar"],
-        cmd = """
-#!/usr/bin/env bash
-set -o pipefail -o errexit -o nounset
-
-tmpdir=$$(mktemp -d)
-bsdtar="$$(pwd)/$(BSDTAR_BIN)"
-out="$$(pwd)/$@"
-trap 'rm -rf "$$tmpdir"' EXIT
-
-mkdir -p "$$tmpdir/usr/lib/locale/C.utf8/LC_TIME" "$$tmpdir/usr/share/doc/libc-bin"
-echo "time_data" > "$$tmpdir/usr/lib/locale/C.utf8/LC_TIME/TIME"
-echo "LICENSE" > "$$tmpdir/usr/share/doc/libc-bin/copyright"
-
-cd "$$tmpdir"
-"$$bsdtar" -cf "$$out" ./usr
-""",
-        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+        out = "locale_time.tar",
+        files = {
+            "./usr/lib/locale/C.utf8/LC_TIME/TIME": "time_data\n",
+            "./usr/share/doc/libc-bin/copyright": "LICENSE\n",
+        },
     )
 
     locale(
