@@ -50,7 +50,7 @@ def passwd(name, entries, mode = "0644", time = "0.0", **kwargs):
 
     # TODO: We should have a rule `rootfs` that creates the filesystem root.
     # We'll add this for now to match distroless images.
-    mtree.add_dir("/etc", mode = "0755", time = "0.0")
+    mtree.add_dir("/etc", mode = "0755", time = time)
     mtree.entry(
         "/etc/passwd",
         "file",
