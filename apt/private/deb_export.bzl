@@ -4,6 +4,10 @@ load("@tar.bzl//tar:tar.bzl", tar = "tar_lib")
 
 TAR_TOOLCHAIN_TYPE = tar.toolchain_type
 
+def _archive_path(file):
+    # Strip "../<repo name>/".
+    return file.short_path[len(file.owner.repo_name) + 4:]
+
 def _deb_export_impl(ctx):
     bsdtar = ctx.toolchains[TAR_TOOLCHAIN_TYPE]
 
@@ -13,7 +17,6 @@ def _deb_export_impl(ctx):
         for i in indices:
             ctx.actions.symlink(
                 output = ctx.outputs.symlink_outs[i],
-                # grossly inefficient
                 target_file = target[DefaultInfo].files.to_list()[0],
             )
 
@@ -25,11 +28,12 @@ def _deb_export_impl(ctx):
         args.add_all(ctx.files.srcs)
         args.add("-C")
         args.add(output)
-        args.add_all(
-            ctx.outputs.outs,
-            map_each = lambda src: src.short_path[len(src.owner.repo_name) + 4:],
-            allow_closure = True,
-        )
+
+        # Header-only packages can have more files than fit on a command line.
+        files = ctx.actions.args()
+        files.add_all(ctx.outputs.outs, map_each = _archive_path)
+        files.set_param_file_format("multiline")
+        files.use_param_file("--files-from=%s")
         ctx.actions.run(
             executable = bsdtar.tarinfo.binary,
             # the archive may contain symlinks that point to symlinks that reference
@@ -38,7 +42,7 @@ def _deb_export_impl(ctx):
             inputs = ctx.files.srcs + ctx.outputs.symlink_outs,
             outputs = ctx.outputs.outs,
             tools = bsdtar.default.files,
-            arguments = [args],
+            arguments = [args, files],
             mnemonic = "Unpack",
             progress_message = "Unpacking %{label}",
             toolchain = TAR_TOOLCHAIN_TYPE,
