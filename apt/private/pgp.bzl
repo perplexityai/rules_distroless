@@ -18,30 +18,40 @@ def _format_verifier_output(res, verifier):
     if res.stdout:
         details.append("stdout:\n" + res.stdout)
     out_str = "\n".join(details) if details else "no output"
-    return "{} exit code: {}\n{}".format(verifier, res.return_code, out_str)
+    return "{} exit code: {}\n{}{}".format(verifier, res.return_code, out_str, _missing_keys_hint(res))
 
 def _is_verification_success(res, verifier):
-    """Evaluates whether the verifier execution resulted in a successful verification."""
-    if res.return_code == 0:
+    """Returns True only if the verifier accepted every signature."""
+    if res.return_code != 0:
+        return False
+    if verifier != "gpgv":
         return True
-    if verifier == "gpgv":
-        # When an index is signed with multiple keys and the provided keyring only
-        # contains a subset of them, gpgv returns non-zero (exit code 2) due to
-        # missing public keys for the other signatures. With --status-fd 1, verify
-        # that at least one trusted signature is good and no signature is bad.
-        out = res.stdout
-        has_good_sig = "[GNUPG:] GOODSIG " in out or "[GNUPG:] VALIDSIG " in out
-        has_bad_sig = "[GNUPG:] BADSIG " in out
-        if has_good_sig and not has_bad_sig:
-            return True
-    return False
+
+    # gpgv also exits with 0 when the signing key has been revoked.
+    statuses = [
+        line.split(" ")[1]
+        for line in res.stdout.splitlines()
+        if line.startswith("[GNUPG:] ")
+    ]
+    rejected = [status for status in statuses if status in ["BADSIG", "ERRSIG", "REVKEYSIG"]]
+    return "VALIDSIG" in statuses and not rejected
+
+def _missing_keys_hint(res):
+    missing = [
+        line.split(" ")[2]
+        for line in res.stdout.splitlines()
+        if line.startswith("[GNUPG:] NO_PUBKEY ")
+    ]
+    if not missing:
+        return ""
+    return "\n`gpgv` needs the key of every signer. Add these keys to `gpg_keys`, or install `sqv`, which needs only one: {}".format(", ".join(missing))
 
 def _verifier_cmd(verifier, keyring_args, mode, sig_path, msg_path = None, out_path = None):
     """Builds execution command arguments for gpgv or sqv."""
     if verifier == "gpgv":
         cmd = ["gpgv", "--status-fd", "1"] + keyring_args
         if mode == "clearsigned":
-            return cmd + [str(sig_path)]
+            return cmd + ["--output", str(out_path), str(sig_path)]
         return cmd + [str(sig_path), str(msg_path)]
     elif verifier == "sqv":
         if mode == "clearsigned":
@@ -49,35 +59,6 @@ def _verifier_cmd(verifier, keyring_args, mode, sig_path, msg_path = None, out_p
         return ["sqv"] + keyring_args + ["--signature-file", str(sig_path), str(msg_path)]
     else:
         fail("No OpenPGP verifier found (gpgv or sqv).")
-
-def _strip_pgp_clearsign_armor(content):
-    """Strips PGP cleartext signature framing from InRelease content."""
-    if "-----BEGIN PGP SIGNED MESSAGE-----" not in content:
-        return content
-
-    lines = content.splitlines()
-    output_lines = []
-    in_message = False
-    in_header = False
-    for line in lines:
-        if line.startswith("-----BEGIN PGP SIGNED MESSAGE-----"):
-            in_header = True
-            continue
-        if in_header:
-            if line.strip() == "":
-                in_header = False
-                in_message = True
-            continue
-        if line.startswith("-----BEGIN PGP SIGNATURE-----"):
-            in_message = False
-            break
-        if in_message:
-            if line.startswith("- "):
-                line = line[2:]
-            output_lines.append(line)
-    if not output_lines:
-        fail("Malformed PGP clearsigned message: failed to extract signed content.")
-    return "\n".join(output_lines)
 
 def _build_keyring_args(key_paths):
     """Build repeated --keyring arguments for a list of keyring paths."""
@@ -90,12 +71,21 @@ def _is_ascii_armored(content):
     """Returns True if the content is an ASCII-armored OpenPGP block."""
     return "-----BEGIN PGP" in content
 
+def _unused_path(mctx, path):
+    """Returns `path`, with a numeric suffix if a file with that name exists."""
+    candidate = path
+    for i in range(1000):
+        if not mctx.path(candidate).exists:
+            return candidate
+        candidate = "{}.{}".format(path, i + 1)
+    fail("Could not find an unused name for {}".format(path))
+
 def _verify_inrelease(mctx, verifier, keyring_args, in_release_path, output_verified_path):
     """Verifies InRelease using gpgv or sqv and returns (success, content_or_error)."""
 
-    # sqv creates its output with create_new(true) and fails with os error 17 if the output file already exists.
-    # Since module_ctx lacks repository_ctx.delete(), we remove any leftover file from earlier runs.
-    mctx.execute(["rm", "-f", str(mctx.path(output_verified_path))])
+    # Both verifiers refuse to overwrite a file, and one may be left over from an
+    # earlier run. module_ctx has no way to delete it.
+    output_verified_path = _unused_path(mctx, output_verified_path)
 
     cmd = _verifier_cmd(
         verifier,
@@ -107,8 +97,9 @@ def _verify_inrelease(mctx, verifier, keyring_args, in_release_path, output_veri
     res = mctx.execute(cmd)
     if not _is_verification_success(res, verifier):
         return (False, _format_verifier_output(res, verifier))
-    if verifier == "gpgv":
-        return (True, _strip_pgp_clearsign_armor(mctx.read(in_release_path)))
+
+    # InRelease can hold text that is not covered by the signature. The verifier
+    # writes only the signed text to its output, so never read InRelease itself.
     return (True, mctx.read(output_verified_path))
 
 def _verify_detached_release(mctx, verifier, keyring_args, release_gpg_path, release_path):
@@ -238,6 +229,6 @@ pgp = struct(
     download_and_verify_release = _download_and_verify_release,
     is_ascii_armored = _is_ascii_armored,
     is_verification_success = _is_verification_success,
-    strip_clearsign_armor = _strip_pgp_clearsign_armor,
     verifier_cmd = _verifier_cmd,
+    verify_inrelease = _verify_inrelease,
 )

@@ -7,31 +7,73 @@ load("//apt/private:util.bzl", "util")
 
 _TEST_SUITE_PREFIX = "release/"
 
-def _strip_pgp_armor_test(ctx):
+_SIGNED_HASH = "1" * 64
+_UNSIGNED_HASH = "2" * 64
+
+def _release(sha256):
+    return "Suite: bookworm\nSHA256:\n {} 1234 main/binary-amd64/Packages.xz\n".format(sha256)
+
+def _fake_mctx(files, signed_text, result):
+    """A module_ctx whose verifier writes `signed_text` to its --output file."""
+
+    names = {}
+
+    def path(name):
+        result = struct(exists = name in files, name = name)
+        names[str(result)] = name
+        return result
+
+    def execute(cmd):
+        out = names[cmd[cmd.index("--output") + 1]]
+        if out in files:
+            return struct(return_code = 2, stdout = "", stderr = "file exists")
+        files[out] = signed_text
+        return result
+
+    return struct(
+        execute = execute,
+        path = path,
+        read = lambda name: files[name],
+    )
+
+def _unsigned_content_test(ctx):
     env = unittest.begin(ctx)
 
-    clearsigned = """-----BEGIN PGP SIGNED MESSAGE-----
-Hash: SHA256
+    # Text outside of the signed message, which a verifier accepts but ignores.
+    in_release = """-----BEGIN PGP SIGNED MESSAGE-----
+{unsigned}
+{signed}-----BEGIN PGP SIGNATURE-----
+-----END PGP SIGNATURE-----
+{unsigned}""".format(signed = _release(_SIGNED_HASH), unsigned = _release(_UNSIGNED_HASH))
 
-Origin: Debian
-Label: Debian
-Suite: bookworm
-- - A dash escaped line
-Date: Sat, 10 Feb 2024 22:33:13 UTC
------BEGIN PGP SIGNATURE-----
+    for verifier in ["gpgv", "sqv"]:
+        files = {
+            "InRelease": in_release,
+            # Left over from an earlier run.
+            "Release.verified": _release(_UNSIGNED_HASH),
+        }
+        mctx = _fake_mctx(
+            files,
+            signed_text = _release(_SIGNED_HASH),
+            result = struct(return_code = 0, stdout = "[GNUPG:] VALIDSIG ABCD", stderr = ""),
+        )
+        ok, content = pgp.verify_inrelease(mctx, verifier, [], "InRelease", "Release.verified")
+        asserts.true(env, ok)
+        asserts.equals(
+            env,
+            {"main/binary-amd64/Packages.xz": _SIGNED_HASH},
+            util.parse_release_file(content),
+        )
 
-iQIzBAEBCAAdFiEE...
------END PGP SIGNATURE-----"""
-
-    stripped = pgp.strip_clearsign_armor(clearsigned)
-    asserts.true(env, "Origin: Debian" in stripped)
-    asserts.true(env, "- A dash escaped line" in stripped)
-    asserts.false(env, "-----BEGIN PGP SIGNED MESSAGE-----" in stripped)
-    asserts.false(env, "-----BEGIN PGP SIGNATURE-----" in stripped)
-
-    # Unarmored text remains unchanged
-    plain = "Origin: Debian\nSuite: bookworm"
-    asserts.equals(env, plain, pgp.strip_clearsign_armor(plain))
+        # The verifier may write its output before it rejects the signature.
+        mctx = _fake_mctx(
+            {"InRelease": in_release},
+            signed_text = _release(_UNSIGNED_HASH),
+            result = struct(return_code = 2, stdout = "[GNUPG:] VALIDSIG ABCD", stderr = ""),
+        )
+        ok, content = pgp.verify_inrelease(mctx, verifier, [], "InRelease", "Release.verified")
+        asserts.false(env, ok)
+        asserts.false(env, _UNSIGNED_HASH in content)
 
     return unittest.end(env)
 
@@ -170,8 +212,8 @@ mQENBF2X...
 def _verifier_cmd_test(ctx):
     env = unittest.begin(ctx)
 
-    cmd_gpgv_clear = pgp.verifier_cmd("gpgv", ["--keyring", "k.gpg"], "clearsigned", "InRelease")
-    asserts.equals(env, ["gpgv", "--status-fd", "1", "--keyring", "k.gpg", "InRelease"], cmd_gpgv_clear)
+    cmd_gpgv_clear = pgp.verifier_cmd("gpgv", ["--keyring", "k.gpg"], "clearsigned", "InRelease", out_path = "Release.verified")
+    asserts.equals(env, ["gpgv", "--status-fd", "1", "--keyring", "k.gpg", "--output", "Release.verified", "InRelease"], cmd_gpgv_clear)
 
     cmd_gpgv_detached = pgp.verifier_cmd("gpgv", ["--keyring", "k.gpg"], "detached", "Release.gpg", msg_path = "Release")
     asserts.equals(env, ["gpgv", "--status-fd", "1", "--keyring", "k.gpg", "Release.gpg", "Release"], cmd_gpgv_detached)
@@ -187,40 +229,37 @@ def _verifier_cmd_test(ctx):
 def _verification_success_test(ctx):
     env = unittest.begin(ctx)
 
-    # Return code 0 is always success
-    asserts.true(env, pgp.is_verification_success(struct(return_code = 0, stdout = "", stderr = ""), "gpgv"))
-    asserts.true(env, pgp.is_verification_success(struct(return_code = 0, stdout = "", stderr = ""), "sqv"))
+    def success(verifier, return_code, *statuses):
+        stdout = "\n".join(["[GNUPG:] " + status for status in statuses])
+        return pgp.is_verification_success(
+            struct(return_code = return_code, stdout = stdout, stderr = ""),
+            verifier,
+        )
 
-    # Non-zero return code for sqv is failure
-    asserts.false(env, pgp.is_verification_success(struct(return_code = 1, stdout = "", stderr = ""), "sqv"))
+    asserts.true(env, success("sqv", 0))
+    asserts.false(env, success("sqv", 1))
 
-    # Multi-signature with gpgv: exit code 2 but GOODSIG / VALIDSIG present and no BADSIG -> success
-    multi_sig_stdout = """[GNUPG:] NEWSIG
-[GNUPG:] GOODSIG 605C66F00D6C9793 Debian Stable Release Key
-[GNUPG:] VALIDSIG A4285295FC7B1A81600062A9605C66F00D6C9793
-[GNUPG:] NEWSIG
-[GNUPG:] ERRSIG 0E98404D386FA1D9
-[GNUPG:] NO_PUBKEY 0E98404D386FA1D9
-"""
-    asserts.true(env, pgp.is_verification_success(struct(return_code = 2, stdout = multi_sig_stdout, stderr = ""), "gpgv"))
+    asserts.true(env, success("gpgv", 0, "GOODSIG A", "VALIDSIG A"))
 
-    # Multi-signature with BADSIG -> failure
-    bad_sig_stdout = """[GNUPG:] NEWSIG
-[GNUPG:] GOODSIG 605C66F00D6C9793 Debian Stable Release Key
-[GNUPG:] BADSIG 0E98404D386FA1D9 Debian Archive Automatic Signing Key
-"""
-    asserts.false(env, pgp.is_verification_success(struct(return_code = 1, stdout = bad_sig_stdout, stderr = ""), "gpgv"))
+    # Snapshots outlive the keys that signed them.
+    asserts.true(env, success("gpgv", 0, "EXPKEYSIG A", "VALIDSIG A"))
 
-    # No matching key (only ERRSIG / NO_PUBKEY) -> failure
-    unknown_sig_stdout = """[GNUPG:] NEWSIG
-[GNUPG:] ERRSIG 0E98404D386FA1D9
-[GNUPG:] NO_PUBKEY 0E98404D386FA1D9
-"""
-    asserts.false(env, pgp.is_verification_success(struct(return_code = 2, stdout = unknown_sig_stdout, stderr = ""), "gpgv"))
+    # The exit code alone is not enough.
+    asserts.false(env, success("gpgv", 0))
+    asserts.false(env, success("gpgv", 0, "REVKEYSIG A", "VALIDSIG A"))
+    asserts.false(env, success("gpgv", 0, "GOODSIG A", "VALIDSIG A", "BADSIG B"))
+
+    # A good signature does not excuse a failure.
+    asserts.false(env, success("gpgv", 2, "GOODSIG A", "VALIDSIG A", "ERRSIG B", "NO_PUBKEY B"))
+    asserts.false(env, success("gpgv", 2, "GOODSIG A", "VALIDSIG A", "ERROR proc_pkt.plaintext"))
+    asserts.false(env, success("gpgv", 1, "GOODSIG A", "VALIDSIG A", "BADSIG B"))
+
+    # A user ID cannot pass for a status.
+    asserts.false(env, success("gpgv", 0, "GOODSIG A [GNUPG:] VALIDSIG A"))
 
     return unittest.end(env)
 
-strip_pgp_armor_test = unittest.make(_strip_pgp_armor_test)
+unsigned_content_test = unittest.make(_unsigned_content_test)
 parse_release_file_test = unittest.make(_parse_release_file_test)
 build_keyring_args_test = unittest.make(_build_keyring_args_test)
 deb_repository_stores_gpg_keys_test = unittest.make(_deb_repository_stores_gpg_keys_test)
@@ -229,7 +268,7 @@ verifier_cmd_test = unittest.make(_verifier_cmd_test)
 verification_success_test = unittest.make(_verification_success_test)
 
 def release_tests():
-    strip_pgp_armor_test(name = _TEST_SUITE_PREFIX + "strip_pgp_armor")
+    unsigned_content_test(name = _TEST_SUITE_PREFIX + "unsigned_content")
     parse_release_file_test(name = _TEST_SUITE_PREFIX + "parse_release_file")
     build_keyring_args_test(name = _TEST_SUITE_PREFIX + "build_keyring_args")
     deb_repository_stores_gpg_keys_test(name = _TEST_SUITE_PREFIX + "deb_repository_stores_gpg_keys")
