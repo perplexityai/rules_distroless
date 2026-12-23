@@ -8,6 +8,7 @@ load(":index_parser_test.bzl", "index_parser_tests")
 load(":install_resolver_test.bzl", "install_resolver_tests")
 load(":linker_script_test.bzl", "linker_script_tests")
 load(":lockfile_test.bzl", "lockfile_tests")
+load(":package_overrides_test.bzl", "package_overrides_tests")
 load(":pinned_indices_test.bzl", "pinned_indices_tests")
 load(":pkgconfig_test.bzl", "pkgconfig_tests")
 load(":release_test.bzl", "release_tests")
@@ -37,6 +38,8 @@ install_resolver_tests()
 linker_script_tests()
 
 lockfile_tests()
+
+package_overrides_tests()
 
 pinned_indices_tests()
 

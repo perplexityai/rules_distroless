@@ -185,6 +185,13 @@ bzl_library(
 )
 
 bzl_library(
+    name = "package_overrides",
+    srcs = ["package_overrides.bzl"],
+    visibility = ["//apt:__subpackages__"],
+    deps = [":lockfile"],
+)
+
+bzl_library(
     name = "util",
     srcs = ["util.bzl"],
     visibility = ["//apt:__subpackages__"],

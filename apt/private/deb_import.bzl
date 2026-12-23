@@ -16,9 +16,9 @@ load("@rules_cc//cc:cc_import.bzl", "cc_import")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_distroless//apt/private:cc_deb_library.bzl", "cc_deb_library")
 load("@bazel_skylib//rules/directory:directory.bzl", "directory")
-
+{override_load}
 deb_postfix(
-    name = "data",
+    name = "{data_name}",
     srcs = glob(["data.tar*"]),
     outs = ["content.tar.gz"],
     mergedusr = {mergedusr},
@@ -26,7 +26,7 @@ deb_postfix(
 )
 
 filegroup(
-    name = "control",
+    name = "{control_name}",
     srcs = ["{control_archive}"],
     visibility = ["//visibility:public"],
 )
@@ -54,6 +54,17 @@ directory(
 )
 
 {cc_import_targets}
+{override_targets}
+'''
+
+_OVERRIDE_TARGETS_TMPL = '''
+overridden_package(
+    package = "{package}",
+    version = "{version}",
+    architecture = "{architecture}",
+    data = ":upstream_data",
+    control = ":upstream_control",
+)
 '''
 
 _CC_LIBRARY_LIBC_TMPL = """
@@ -482,6 +493,14 @@ def _deb_import_impl(rctx):
         outs = outs,
         foreign_symlinks = foreign_symlinks,
         symlink_outs = symlinks.keys(),
+        data_name = "upstream_data" if rctx.attr.override_bzl else "data",
+        control_name = "upstream_control" if rctx.attr.override_bzl else "control",
+        override_load = 'load("{}", "overridden_package")\n'.format(rctx.attr.override_bzl) if rctx.attr.override_bzl else "",
+        override_targets = _OVERRIDE_TARGETS_TMPL.format(
+            package = rctx.attr.package_name,
+            version = rctx.attr.override_version,
+            architecture = rctx.attr.architecture,
+        ) if rctx.attr.override_bzl else "",
     ))
 
     # Bazel < 8.3.0 has no repo_metadata.
@@ -498,5 +517,8 @@ deb_import = repository_rule(
         "mergedusr": attr.bool(),
         "target_name": attr.string(),
         "package_name": attr.string(),
+        "architecture": attr.string(),
+        "override_bzl": attr.string(doc = "Label of the .bzl file with the `overridden_package` macro that creates :data and :control."),
+        "override_version": attr.string(doc = "The version of the original package, passed to `overridden_package`."),
     },
 )

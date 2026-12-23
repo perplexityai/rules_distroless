@@ -27,6 +27,7 @@ bzl_library(
         "//apt/private:deb_import",
         "//apt/private:install_resolver",
         "//apt/private:lockfile",
+        "//apt/private:package_overrides",
         "//apt/private:pgp",
         "//apt/private:translate_dependency_set",
         "//apt/private:util",

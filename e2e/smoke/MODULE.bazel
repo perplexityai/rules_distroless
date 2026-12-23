@@ -159,6 +159,11 @@ apt.package_template(
     packages = ["tzdata"],
     template_file = "//:custom_package.BUILD.tmpl",
 )
+apt.package_override(
+    bzl = "//:package_override.bzl",
+    package = "libtinfo6",
+    version = "6.2+20201114-2+deb11u2",
+)
 apt.lock(into = ":bullseye.lock.json")
 use_repo(
     apt,

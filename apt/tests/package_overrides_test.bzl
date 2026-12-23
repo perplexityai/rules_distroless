@@ -1,0 +1,71 @@
+"unit tests for the validation of apt.package_override tags"
+
+load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
+load("//apt/private:package_overrides.bzl", "package_overrides")
+
+_TEST_SUITE_PREFIX = "package_overrides/"
+
+def _override(package, version = "1.0"):
+    return struct(bzl = "//:{}.bzl".format(package), package = package, version = version)
+
+def _module(name, overrides, is_root = False):
+    return struct(is_root = is_root, name = name, tags = struct(package_override = overrides))
+
+def _assert_error(env, expected, actual):
+    asserts.true(env, actual != None and expected in actual, "expected '{}' in '{}'".format(expected, actual))
+
+def _collect_test(ctx):
+    env = unittest.begin(ctx)
+
+    foo = _override("foo")
+    bar = _override("bar")
+    asserts.equals(
+        env,
+        ({"bar": bar, "foo": foo}, None),
+        package_overrides.collect([_module("root", [foo, bar], is_root = True), _module("dep", [])]),
+    )
+
+    (_, error) = package_overrides.collect([_module("root", [], is_root = True), _module("dep", [foo])])
+    _assert_error(env, "was declared in module 'dep'", error)
+
+    (_, error) = package_overrides.collect([_module("root", [foo, _override("foo", "2.0")], is_root = True)])
+    _assert_error(env, "more than once for 'foo'", error)
+
+    return unittest.end(env)
+
+def _check_test(ctx):
+    env = unittest.begin(ctx)
+
+    packages = [
+        "/bookworm/foo:amd64=1.0",
+        "/bookworm/foo:arm64=1.0",
+        "/bookworm/foo-dev:amd64=3.0",
+        "/bookworm/bar:amd64=1:2.0-1+b1",
+    ]
+    asserts.equals(env, None, package_overrides.check(packages, {}))
+    asserts.equals(env, None, package_overrides.check(packages, {
+        "bar": _override("bar", "1:2.0-1+b1"),
+        "foo": _override("foo"),
+    }))
+
+    # A security suite has a newer version for one architecture.
+    _assert_error(
+        env,
+        "for 'foo' replaces version 1.0, but 1.1 was resolved for arm64",
+        package_overrides.check(packages + ["/bookworm-security/foo:arm64=1.1"], {"foo": _override("foo")}),
+    )
+
+    _assert_error(
+        env,
+        "no dependency set installs: baz, qux.",
+        package_overrides.check(packages, {name: _override(name) for name in ["qux", "foo", "baz"]}),
+    )
+
+    return unittest.end(env)
+
+collect_test = unittest.make(_collect_test)
+check_test = unittest.make(_check_test)
+
+def package_overrides_tests():
+    collect_test(name = _TEST_SUITE_PREFIX + "collect")
+    check_test(name = _TEST_SUITE_PREFIX + "check")

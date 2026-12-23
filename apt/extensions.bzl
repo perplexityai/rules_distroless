@@ -8,6 +8,7 @@ load("//apt/private:deb_filemap.bzl", "deb_filemap")
 load("//apt/private:deb_import.bzl", "deb_import")
 load("//apt/private:install_resolver.bzl", "resolve_installs")
 load("//apt/private:lockfile.bzl", "lockfile")
+load("//apt/private:package_overrides.bzl", "package_overrides")
 load("//apt/private:pgp.bzl", "pgp")
 load("//apt/private:translate_dependency_set.bzl", "check_template_variable_collision", "translate_dependency_set")
 load("//apt/private:util.bzl", "util")
@@ -417,6 +418,13 @@ def _distroless_extension(mctx):
     # Generate a hub repo for every dependency set
     lock_content = glock.as_json()
     package_repo_modes = compute_package_repo_modes(glock.packages(), package_repo_roots)
+
+    # The lockfile can still have packages that are no longer installed.
+    (overrides, error) = package_overrides.collect(mctx.modules)
+    error = error or package_overrides.check(package_repo_modes.keys(), overrides)
+    if error:
+        fail(error)
+
     for depset_name in dependency_sets.keys():
         depset_mergedusr = dependency_set_mergedusr.get(depset_name, False)
         depset_templates = filter_package_templates(package_templates, depset_name)
@@ -440,6 +448,7 @@ def _distroless_extension(mctx):
             sha256 = package["sha256"],
         )
 
+        override = overrides.get(name) if package_key in package_repo_modes else None
         modes = package_repo_modes.get(package_key, {False: True})
         repo_variants = [(util.package_repo_name(package_key), False if False in modes else True)]
         if True in modes:
@@ -459,6 +468,9 @@ def _distroless_extension(mctx):
                     for dep in package["depends_on"]
                 ],
                 package_name = package["name"],
+                architecture = arch,
+                override_bzl = str(override.bzl) if override else "",
+                override_version = override.version if override else "",
             )
 
     if not use_facts:
@@ -766,6 +778,52 @@ For reference on the standard structure, see the default template at
     },
 )
 
+package_override = tag_class(
+    doc = """Replaces the archives of one package, for example with a rebuild that has a security fix.
+
+`apt.package_template` changes only the targets of the package in a dependency set
+repository. This tag changes the package itself, so packages that depend on it
+get the replacement too.
+
+`bzl` is a file that defines this macro:
+
+```starlark
+def overridden_package(package, version, architecture, data, control):
+```
+
+`data` and `control` are the labels of the original archives. The macro must create
+the public targets `:data` and `:control`, with exactly one archive each. It is
+called once for each architecture of the package.
+
+Scope and limits:
+  * Only the root module can use this tag, once for each package.
+  * The override applies to every dependency set and suite of the extension that
+    declares it. Other extensions are not affected.
+  * `version` must be the resolved version on every architecture. Another version is
+    an error, so that an update does not silently drop or keep the replacement. An
+    override of a package that is not installed is also an error.
+  * Dependencies are resolved from the original package index. Changes to the
+    dependencies in the new control archive have no effect.
+  * `data` is already adjusted for `mergedusr`. The replacement is used as is.
+  * Only `:data` and `:control` are replaced. The files for compiling against the
+    package (`:export`, `:directory` and the cc targets) are from the original archive.
+""",
+    attrs = {
+        "bzl": attr.label(
+            doc = "The `.bzl` file that defines `overridden_package`.",
+            mandatory = True,
+        ),
+        "package": attr.string(
+            doc = "Name of the package to replace.",
+            mandatory = True,
+        ),
+        "version": attr.string(
+            doc = "Exact version of the package to replace.",
+            mandatory = True,
+        ),
+    },
+)
+
 apt = module_extension(
     doc = _doc,
     implementation = _distroless_extension,
@@ -773,6 +831,7 @@ apt = module_extension(
         "install": install,
         "sources_list": sources_list,
         "lock": lock,
+        "package_override": package_override,
         "package_template": package_template,
     },
 )

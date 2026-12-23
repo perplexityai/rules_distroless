@@ -12,6 +12,7 @@ load("@tar.bzl", "tar")
 exports_files([
     "custom_package.BUILD.tmpl",
     "custom_package_rule.bzl",
+    "package_override.bzl",
 ])
 
 COMPATIBLE_WITH = select({
@@ -228,3 +229,46 @@ rm $@.files
     )
     for arch in ("amd64", "arm64")
 ]
+
+# `libtinfo6` is only a dependency of the requested packages, so this shows that
+# an override also reaches the closure and the package database.
+genrule(
+    name = "package_override_actual",
+    srcs = [
+        "@resolved_packages//:dpkg_status",
+        "@resolved_packages//:packages",
+    ],
+    outs = ["package_override.actual"],
+    cmd = """
+for archive in $(locations @resolved_packages//:packages); do
+    $(BSDTAR_BIN) -xOf $$archive ./usr/share/doc/libtinfo6/overridden 2>/dev/null || true
+done > $@
+$(BSDTAR_BIN) -xOf $(location @resolved_packages//:dpkg_status) ./var/lib/dpkg/status |
+    grep -A 20 "^Package: libtinfo6$$" | grep -m 1 "^Version: " >> $@
+""",
+    target_compatible_with = COMPATIBLE_WITH,
+    toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+)
+
+[
+    write_file(
+        name = "package_override_%s_expected" % arch,
+        out = "package_override_%s.expected" % arch,
+        content = [
+            "libtinfo6 6.2+20201114-2+deb11u2 %s" % arch,
+            "Version: 6.2+20201114-2+deb11u2+overridden",
+            "",
+        ],
+    )
+    for arch in ("amd64", "arm64")
+]
+
+diff_test(
+    name = "package_override_test",
+    file1 = ":package_override_actual",
+    file2 = select({
+        "@platforms//cpu:arm64": ":package_override_arm64_expected",
+        "@platforms//cpu:x86_64": ":package_override_amd64_expected",
+    }),
+    target_compatible_with = COMPATIBLE_WITH,
+)
