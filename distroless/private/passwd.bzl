@@ -33,10 +33,10 @@ def passwd(name, entries, mode = "0644", time = "0.0", **kwargs):
             # See: https://www.ibm.com/docs/kk/aix/7.2?topic=files-etcpasswd-file#passwd_security__a21597b8__title__1
             ":".join([
                 entry["username"],
-                entry.pop("password", "!"),
+                entry.get("password", "!"),
                 str(entry["uid"]),
                 str(entry["gid"]),
-                ",".join(entry.pop("gecos", [])),
+                ",".join(entry.get("gecos", [])),
                 entry["home"],
                 entry["shell"],
             ])
