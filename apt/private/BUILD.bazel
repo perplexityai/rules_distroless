@@ -76,7 +76,9 @@ bzl_library(
         ":auth",
         ":deb_archive",
         ":linker_script",
+        ":lockfile",
         ":pkgconfig",
+        ":util",
     ],
 )
 
@@ -112,6 +114,7 @@ bzl_library(
         ":lockfile",
         ":starlark_codegen_utils",
         ":util",
+        ":version",
         "//apt:defs",
         "//distroless:defs",
     ],
@@ -121,20 +124,24 @@ bzl_library(
     name = "deb_export",
     srcs = ["deb_export.bzl"],
     visibility = ["//apt:__subpackages__"],
-    deps = ["@aspect_bazel_lib//lib:tar"],
+    deps = ["@tar.bzl//tar:tar"],
 )
 
 bzl_library(
     name = "so_library",
     srcs = ["so_library.bzl"],
     visibility = ["//apt:__subpackages__"],
-    deps = ["@rules_cc//cc:find_cc_toolchain_bzl"],
+    deps = [
+        "@rules_cc//cc:defs_bzl",
+        "@rules_cc//cc:find_cc_toolchain_bzl",
+    ],
 )
 
 bzl_library(
     name = "cc_deb_library",
     srcs = ["cc_deb_library.bzl"],
     visibility = ["//apt:__subpackages__"],
+    deps = ["@rules_cc//cc:defs_bzl"],
 )
 
 bzl_library(

@@ -36,6 +36,8 @@ bzl_library(
     srcs = ["group.bzl"],
     visibility = ["//distroless:__subpackages__"],
     deps = [
+        ":tar",
+        ":util",
         "@bazel_lib//lib:expand_template",
         "@bazel_lib//lib:utils",
         "@bazel_skylib//rules:write_file",
@@ -48,6 +50,7 @@ bzl_library(
     srcs = ["os_release.bzl"],
     visibility = ["//distroless:__subpackages__"],
     deps = [
+        ":tar",
         "@bazel_lib//lib:expand_template",
         "@bazel_lib//lib:utils",
         "@bazel_skylib//rules:write_file",
@@ -60,6 +63,7 @@ bzl_library(
     srcs = ["passwd.bzl"],
     visibility = ["//distroless:__subpackages__"],
     deps = [
+        ":tar",
         ":util",
         "@bazel_lib//lib:expand_template",
         "@bazel_lib//lib:utils",
