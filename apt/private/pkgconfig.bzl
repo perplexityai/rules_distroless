@@ -38,46 +38,36 @@ def _expand_value(value, variables):
 
     return expanded_value
 
+def _words(str):
+    return [word for word in str.replace("\t", " ").split(" ") if word]
+
 def parse_pc(pc):
     variables = {}
     directives = {}
     for l in pc.splitlines():
-        if l.startswith("#"):
+        l = l.strip()
+        if not l or l.startswith("#"):
             continue
-        if not l.strip():
-            continue
-        if l.find(": ") != -1:
-            (k, v) = _split_once(l, ":")
-            directives[k] = _expand_value(v.removeprefix(" "), variables)
-        elif l.find("=") != -1:
-            (k, v) = _split_once(l, "=")
-            variables[k] = _expand_value(v, variables)
+
+        # The first separator decides: "Key: value" or "name = value".
+        # Both allow any spacing around it.
+        colon = l.find(":")
+        equals = l.find("=")
+        if colon != -1 and (equals == -1 or colon < equals):
+            directives[l[:colon].strip()] = _expand_value(l[colon + 1:].strip(), variables)
+        elif equals != -1:
+            variables[l[:equals].strip()] = _expand_value(l[equals + 1:].strip(), variables)
 
     return (directives, variables)
-
-def _split_once(l, sep):
-    values = l.split(sep, 1)
-    if len(values) < 2:
-        fail("corrupted pc config")
-    return (values[0], values[1])
-
-def _parse_requires(re):
-    if not re:
-        return []
-    deps = re.split(",")
-    return [dep.strip(" ") for dep in deps if dep.strip(" ")]
-
-def _trim(str):
-    return str.rstrip(" ").lstrip(" ")
 
 def process_pcconfig(pc):
     (directives, variables) = pc
     includedir = ""
     libdir = ""
     if "includedir" in variables:
-        includedir = _trim(variables["includedir"])
+        includedir = variables["includedir"]
     if "libdir" in variables:
-        libdir = _trim(variables["libdir"])
+        libdir = variables["libdir"]
     linkopts = []
     includes = []
     link_paths = []
@@ -94,7 +84,7 @@ def process_pcconfig(pc):
     ]
 
     if "Libs" in directives:
-        libs = _trim(directives["Libs"]).split(" ")
+        libs = _words(directives["Libs"])
         for arg in libs:
             if arg.startswith("-L"):
                 linkpath = arg.removeprefix("-L")
@@ -113,7 +103,7 @@ def process_pcconfig(pc):
             linkopts.append(arg)
 
     if "Libs.private" in directives:
-        libs = _trim(directives["Libs.private"]).split(" ")
+        libs = _words(directives["Libs.private"])
         for arg in libs:
             if arg in IGNORE:
                 continue
@@ -123,7 +113,7 @@ def process_pcconfig(pc):
                 libnames.append("lib" + arg.removeprefix("-l"))
 
     if "Cflags" in directives:
-        cflags = _trim(directives["Cflags"]).split(" ")
+        cflags = _words(directives["Cflags"])
         for flag in cflags:
             if flag.startswith("-I"):
                 include = flag.removeprefix("-I")
@@ -136,9 +126,7 @@ def process_pcconfig(pc):
                 # If the include is direct include eg $includedir (/usr/include/hiredis)
                 # equals to  -I/usr/include/hiredis then we need to add /usr/include into
                 # includes array to satify imports as `#include <hiredis/hiredis.h>`
-                if include == includedir:
-                    includes.append(include.removesuffix("/" + directives["Name"]))
-                elif include.startswith(includedir):
+                if "Name" in directives and include.startswith(includedir):
                     includes.append(include.removesuffix("/" + directives["Name"]))
             elif flag.startswith("-D"):
                 define = flag.removeprefix("-D")
