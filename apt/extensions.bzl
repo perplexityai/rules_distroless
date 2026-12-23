@@ -21,7 +21,8 @@ def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_
     target_triple = "{}/{}/{}".format(dist, comp, arch)
 
     # Order of these matter, we want to try the one that is most likely first.
-    extensions = [".xz", ".gz", ".bz2", ""]
+    # .bz2 is last since it is the only one that needs a tool from the host.
+    extensions = [".xz", ".gz", "", ".bz2"]
 
     # Filter extensions if we have verified hashes from Release file
     if hashes != None:
