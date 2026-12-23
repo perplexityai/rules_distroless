@@ -138,7 +138,7 @@ def _resolve_optionals_test(ctx):
     idx.add_package(package = "libc6-dev")
     idx.add_package(package = "eject", depends = "libc6-dev | libc-dev")
 
-    (root_package, dependencies, _, _) = idx.resolution.resolve_all(
+    (root_package, dependencies, _) = idx.resolution.resolve_all(
         name = "eject",
         version = ("=", _test_version),
         arch = _test_arch,
@@ -162,7 +162,7 @@ def _resolve_architecture_specific_packages_test(ctx):
     idx.add_package(package = "glibc", architecture = "all", depends = "foo [i386], bar [amd64]")
 
     # bar for amd64
-    (root_package, dependencies, _, _) = idx.resolution.resolve_all(
+    (root_package, dependencies, _) = idx.resolution.resolve_all(
         name = "glibc",
         version = ("=", _test_version),
         arch = "amd64",
@@ -173,7 +173,7 @@ def _resolve_architecture_specific_packages_test(ctx):
     asserts.equals(env, 1, len(dependencies))
 
     # foo for i386
-    (root_package, dependencies, _, _) = idx.resolution.resolve_all(
+    (root_package, dependencies, _) = idx.resolution.resolve_all(
         name = "glibc",
         version = ("=", _test_version),
         arch = "i386",
@@ -202,7 +202,7 @@ def _resolve_aliases(ctx):
         for package in with_packages:
             package(idx)
 
-        (root_package, dependencies, _, _) = idx.resolution.resolve_all(
+        (root_package, dependencies, _) = idx.resolution.resolve_all(
             name = "foo",
             version = ("=", _test_version),
             arch = "amd64",
@@ -215,6 +215,14 @@ def _resolve_aliases(ctx):
             asserts.equals(env, resolved_name, dependencies[0]["Package"])
         else:
             asserts.equals(env, 0, len(dependencies))
+
+    # The package itself wins over packages that provide it
+    check_resolves([
+        with_package(package = "foo", depends = "bar"),
+        with_package(package = "bar", version = "0.9"),
+        with_package(package = "bar-plus", version = "2.0", provides = "bar (= 1.0)"),
+        with_package(package = "bar-base", priority = "required", provides = "bar"),
+    ], resolved_name = "bar")
 
     # Version match
     check_resolves([
@@ -271,7 +279,7 @@ def _resolve_circular_deps_test(ctx):
     idx.add_package(package = "ruby-rubygems", depends = "ruby3.1")
     idx.add_package(package = "ruby", depends = "libruby, ruby-rubygems")
 
-    (root_package, dependencies, _, _) = idx.resolution.resolve_all(
+    (root_package, dependencies, _) = idx.resolution.resolve_all(
         name = "ruby",
         version = "",
         arch = _test_arch,
@@ -295,7 +303,7 @@ def _resolve_suite_constraint_test(ctx):
     idx.add_package(package = "curl", version = "7.88.0", dist = "jammy")
 
     # Without suite constraint - should get latest version (7.88.0 from jammy)
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "curl",
         version = None,
         arch = _test_arch,
@@ -304,7 +312,7 @@ def _resolve_suite_constraint_test(ctx):
     asserts.equals(env, "jammy", package["Dist"])
 
     # With suite constraint for noble - should get 7.68.0
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "curl",
         version = None,
         arch = _test_arch,
@@ -314,7 +322,7 @@ def _resolve_suite_constraint_test(ctx):
     asserts.equals(env, "noble", package["Dist"])
 
     # With suite constraint for jammy - should get 7.88.0
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "curl",
         version = None,
         arch = _test_arch,
@@ -336,7 +344,7 @@ def _resolve_suite_constraint_not_found_test(ctx):
     idx.add_package(package = "noble-only-pkg", version = "1.0", dist = "noble")
 
     # Without suite constraint - should find it
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "noble-only-pkg",
         version = None,
         arch = _test_arch,
@@ -344,7 +352,7 @@ def _resolve_suite_constraint_not_found_test(ctx):
     asserts.equals(env, "noble-only-pkg", package["Package"])
 
     # With suite constraint for jammy - should NOT find it
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "noble-only-pkg",
         version = None,
         arch = _test_arch,
@@ -370,7 +378,7 @@ def _resolve_suite_constraint_transitive_test(ctx):
     idx.add_package(package = "curl", version = "7.88.0", depends = "libssl", dist = "jammy")
 
     # Resolve curl with noble suite constraint - should get noble's libssl
-    (root, deps, _, _) = idx.resolution.resolve_all(
+    (root, deps, _) = idx.resolution.resolve_all(
         name = "curl",
         version = None,
         arch = _test_arch,
@@ -385,7 +393,7 @@ def _resolve_suite_constraint_transitive_test(ctx):
     asserts.equals(env, "noble", deps[0]["Dist"])
 
     # Resolve curl with jammy suite constraint - should get jammy's libssl
-    (root, deps, _, _) = idx.resolution.resolve_all(
+    (root, deps, _) = idx.resolution.resolve_all(
         name = "curl",
         version = None,
         arch = _test_arch,
@@ -414,7 +422,7 @@ def _resolve_suite_constraint_multiple_suites_test(ctx):
     idx.add_package(package = "updates-pkg", version = "1.2", dist = "noble-updates")
 
     # Resolve with multiple suite constraint - should find packages in any of the suites
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "base-pkg",
         version = None,
         arch = _test_arch,
@@ -423,7 +431,7 @@ def _resolve_suite_constraint_multiple_suites_test(ctx):
     asserts.equals(env, "base-pkg", package["Package"])
     asserts.equals(env, "noble", package["Dist"])
 
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "security-pkg",
         version = None,
         arch = _test_arch,
@@ -434,7 +442,7 @@ def _resolve_suite_constraint_multiple_suites_test(ctx):
 
     # Package not in any of the specified suites
     idx.add_package(package = "other-pkg", version = "1.0", dist = "jammy")
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "other-pkg",
         version = None,
         arch = _test_arch,
@@ -456,7 +464,7 @@ def _resolve_virtual_package_suite_constraint_test(ctx):
     idx.add_package(package = "gawk", version = "2.0", provides = "awk", dist = "jammy")
 
     # Without suite constraint - should pick one (gawk has higher version)
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "awk",
         version = None,
         arch = _test_arch,
@@ -464,7 +472,7 @@ def _resolve_virtual_package_suite_constraint_test(ctx):
     asserts.equals(env, "gawk", package["Package"])
 
     # With noble suite constraint - should get mawk
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "awk",
         version = None,
         arch = _test_arch,
@@ -474,7 +482,7 @@ def _resolve_virtual_package_suite_constraint_test(ctx):
     asserts.equals(env, "noble", package["Dist"])
 
     # With jammy suite constraint - should get gawk
-    (package, _) = idx.resolution.resolve_package(
+    package = idx.resolution.resolve_package(
         name = "awk",
         version = None,
         arch = _test_arch,
@@ -499,7 +507,7 @@ def _resolve_same_virtual_provider_across_suites_test(ctx):
             idx.add_package(package = "mawk", version = versions[dist], provides = "awk", dist = dist)
 
         for dist in order:
-            (package, _) = idx.resolution.resolve_package(
+            package = idx.resolution.resolve_package(
                 name = "awk",
                 version = None,
                 arch = _test_arch,
@@ -523,7 +531,7 @@ def _resolve_multiple_virtual_packages_test(ctx):
 
     def check_all_virtuals_resolve_to(idx, version):
         for virtual in ["httpd", "httpd-cgi", "nginx-abi-1.22.1-7"]:
-            (package, _) = idx.resolution.resolve_package(
+            package = idx.resolution.resolve_package(
                 name = virtual,
                 version = None,
                 arch = _test_arch,
@@ -559,7 +567,7 @@ def _parse_folded_fields_test(ctx):
         index.add_package(package = "bar")
         index.add_package(package = "app", depends = "foo,\n" + indent + "bar")
 
-        (_, dependencies, unmet, _) = index.resolution.resolve_all(
+        (_, dependencies, unmet) = index.resolution.resolve_all(
             name = "app",
             version = None,
             arch = _test_arch,

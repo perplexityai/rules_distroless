@@ -3,58 +3,7 @@
 load(":version.bzl", version_lib = "version")
 load(":version_constraint.bzl", "version_constraint")
 
-def _resolve_package(state, name, version, arch, suites = None):
-    # First check if the constraint is satisfied by a virtual package.
-    # Check both the specific arch and "all" since Architecture: all packages
-    # can provide virtual packages too.
-    virtual_packages_for_arch = state.repository.virtual_packages(name = name, arch = arch, suites = suites)
-    virtual_packages_for_all = state.repository.virtual_packages(name = name, arch = "all", suites = suites)
-    virtual_packages = virtual_packages_for_arch + virtual_packages_for_all
-
-    candidates = [
-        package
-        for (package, provided_version) in virtual_packages
-        # If no version constraint, all candidates are acceptable.
-        # else, only candidates matching is_satisfied_by are acceptable.
-        if not version or (
-            provided_version and version_constraint.is_satisfied_by(version, provided_version)
-        )
-    ]
-
-    warning = None
-
-    if len(candidates) == 1:
-        return (candidates[0], warning)
-
-    if len(candidates) > 1:
-        versions = {}
-        for package in candidates:
-            # Return 'required' packages immediately since it is implicit that
-            # they should exist on a default debian install.
-            # https://wiki.debian.org/Proposals/EssentialOnDiet.
-            #
-            # Packages would ideally specify a default through an alternative:
-            #
-            #  Depends: mawk | awk
-            #
-            # In the case of required packages, these defaults are not specified.
-            if "Priority" in package and package["Priority"] == "required":
-                return (package, warning)
-            versions[package["Version"]] = package
-
-        sortedversions = version_lib.sort(versions.keys(), reverse = True)
-
-        # First element in the versions list is the latest version.
-        selected_version = sortedversions[0]
-        return (versions[selected_version], warning)
-
-        # # Otherwise, we can't disambiguate the virtual package providers so
-        # # choose none and warn.
-        # warning = "Multiple candidates for virtual package '{}': {}".format(
-        #     name,
-        #     ", ".join([package["Package"] + "" + package["Version"] for package in candidates]),
-        # )
-
+def _resolve_real_package(state, name, version, arch, suites):
     # Get available versions of the package
     versions_by_arch = state.repository.package_versions(name = name, arch = arch, suites = suites)
     versions_by_any_arch = state.repository.package_versions(name = name, arch = "all", suites = suites)
@@ -81,7 +30,58 @@ def _resolve_package(state, name, version, arch, suites = None):
     if not package:
         package = state.repository.package(name = name, version = selected_version, arch = "all", suites = suites)
 
-    return (package, warning)
+    return package
+
+def _resolve_virtual_package(state, name, version, arch, suites):
+    # Check both the specific arch and "all" since Architecture: all packages
+    # can provide virtual packages too.
+    virtual_packages_for_arch = state.repository.virtual_packages(name = name, arch = arch, suites = suites)
+    virtual_packages_for_all = state.repository.virtual_packages(name = name, arch = "all", suites = suites)
+    virtual_packages = virtual_packages_for_arch + virtual_packages_for_all
+
+    candidates = [
+        package
+        for (package, provided_version) in virtual_packages
+        # If no version constraint, all candidates are acceptable.
+        # else, only candidates matching is_satisfied_by are acceptable.
+        if not version or (
+            provided_version and version_constraint.is_satisfied_by(version, provided_version)
+        )
+    ]
+
+    if len(candidates) == 1:
+        return candidates[0]
+
+    if len(candidates) > 1:
+        versions = {}
+        for package in candidates:
+            # Return 'required' packages immediately since it is implicit that
+            # they should exist on a default debian install.
+            # https://wiki.debian.org/Proposals/EssentialOnDiet.
+            #
+            # Packages would ideally specify a default through an alternative:
+            #
+            #  Depends: mawk | awk
+            #
+            # In the case of required packages, these defaults are not specified.
+            if "Priority" in package and package["Priority"] == "required":
+                return package
+            versions[package["Version"]] = package
+
+        sortedversions = version_lib.sort(versions.keys(), reverse = True)
+
+        # First element in the versions list is the latest version.
+        selected_version = sortedversions[0]
+        return versions[selected_version]
+
+    return None
+
+def _resolve_package(state, name, version, arch, suites = None):
+    # Like apt, prefer the package with this name over others that provide it.
+    package = _resolve_real_package(state, name, version, arch, suites)
+    if not package:
+        package = _resolve_virtual_package(state, name, version, arch, suites)
+    return package
 
 _ITERATION_MAX_ = 2147483646
 
@@ -98,7 +98,6 @@ def _resolve_all(state, name, version, arch, include_transitive = True, suites =
     already_recursed = {}
     dependency_group = []
     stack = [(name, version, -1)]
-    warnings = []
 
     path = []
 
@@ -116,9 +115,7 @@ def _resolve_all(state, name, version, arch, include_transitive = True, suites =
 
         path.append(name)
 
-        (package, warning) = _resolve_package(state, name, version, arch, suites = suites)
-        if warning:
-            warnings.append(warning)
+        package = _resolve_package(state, name, version, arch, suites = suites)
 
         # Unmet optional dependency encountered
         # If this package is not found and is part of a dependency group, then just skip it.
@@ -180,7 +177,7 @@ def _resolve_all(state, name, version, arch, include_transitive = True, suites =
         if not met:
             unmet_dependencies.append((dep, None))
 
-    return (root_package, dependencies, unmet_dependencies, warnings)
+    return (root_package, dependencies, unmet_dependencies)
 
 def _create_resolution(repository):
     state = struct(repository = repository)

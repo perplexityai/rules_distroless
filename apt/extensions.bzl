@@ -352,14 +352,12 @@ def _distroless_extension(mctx):
                     # that we first need to resolve the package for amd64 architecture.
                     # Once the repository is found, then resolve the package for all the
                     # architectures the repository supports.
-                    (package, warning) = resolver.resolve_package(
+                    package = resolver.resolve_package(
                         name = constraint["name"],
                         version = constraint["version"],
                         arch = "amd64",
                         suites = install.suites,
                     )
-                    if warning:
-                        util.warning(warning)
 
                     # If the package is not found then add the package
                     # to the resolution_queue to let the resolver handle
@@ -401,7 +399,7 @@ def _distroless_extension(mctx):
         mctx.report_progress("Resolving %s:%s" % (name, arch))
 
         # TODO: Flattening approach of resolving dependencies has to change.
-        (package, dependencies, unmet_dependencies, warnings) = resolver.resolve_all(
+        (package, dependencies, unmet_dependencies) = resolver.resolve_all(
             name = name,
             version = version,
             arch = arch,
@@ -419,9 +417,6 @@ def _distroless_extension(mctx):
                 "   3 - Ensure that an apt.sources_list is added for the specified architecture.\n" +
                 "   4 - If using suite constraints, ensure the package exists in the specified suite(s).",
             )
-
-        for warning in warnings:
-            util.warning(warning)
 
         if len(unmet_dependencies):
             util.warning(
