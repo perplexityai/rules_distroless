@@ -104,10 +104,7 @@ bzl_library(
         "//apt:__subpackages__",
         "//distroless:__subpackages__",
     ],
-    deps = [
-        "@bazel_skylib//lib:sets",
-        "@tar.bzl//tar:tar",
-    ],
+    deps = ["@tar.bzl//tar:tar"],
 )
 
 bzl_library(

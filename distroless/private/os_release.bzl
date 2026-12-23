@@ -40,10 +40,9 @@ def os_release(
 
     mtree = tar_lib.create_mtree()
 
-    i = path.rfind("/")
-    mtree.add_parents(path[0:i], time = time)
+    mtree.add_parents(path.rpartition("/")[0], time = time)
     mtree.entry(
-        path.lstrip("/").lstrip("./"),
+        path,
         "file",
         mode = mode,
         time = time,

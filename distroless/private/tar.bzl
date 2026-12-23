@@ -1,6 +1,5 @@
 "mtree helpers"
 
-load("@bazel_skylib//lib:sets.bzl", "sets")
 load("@tar.bzl//tar:tar.bzl", tar = "tar_lib")
 
 DEFAULT_GID = "0"
@@ -16,10 +15,11 @@ DEFAULT_ARGS = [
 def _mtree_line(dest, type, content = None, uid = DEFAULT_UID, gid = DEFAULT_GID, time = DEFAULT_TIME, mode = DEFAULT_MODE):
     # mtree expects paths to start with ./ so normalize paths that starts with
     # `/` or relative path (without / and ./)
-    if not dest.startswith("."):
-        if not dest.startswith("/"):
-            dest = "/" + dest
-        dest = "." + dest
+    if dest != "." and not dest.startswith("./"):
+        dest = "./" + dest.removeprefix("/")
+
+    # Fields are separated by spaces, so mtree needs them escaped in paths.
+    dest = dest.replace("\\", "\\134").replace(" ", "\\040")
 
     spec = [
         dest,
@@ -65,6 +65,8 @@ def _build_tar(ctx, mtree, output, inputs = [], compression = "gzip", mnemonic =
         tools = bsdtar.default.files,
         arguments = [args],
         mnemonic = mnemonic,
+        progress_message = "Creating tar %{label}",
+        toolchain = tar.toolchain_type,
     )
 
 def _build_mtree(ctx, content):
@@ -77,7 +79,7 @@ def _array_content():
     content = []
     return struct(
         add = lambda c: content.append(c),
-        add_all = lambda c, uniquify = False: content.extend(c) if uniquify else content.extend(sets.make(c).to_list()),
+        add_all = lambda c: content.extend(c),
         to_list = lambda: content,
     )
 
@@ -93,7 +95,7 @@ def _create_mtree(ctx = None):
         entry = lambda path, type, **kwargs: content.add(_mtree_line(path, type, **kwargs)),
         add_file = lambda path, file, **kwargs: content.add(_mtree_line(path, "file", content = file.path, **kwargs)),
         add_dir = lambda path, **kwargs: content.add(_mtree_line(path, "dir", **kwargs)),
-        add_parents = lambda path, **kwargs: content.add_all(_add_parents(path, **kwargs), uniquify = True),
+        add_parents = lambda path, **kwargs: content.add_all(_add_parents(path, **kwargs)),
         build = lambda **kwargs: _build_tar(ctx, _build_mtree(ctx, content), **kwargs),
         content = lambda: content.to_list() + ["#end"],
     )

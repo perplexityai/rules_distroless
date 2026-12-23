@@ -2,6 +2,7 @@ load("@bazel_lib//:bzl_library.bzl", "bzl_library")
 load(":cacerts_test.bzl", "cacerts_tests")
 load(":flatten_test.bzl", "flatten_tests")
 load(":locale_test.bzl", "locale_tests")
+load(":mtree_test.bzl", "mtree_tests")
 load(":passwd_test.bzl", "passwd_tests")
 
 bzl_library(
@@ -19,5 +20,7 @@ cacerts_tests()
 flatten_tests()
 
 locale_tests()
+
+mtree_tests()
 
 passwd_tests()
