@@ -62,9 +62,22 @@ def _prune_facts_test(ctx):
 
     return unittest.end(env)
 
+def _is_reproducible_test(ctx):
+    env = unittest.begin(ctx)
+
+    used_keys = {"snapshot": True, "other-snapshot": True}
+    asserts.true(env, util.is_reproducible(used_keys, used_keys))
+
+    # One rolling source is enough.
+    asserts.false(env, util.is_reproducible(used_keys, {"snapshot": True}))
+
+    return unittest.end(env)
+
+is_reproducible_test = unittest.make(_is_reproducible_test)
 url_scoped_fact_key_test = unittest.make(_url_scoped_fact_key_test)
 prune_facts_test = unittest.make(_prune_facts_test)
 
 def facts_tests():
+    is_reproducible_test(name = _TEST_SUITE_PREFIX + "is_reproducible")
     url_scoped_fact_key_test(name = _TEST_SUITE_PREFIX + "url_scoped_fact_key")
     prune_facts_test(name = _TEST_SUITE_PREFIX + "prune_facts")

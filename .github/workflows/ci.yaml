@@ -33,6 +33,10 @@ jobs:
             name: examples
           - dir: e2e/smoke
             name: e2e-smoke
+          - dir: e2e/custom_extension
+            name: e2e-custom-extension
+            # The platform for remote execution is in `@rules_distroless`, which has another name there.
+            no_rbe: true
           - dir: e2e/invalid_key
             name: e2e-invalid-key
             expect_failure_log: "GPG verification failed"
@@ -56,7 +60,7 @@ jobs:
       - name: Configure BuildBuddy
         env:
           BB_KEY: ${{ env.CACHE_WRITER == 'true' && secrets.BB_RW_KEY || vars.BB_RO_KEY }}
-          BB_CONFIG: ${{ runner.os == 'Linux' && 'rbe' || 'buildbuddy' }}
+          BB_CONFIG: ${{ runner.os == 'Linux' && !matrix.workspace.no_rbe && 'rbe' || 'buildbuddy' }}
         run: |
           if [[ -z "$BB_KEY" ]]; then
             echo "::notice::No BuildBuddy key, running without BuildBuddy"

@@ -7,15 +7,28 @@ load(":lockfile.bzl", "lockfile")
 load(":pkgconfig.bzl", "pkgconfig")
 load(":util.bzl", "util")
 
+# The module that defines the extension decides which repository names are visible in
+# the generated repositories. It may not have these modules, or may rename them, so
+# use canonical labels.
+_LOADS = {
+    "cc_deb_library_bzl": str(Label("//apt/private:cc_deb_library.bzl")),
+    "cc_import_bzl": str(Label("@rules_cc//cc:cc_import.bzl")),
+    "cc_library_bzl": str(Label("@rules_cc//cc:cc_library.bzl")),
+    "deb_export_bzl": str(Label("//apt/private:deb_export.bzl")),
+    "deb_postfix_bzl": str(Label("//apt/private:deb_postfix.bzl")),
+    "directory_bzl": str(Label("@bazel_skylib//rules/directory:directory.bzl")),
+    "so_library_bzl": str(Label("//apt/private:so_library.bzl")),
+}
+
 # BUILD.bazel template
 _DEB_IMPORT_BUILD_TMPL = '''
-load("@rules_distroless//apt/private:deb_postfix.bzl", "deb_postfix")
-load("@rules_distroless//apt/private:deb_export.bzl", "deb_export")
-load("@rules_distroless//apt/private:so_library.bzl", "so_library")
-load("@rules_cc//cc:cc_import.bzl", "cc_import")
-load("@rules_cc//cc:cc_library.bzl", "cc_library")
-load("@rules_distroless//apt/private:cc_deb_library.bzl", "cc_deb_library")
-load("@bazel_skylib//rules/directory:directory.bzl", "directory")
+load("{deb_postfix_bzl}", "deb_postfix")
+load("{deb_export_bzl}", "deb_export")
+load("{so_library_bzl}", "so_library")
+load("{cc_import_bzl}", "cc_import")
+load("{cc_library_bzl}", "cc_library")
+load("{cc_deb_library_bzl}", "cc_deb_library")
+load("{directory_bzl}", "directory")
 {override_load}
 deb_postfix(
     name = "{data_name}",
@@ -501,6 +514,7 @@ def _deb_import_impl(rctx):
             version = rctx.attr.override_version,
             architecture = rctx.attr.architecture,
         ) if rctx.attr.override_bzl else "",
+        **_LOADS
     ))
 
     # Bazel < 8.3.0 has no repo_metadata.

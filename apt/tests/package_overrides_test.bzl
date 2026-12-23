@@ -63,9 +63,27 @@ def _check_test(ctx):
 
     return unittest.end(env)
 
+def _required_test(ctx):
+    env = unittest.begin(ctx)
+
+    packages = ["/bookworm/foo:amd64=1.0", "/bookworm/bar:amd64=1.0"]
+    _assert_error(
+        env,
+        "foo 1.0 (amd64) is installed without an apt.package_override",
+        package_overrides.check(packages, {"bar": _override("bar")}, required = ["foo"]),
+    )
+    asserts.equals(env, None, package_overrides.check(packages, {"foo": _override("foo")}, required = ["foo"]))
+
+    # Required only if it is installed.
+    asserts.equals(env, None, package_overrides.check(packages, {}, required = ["baz"]))
+
+    return unittest.end(env)
+
 collect_test = unittest.make(_collect_test)
 check_test = unittest.make(_check_test)
+required_test = unittest.make(_required_test)
 
 def package_overrides_tests():
     collect_test(name = _TEST_SUITE_PREFIX + "collect")
     check_test(name = _TEST_SUITE_PREFIX + "check")
+    required_test(name = _TEST_SUITE_PREFIX + "required")

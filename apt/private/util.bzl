@@ -96,6 +96,13 @@ def _prune_uncacheable_facts(indices, formats, used_keys, snapshot_indices):
     }
     return (cacheable_indices, cacheable_formats)
 
+def _is_reproducible(used_keys, snapshot_indices):
+    """Returns whether an evaluation gives the same result at any time.
+
+    A rolling archive can change, so its result has to be stored in the lockfile.
+    """
+    return all([key in snapshot_indices for key in used_keys])
+
 def _split_whitespace(s):
     """Splits a string by contiguous whitespace (spaces, tabs, newlines)."""
     parts = []
@@ -167,6 +174,7 @@ util = struct(
     get_repo_name = _get_repo_name,
     is_snapshot_uri = _is_snapshot_uri,
     index_fact_key = _index_fact_key,
+    is_reproducible = _is_reproducible,
     signed_index_type = _signed_index_type,
     prune_uncacheable_facts = _prune_uncacheable_facts,
     parse_release_file = _parse_release_file,

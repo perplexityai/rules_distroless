@@ -1,0 +1,63 @@
+load("@bazel_lib//lib:diff_test.bzl", "diff_test")
+load("@tools//:resolved_packages.bzl", "RESOLVED_PACKAGES")
+
+_LINUX_AMD64 = [
+    "@host_platforms//cpu:x86_64",
+    "@host_platforms//os:linux",
+]
+
+_SETS = [
+    "default_tools",
+    "merged_tools",
+    "tools",
+]
+
+# Prints which dependency sets have the replaced `libtinfo6`.
+genrule(
+    name = "overridden_actual",
+    srcs = [
+        "@%s//:flat" % name
+        for name in _SETS
+    ] + [
+        "@%s//:dpkg_status" % name
+        for name in _SETS
+    ],
+    outs = ["overridden.actual"],
+    cmd = "\n".join([
+        """
+echo "{name} $$($(BSDTAR_BIN) -xOf $(location @{name}//:flat) ./usr/share/doc/libtinfo6/overridden 2>/dev/null || echo original)" >> $@
+$(BSDTAR_BIN) -xOf $(location @{name}//:dpkg_status) ./var/lib/dpkg/status |
+    grep -A 20 "^Package: libtinfo6$$" | grep -m 1 "^Version: " >> $@
+""".format(name = name)
+        for name in _SETS
+    ]),
+    target_compatible_with = _LINUX_AMD64,
+    toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+)
+
+diff_test(
+    name = "overridden_test",
+    file1 = ":overridden_actual",
+    file2 = "overridden.expected",
+    target_compatible_with = _LINUX_AMD64,
+)
+
+# The compile-time files of a package, and all its archives for another platform.
+filegroup(
+    name = "archives",
+    srcs = [
+        file
+        for packages in RESOLVED_PACKAGES.values()
+        for package in packages
+        for file in (
+            package.control,
+            package.data,
+        )
+    ],
+)
+
+filegroup(
+    name = "headers",
+    srcs = ["@tools//libncurses-dev:libncurses"],
+    target_compatible_with = _LINUX_AMD64,
+)

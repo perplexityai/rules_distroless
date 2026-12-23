@@ -21,12 +21,13 @@ def _collect(modules):
             overrides[override.package] = override
     return (overrides, None)
 
-def _check(package_keys, overrides):
+def _check(package_keys, overrides, required = []):
     """Checks that every override applies to the packages that are installed.
 
     Args:
         package_keys: the lockfile keys of all installed packages.
         overrides: dict from package name to its tag.
+        required: names of packages that must have an override if they are installed.
 
     Returns:
         An error message, or None.
@@ -36,6 +37,8 @@ def _check(package_keys, overrides):
         (_, name, arch, version) = lockfile.parse_package_key(package_key)
         override = overrides.get(name)
         if not override:
+            if name in required:
+                return "{} {} ({}) is installed without an apt.package_override, but this extension requires one. Add the tag to the root module.".format(name, version, arch)
             continue
         unused.pop(name, None)
         if version != override.version:

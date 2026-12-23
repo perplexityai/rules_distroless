@@ -303,7 +303,7 @@ def filter_package_templates(package_templates, depset_name):
         if not pt.get("dependency_sets") or depset_name in pt["dependency_sets"]
     ]
 
-def _distroless_extension(mctx):
+def _distroless_extension(mctx, required_overrides):
     # Detect facts API availability
     use_facts = hasattr(mctx, "facts")
     cached_facts = mctx.facts if use_facts else {}
@@ -421,7 +421,7 @@ def _distroless_extension(mctx):
 
     # The lockfile can still have packages that are no longer installed.
     (overrides, error) = package_overrides.collect(mctx.modules)
-    error = error or package_overrides.check(package_repo_modes.keys(), overrides)
+    error = error or package_overrides.check(package_repo_modes.keys(), overrides, required_overrides)
     if error:
         fail(error)
 
@@ -500,6 +500,7 @@ def _distroless_extension(mctx):
         )
         return mctx.extension_metadata(
             facts = {"indices": cacheable_indices, "formats": cacheable_formats},
+            reproducible = util.is_reproducible(used_keys, snapshot_indices),
         )
 
 _doc = """
@@ -607,6 +608,14 @@ examples showing how to do this for Debian and Ubuntu:
 
 For more infomation, please check https://snapshot.debian.org and/or
 https://snapshot.ubuntu.com.
+
+If all sources are snapshots and the Bazel version can store extension facts,
+`MODULE.bazel.lock` has only the pinned index hashes, not the generated repositories.
+
+### More than one extension
+
+Use `make_apt_extension` to define extensions with other names in your own module.
+Each one resolves its packages independently.
 
 ### GPG / OpenPGP Signature Verification
 
@@ -824,14 +833,44 @@ Scope and limits:
     },
 )
 
-apt = module_extension(
-    doc = _doc,
-    implementation = _distroless_extension,
-    tag_classes = {
-        "install": install,
-        "sources_list": sources_list,
-        "lock": lock,
-        "package_override": package_override,
-        "package_template": package_template,
-    },
-)
+def make_apt_extension(required_overrides = []):
+    """Creates a module extension with the same tags as `apt`.
+
+    All tags of one extension are evaluated together, so installing from one more
+    suite also evaluates every other dependency set again, and a `package_override`
+    applies to all of them. Define more extensions to keep unrelated sets apart, or to
+    enforce a policy. Call this at the top level of a `.bzl` file:
+
+    ```starlark
+    load("@rules_distroless//apt:extensions.bzl", "make_apt_extension")
+
+    apt_tools = make_apt_extension()
+    ```
+
+    Then use the extension in `MODULE.bazel`:
+
+    ```starlark
+    apt_tools = use_extension("//:apt.bzl", "apt_tools")
+    ```
+
+    Args:
+        required_overrides: Names of packages that must have an `apt.package_override`
+            if they are installed, also as a dependency. The extension fails if one is
+            missing. Use it for packages that are only acceptable with a patch.
+
+    Returns:
+        A module extension. Assign it to a global variable.
+    """
+    return module_extension(
+        doc = _doc,
+        implementation = lambda mctx: _distroless_extension(mctx, required_overrides),
+        tag_classes = {
+            "install": install,
+            "sources_list": sources_list,
+            "lock": lock,
+            "package_override": package_override,
+            "package_template": package_template,
+        },
+    )
+
+apt = make_apt_extension()
