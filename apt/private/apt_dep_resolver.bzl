@@ -89,7 +89,19 @@ def _resolve_virtual_package(state, name, version, arch, suites):
 
     return None
 
+def _parse_depends(state, depends_raw):
+    if depends_raw not in state.depends:
+        state.depends[depends_raw] = version_constraint.parse_depends(depends_raw)
+    return state.depends[depends_raw]
+
 def _resolve_package(state, name, version, arch, suites = None):
+    # Lookups are pure for a given index generation.
+    key = (state.repository.generation(), name, version, arch, tuple(suites) if suites else None)
+    if key not in state.packages:
+        state.packages[key] = _lookup_package(state, name, version, arch, suites)
+    return state.packages[key]
+
+def _lookup_package(state, name, version, arch, suites):
     # Like apt, prefer the package with this name over others that provide it.
     package = _resolve_real_package(state, name, version, arch, suites)
     if not package:
@@ -165,11 +177,11 @@ def _resolve_all(state, name, version, arch, include_transitive = True, suites =
 
         # Extend the lookup with all the items in the dependency closure
         if "Pre-Depends" in package and include_transitive:
-            deps.extend(version_constraint.parse_depends(package["Pre-Depends"]))
+            deps.extend(_parse_depends(state, package["Pre-Depends"]))
 
         # Extend the lookup with all the items in the dependency closure
         if "Depends" in package and include_transitive:
-            deps.extend(version_constraint.parse_depends(package["Depends"]))
+            deps.extend(_parse_depends(state, package["Depends"]))
 
         for dep in deps:
             if type(dep) == "list":
@@ -193,7 +205,7 @@ def _resolve_all(state, name, version, arch, include_transitive = True, suites =
     return (root_package, dependencies, unmet_dependencies)
 
 def _create_resolution(repository):
-    state = struct(repository = repository)
+    state = struct(repository = repository, packages = {}, depends = {})
     return struct(
         resolve_all = lambda **kwargs: _resolve_all(state, **kwargs),
         resolve_package = lambda **kwargs: _resolve_package(state, **kwargs),
