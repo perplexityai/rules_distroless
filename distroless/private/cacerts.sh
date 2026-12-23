@@ -6,7 +6,9 @@ readonly package_path="$2"
 readonly cacerts_out="$3"
 readonly copyright_out="$4"
 readonly coreutils="$5"
-readonly tmp="$($coreutils mktemp -d)"
+tmp="$($coreutils mktemp -d)"
+readonly tmp
+trap '"$coreutils" rm -rf "$tmp"' EXIT
 
 "$bsdtar" -xf "$package_path" -C "$tmp" ./usr/share/ca-certificates ./usr/share/doc/ca-certificates/copyright
 
@@ -21,12 +23,12 @@ function add_cert () {
                 add_cert "${cert}"
                 continue
             fi
-            while IFS= read -r IN; do
-                printf "%s\n" "${IN}" >> $cacerts_out
+            # `read` fails on a last line without a newline, but still sets IN.
+            while IFS= read -r IN || [[ -n "${IN}" ]]; do
+                printf "%s\n" "${IN}" >> "$cacerts_out"
             done <"${cert}"
         done
     fi
 }
 
 add_cert "$tmp/usr/share/ca-certificates"
-$coreutils rm -rf "$tmp"
