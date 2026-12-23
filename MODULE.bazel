@@ -1,9 +1,11 @@
 module(
     name = "rules_distroless",
+    # The lowest version that ape and bazel_lib support together.
+    bazel_compatibility = [">=7.4.0"],
     compatibility_level = 1,
 )
 
-bazel_dep(name = "bazel_lib", version = "3.0.0-rc.0")
+bazel_dep(name = "bazel_lib", version = "3.0.0")
 bazel_dep(name = "bazel_skylib", version = "1.5.0")
 bazel_dep(name = "platforms", version = "0.0.10")
 bazel_dep(name = "rules_cc", version = "0.2.8")
@@ -12,7 +14,15 @@ bazel_dep(name = "ape", version = "1.1.1-alpha.1")
 bazel_dep(name = "tar.bzl", version = "0.10.7")
 
 bazel_lib_toolchains = use_extension("@bazel_lib//lib:extensions.bzl", "toolchains")
-use_repo(bazel_lib_toolchains, "zstd_toolchains")
+use_repo(
+    bazel_lib_toolchains,
+    "coreutils_toolchains",
+    "zstd_darwin_amd64",
+    "zstd_darwin_arm64",
+    "zstd_linux_amd64",
+    "zstd_linux_arm64",
+    "zstd_toolchains",
+)
 
 tar_toolchains = use_extension("@tar.bzl//tar:extensions.bzl", "toolchains")
 use_repo(

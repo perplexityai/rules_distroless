@@ -10,7 +10,7 @@ shift 4;
 # Deduplication requested, use this complex pipeline to deduplicate.
 if [[ "$deduplicate" == "True" ]]; then
 
-    mtree=$($coreutils mktemp)
+    mtree=$("$coreutils" mktemp)
     trap '"$coreutils" rm -f "$mtree"' EXIT
 
     # List files in all archives and append to single column mtree.
@@ -36,7 +36,9 @@ if [[ "$deduplicate" == "True" ]]; then
     # number of occurrences of each path, and the second pass determines whether each entry is the final (or only)
     # occurrence of that path.
 
-    $bsdtar --confirmation -P -s ',^\([^/.]\),./\1,' "$@" 2< <("${awk}" '
+    # Compute all answers before running bsdtar. It reads the end of input as 'no', so if awk failed
+    # in a process substitution, the entries would be dropped without an error.
+    answers=$("${awk}" '
     function normalize(p) {
         if (p == "") return "/"
         if (p ~ /^(\/|\.\/)/) {
@@ -59,10 +61,11 @@ if [[ "$deduplicate" == "True" ]]; then
                 keep="y"
             }
             for (j=0; j<31; j++) print keep
-            fflush()
         }
     }' "$mtree")
+
+    "$bsdtar" --confirmation -P -s ',^\([^/.]\),./\1,' "$@" 2<<<"$answers"
 else
     # No deduplication, business as usual
-    $bsdtar "$@"
+    "$bsdtar" "$@"
 fi

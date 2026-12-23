@@ -149,8 +149,7 @@ mkdir -p "$$tmpdir/var/log"
 touch "$$tmpdir/var/log/app.log"
 
 cd "$$tmpdir"
-# Create tar and pipe through xz
-"$$bsdtar" -cf - ./var | xz -z > "$$out"
+"$$bsdtar" --xz -cf "$$out" ./var
 """,
         toolchains = ["@bsd_tar_toolchains//:resolved_toolchain", "@zstd_toolchains//:resolved_toolchain"],
     )

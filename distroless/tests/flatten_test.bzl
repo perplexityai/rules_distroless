@@ -1,5 +1,6 @@
 "tests for flatten"
 
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
 load("//distroless:defs.bzl", "flatten")
 load("//distroless/tests:asserts.bzl", "assert_tar_listing")
 
@@ -237,4 +238,31 @@ cd "$$tmpdir"
 ./opt/release notes.txt
 ./opt/release plan.txt
 """,
+    )
+
+    # Without the answers from awk, bsdtar would skip every entry.
+    native.genrule(
+        name = "_flatten_awk_failure",
+        srcs = [":_flatten_spaces_data"],
+        outs = ["flatten_awk_failure.log"],
+        cmd = """
+awk="$(@D)/failing_awk"
+printf '#!/bin/sh\\nexit 1\\n' > "$$awk"
+$(COREUTILS_BIN) chmod +x "$$awk"
+if $(execpath //distroless/private:flatten.sh) $(BSDTAR_BIN) True "$$awk" $(COREUTILS_BIN) \\
+    --create --file "$(@D)/flatten_awk_failure.tar" "@$(execpath :_flatten_spaces_data)" 2> $@; then
+    echo "flatten.sh ignored the awk failure" >&2
+    exit 1
+fi
+""",
+        toolchains = [
+            "@bsd_tar_toolchains//:resolved_toolchain",
+            "@coreutils_toolchains//:resolved_toolchain",
+        ],
+        tools = ["//distroless/private:flatten.sh"],
+    )
+
+    build_test(
+        name = _TEST_SUITE_PREFIX + "awk_failure",
+        targets = [":_flatten_awk_failure"],
     )
