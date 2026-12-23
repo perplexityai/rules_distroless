@@ -105,6 +105,8 @@ check the following docs:
 - [apt](https://registry.bazel.build/modules/rules_distroless/latest/docs/apt/defs.bzl): repository rule for installing Debian/Ubuntu packages.
 - [rules](https://registry.bazel.build/modules/rules_distroless/latest/docs/distroless/defs.bzl): various helper rules to aid with creating a Linux /
   Debian installation from scratch.
+- [toolchains](/distroless/toolchains.bzl): how to use another `awk`.
+- [apt extensions](/apt/extensions.bzl): the module extension, and how to define your own.
 
 # Adopters
 

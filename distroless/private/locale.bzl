@@ -1,5 +1,6 @@
 "locale"
 
+load(":awk_toolchain.bzl", "AWK_TOOLCHAIN_TYPE")
 load(":tar.bzl", "tar_lib")
 
 _DOC = """Create a locale archive from a Debian package.
@@ -28,6 +29,7 @@ locale(
 """
 
 def _locale_impl(ctx):
+    awk = ctx.toolchains[AWK_TOOLCHAIN_TYPE].awk_info.files_to_run
     bsdtar = ctx.toolchains[tar_lib.TOOLCHAIN_TYPE]
     coreutils = ctx.toolchains["@bazel_lib//lib:coreutils_toolchain_type"]
 
@@ -40,7 +42,7 @@ def _locale_impl(ctx):
     args.add(ctx.file.package)
     args.add(ctx.attr.time)
     args.add(coreutils.coreutils_info.bin)
-    args.add(ctx.executable._gawk)
+    args.add(awk.executable)
     args.add("--include", "^./usr/$")
     args.add("--include", "^./usr/lib/$")
     args.add("--include", "^./usr/lib/locale/$")
@@ -57,7 +59,7 @@ def _locale_impl(ctx):
         tools = [
             bsdtar.default.files,
             coreutils.default.files,
-            ctx.executable._gawk,
+            awk,
         ],
         arguments = [args],
         mnemonic = "Locale",
@@ -89,13 +91,7 @@ locale = rule(
             doc = "time for the entries",
             default = "0.0",
         ),
-        "_gawk": attr.label(
-            allow_single_file = True,
-            executable = True,
-            cfg = "exec",
-            default = "@ape//ape:awk",
-        ),
     },
     implementation = _locale_impl,
-    toolchains = [tar_lib.TOOLCHAIN_TYPE, "@bazel_lib//lib:coreutils_toolchain_type"],
+    toolchains = [AWK_TOOLCHAIN_TYPE, tar_lib.TOOLCHAIN_TYPE, "@bazel_lib//lib:coreutils_toolchain_type"],
 )

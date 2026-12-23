@@ -1,7 +1,11 @@
 load("@bazel_lib//:bzl_library.bzl", "bzl_library")
+load(":toolchains.bzl", "awk_toolchain")
 
 # For stardoc to reference the files
-exports_files(["defs.bzl"])
+exports_files([
+    "defs.bzl",
+    "toolchains.bzl",
+])
 
 bzl_library(
     name = "defs",
@@ -17,4 +21,29 @@ bzl_library(
         "//distroless/private:os_release",
         "//distroless/private:passwd",
     ],
+)
+
+bzl_library(
+    name = "toolchains",
+    srcs = ["toolchains.bzl"],
+    visibility = ["//visibility:public"],
+    deps = ["//distroless/private:awk_toolchain"],
+)
+
+toolchain_type(
+    name = "awk_toolchain_type",
+    visibility = ["//visibility:public"],
+)
+
+# A prebuilt awk that runs everywhere. Building one needs a C++ toolchain, which
+# is a cycle if that toolchain gets its sysroot from Debian packages.
+awk_toolchain(
+    name = "default_awk",
+    awk = "@ape//ape:awk",
+)
+
+toolchain(
+    name = "default_awk_toolchain",
+    toolchain = ":default_awk",
+    toolchain_type = ":awk_toolchain_type",
 )

@@ -1,10 +1,12 @@
 "flatten"
 
+load(":awk_toolchain.bzl", "AWK_TOOLCHAIN_TYPE")
 load(":tar.bzl", "tar_lib")
 
 _DOC = """Flatten multiple archives into single archive."""
 
 def _flatten_impl(ctx):
+    awk = ctx.toolchains[AWK_TOOLCHAIN_TYPE].awk_info.files_to_run
     bsdtar = ctx.toolchains[tar_lib.TOOLCHAIN_TYPE]
     coreutils = ctx.toolchains["@bazel_lib//lib:coreutils_toolchain_type"]
 
@@ -14,7 +16,7 @@ def _flatten_impl(ctx):
     args = ctx.actions.args()
     args.add(bsdtar.tarinfo.binary)
     args.add(str(ctx.attr.deduplicate))
-    args.add(ctx.executable._gawk)
+    args.add(awk.executable)
     args.add(coreutils.coreutils_info.bin)
     args.add_all(tar_lib.DEFAULT_ARGS)
     args.add("--create")
@@ -28,7 +30,7 @@ def _flatten_impl(ctx):
         outputs = [output],
         tools = [
             bsdtar.default.files,
-            ctx.executable._gawk,
+            awk,
             coreutils.default.files,
         ],
         arguments = [args],
@@ -62,13 +64,7 @@ Deduplication is performed only for directories.
             values = tar_lib.common.accepted_compression_types,
         ),
         "_flatten_sh": attr.label(default = "//distroless/private:flatten.sh", executable = True, cfg = "exec", allow_single_file = True),
-        "_gawk": attr.label(
-            allow_single_file = True,
-            executable = True,
-            cfg = "exec",
-            default = "@ape//ape:awk",
-        ),
     },
     implementation = _flatten_impl,
-    toolchains = [tar_lib.TOOLCHAIN_TYPE, "@bazel_lib//lib:coreutils_toolchain_type"],
+    toolchains = [AWK_TOOLCHAIN_TYPE, tar_lib.TOOLCHAIN_TYPE, "@bazel_lib//lib:coreutils_toolchain_type"],
 )

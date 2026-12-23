@@ -18,6 +18,15 @@ java_binary(
 )
 
 bzl_library(
+    name = "awk_toolchain",
+    srcs = ["awk_toolchain.bzl"],
+    visibility = [
+        "//apt:__subpackages__",
+        "//distroless:__subpackages__",
+    ],
+)
+
+bzl_library(
     name = "cacerts",
     srcs = ["cacerts.bzl"],
     visibility = ["//distroless:__subpackages__"],
@@ -28,7 +37,10 @@ bzl_library(
     name = "locale",
     srcs = ["locale.bzl"],
     visibility = ["//distroless:__subpackages__"],
-    deps = [":tar"],
+    deps = [
+        ":awk_toolchain",
+        ":tar",
+    ],
 )
 
 bzl_library(
@@ -94,7 +106,10 @@ bzl_library(
     name = "flatten",
     srcs = ["flatten.bzl"],
     visibility = ["//distroless:__subpackages__"],
-    deps = [":tar"],
+    deps = [
+        ":awk_toolchain",
+        ":tar",
+    ],
 )
 
 bzl_library(

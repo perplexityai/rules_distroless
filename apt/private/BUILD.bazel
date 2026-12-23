@@ -10,14 +10,20 @@ bzl_library(
     name = "dpkg_status",
     srcs = ["dpkg_status.bzl"],
     visibility = ["//apt:__subpackages__"],
-    deps = ["//distroless/private:tar"],
+    deps = [
+        "//distroless/private:awk_toolchain",
+        "//distroless/private:tar",
+    ],
 )
 
 bzl_library(
     name = "dpkg_statusd",
     srcs = ["dpkg_statusd.bzl"],
     visibility = ["//apt:__subpackages__"],
-    deps = ["//distroless/private:tar"],
+    deps = [
+        "//distroless/private:awk_toolchain",
+        "//distroless/private:tar",
+    ],
 )
 
 bzl_library(

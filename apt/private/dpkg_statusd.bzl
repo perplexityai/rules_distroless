@@ -1,6 +1,9 @@
 "dpkg_statusd"
 
 # buildifier: disable=bzl-visibility
+load("//distroless/private:awk_toolchain.bzl", "AWK_TOOLCHAIN_TYPE")
+
+# buildifier: disable=bzl-visibility
 load("//distroless/private:tar.bzl", "tar_lib")
 
 _DOC = """Create the `/var/lib/dpkg/status.d` files for a single Debian package.
@@ -10,6 +13,7 @@ and one md5sums file for each package.
 """
 
 def _dpkg_statusd_impl(ctx):
+    awk = ctx.toolchains[AWK_TOOLCHAIN_TYPE].awk_info.files_to_run
     bsdtar = ctx.toolchains[tar_lib.TOOLCHAIN_TYPE]
     coreutils = ctx.toolchains["@bazel_lib//lib:coreutils_toolchain_type"]
 
@@ -21,7 +25,7 @@ def _dpkg_statusd_impl(ctx):
     args.add(output)
     args.add(ctx.file.control)
     args.add(ctx.attr.package_name)
-    args.add(ctx.executable._gawk)
+    args.add(awk.executable)
     args.add(coreutils.coreutils_info.bin)
     tar_lib.common.add_compression_args(ctx.attr.compression, args)
 
@@ -31,7 +35,7 @@ def _dpkg_statusd_impl(ctx):
         outputs = [output],
         tools = [
             bsdtar.default.files,
-            ctx.executable._gawk,
+            awk,
             coreutils.default.files,
         ],
         arguments = [args],
@@ -67,13 +71,7 @@ dpkg_statusd = rule(
             doc = "Compress the archive file with a supported algorithm.",
             values = tar_lib.common.accepted_compression_types,
         ),
-        "_gawk": attr.label(
-            allow_single_file = True,
-            executable = True,
-            cfg = "exec",
-            default = "@ape//ape:awk",
-        ),
     },
     implementation = _dpkg_statusd_impl,
-    toolchains = [tar_lib.TOOLCHAIN_TYPE, "@bazel_lib//lib:coreutils_toolchain_type"],
+    toolchains = [AWK_TOOLCHAIN_TYPE, tar_lib.TOOLCHAIN_TYPE, "@bazel_lib//lib:coreutils_toolchain_type"],
 )

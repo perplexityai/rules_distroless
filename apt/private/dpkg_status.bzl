@@ -1,6 +1,9 @@
 "dpkg_status"
 
 # buildifier: disable=bzl-visibility
+load("//distroless/private:awk_toolchain.bzl", "AWK_TOOLCHAIN_TYPE")
+
+# buildifier: disable=bzl-visibility
 load("//distroless/private:tar.bzl", "tar_lib")
 
 _DOC = """Create `/var/lib/dpkg/status` from the control archives of Debian packages.
@@ -10,6 +13,7 @@ packages are installed.
 """
 
 def _dpkg_status_impl(ctx):
+    awk = ctx.toolchains[AWK_TOOLCHAIN_TYPE].awk_info.files_to_run
     bsdtar = ctx.toolchains[tar_lib.TOOLCHAIN_TYPE]
     coreutils = ctx.toolchains["@bazel_lib//lib:coreutils_toolchain_type"]
 
@@ -18,7 +22,7 @@ def _dpkg_status_impl(ctx):
     args = ctx.actions.args()
     args.add(bsdtar.tarinfo.binary)
     args.add(output)
-    args.add(ctx.executable._gawk)
+    args.add(awk.executable)
     args.add(coreutils.coreutils_info.bin)
     args.add_all(ctx.files.controls)
 
@@ -28,7 +32,7 @@ def _dpkg_status_impl(ctx):
         outputs = [output],
         tools = [
             bsdtar.default.files,
-            ctx.executable._gawk,
+            awk,
             coreutils.default.files,
         ],
         arguments = [args],
@@ -56,13 +60,7 @@ dpkg_status = rule(
             doc = "Control archives (`control.tar.*`) of the installed packages.",
             mandatory = True,
         ),
-        "_gawk": attr.label(
-            allow_single_file = True,
-            executable = True,
-            cfg = "exec",
-            default = "@ape//ape:awk",
-        ),
     },
     implementation = _dpkg_status_impl,
-    toolchains = [tar_lib.TOOLCHAIN_TYPE, "@bazel_lib//lib:coreutils_toolchain_type"],
+    toolchains = [AWK_TOOLCHAIN_TYPE, tar_lib.TOOLCHAIN_TYPE, "@bazel_lib//lib:coreutils_toolchain_type"],
 )
