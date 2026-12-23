@@ -45,24 +45,68 @@
 					"/bullseye/ncurses-base:arm64": "6.2+20201114-2+deb11u2"
 				}
 			}
+		},
+		"status_custom": {
+			"sets": {
+				"amd64": {
+					"/bullseye/tzdata:amd64": "2024a-0+deb11u1"
+				},
+				"arm64": {
+					"/bullseye/tzdata:arm64": "2024a-0+deb11u1"
+				}
+			}
+		},
+		"status_packages": {
+			"sets": {
+				"amd64": {
+					"/bullseye/bash:amd64": "5.1-2+deb11u1",
+					"/bullseye/coreutils:amd64": "8.32-4+b1",
+					"/bullseye/ncurses-base:amd64": "6.2+20201114-2+deb11u2"
+				},
+				"arm64": {
+					"/bullseye/bash:arm64": "5.1-2+deb11u1",
+					"/bullseye/coreutils:arm64": "8.32-4",
+					"/bullseye/ncurses-base:arm64": "6.2+20201114-2+deb11u2"
+				}
+			}
+		},
+		"status_repacked": {
+			"sets": {
+				"amd64": {
+					"/bullseye/libc6:amd64": "2.31-13+deb11u8",
+					"/bullseye/tzdata:amd64": "2024a-0+deb11u1"
+				},
+				"arm64": {
+					"/bullseye/libc6:arm64": "2.31-13+deb11u8",
+					"/bullseye/tzdata:arm64": "2024a-0+deb11u1"
+				}
+			}
 		}
 	},
 	"facts": {
 		"bullseye-security/main/amd64/Contents/https://snapshot-cloudflare.debian.org/archive/debian-security/20240210T223313Z": "sha256-9h8nvRfeVGJkqlj0DzqvqscCHg72nBf2sbTNdmSgN+w=",
+		"bullseye-security/main/amd64/Packages+signed-by=618fd9c3c64e1c522d23a7284ae095bdb66481bdcafdb97011a5a979f6a855ba/https://snapshot-cloudflare.debian.org/archive/debian-security/20240210T223313Z": "sha256-mo2f/NCMxbrDSi3dgif2RY60vTQMK3VN07LwiYE0Bls=",
 		"bullseye-security/main/amd64/Packages/https://snapshot-cloudflare.debian.org/archive/debian-security/20240210T223313Z": "sha256-mo2f/NCMxbrDSi3dgif2RY60vTQMK3VN07LwiYE0Bls=",
 		"bullseye-security/main/arm64/Contents/https://snapshot-cloudflare.debian.org/archive/debian-security/20240210T223313Z": "sha256-9h8nvRfeVGJkqlj0DzqvqscCHg72nBf2sbTNdmSgN+w=",
+		"bullseye-security/main/arm64/Packages+signed-by=618fd9c3c64e1c522d23a7284ae095bdb66481bdcafdb97011a5a979f6a855ba/https://snapshot-cloudflare.debian.org/archive/debian-security/20240210T223313Z": "sha256-ck+9YnRjv3NAw1oVB8gnMQhrKDTA+ijcmEboFvLWgvI=",
 		"bullseye-security/main/arm64/Packages/https://snapshot-cloudflare.debian.org/archive/debian-security/20240210T223313Z": "sha256-ck+9YnRjv3NAw1oVB8gnMQhrKDTA+ijcmEboFvLWgvI=",
 		"bullseye-updates/main/amd64/Contents/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z": "sha256-kB7h+rK8vRqCQg4ji7fzhHqITPMO9UycDLwa5WksXsc=",
+		"bullseye-updates/main/amd64/Packages+signed-by=618fd9c3c64e1c522d23a7284ae095bdb66481bdcafdb97011a5a979f6a855ba/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z": "sha256-7rthA8xvdrqi/udOfdkVvkyIgDO/Q4dW3wd0iQvfmAY=",
 		"bullseye-updates/main/amd64/Packages/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z": "sha256-7rthA8xvdrqi/udOfdkVvkyIgDO/Q4dW3wd0iQvfmAY=",
 		"bullseye-updates/main/arm64/Contents/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z": "sha256-+f4FDgk3o3lHv+bdK76Wx6oqr7NnYW6a9X5EkP/76gA=",
+		"bullseye-updates/main/arm64/Packages+signed-by=618fd9c3c64e1c522d23a7284ae095bdb66481bdcafdb97011a5a979f6a855ba/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z": "sha256-446TXsxr8myNmpQRPHed9ZHIR1XP5TW1iYOEdTkXQ+o=",
 		"bullseye-updates/main/arm64/Packages/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z": "sha256-446TXsxr8myNmpQRPHed9ZHIR1XP5TW1iYOEdTkXQ+o=",
 		"bullseye/contrib/amd64/Contents/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-hF9x7SoKPqeEw1VCc2IWTLMWsB5s6VajjqlaABcRcJs=",
+		"bullseye/contrib/amd64/Packages+signed-by=618fd9c3c64e1c522d23a7284ae095bdb66481bdcafdb97011a5a979f6a855ba/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-grYeV2Dp7dkHiYj2ScVOj8ZU5qcqxnGY1QTTblx+P80=",
 		"bullseye/contrib/amd64/Packages/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-grYeV2Dp7dkHiYj2ScVOj8ZU5qcqxnGY1QTTblx+P80=",
 		"bullseye/contrib/arm64/Contents/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-X1S00VylqTCO7iONqfqVEtz47BWlXMIvzk78MUIUbAE=",
+		"bullseye/contrib/arm64/Packages+signed-by=618fd9c3c64e1c522d23a7284ae095bdb66481bdcafdb97011a5a979f6a855ba/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-4hgpi41tc2+Xnm4aXIOm3L6oTqbM4i0npZydI6txIlY=",
 		"bullseye/contrib/arm64/Packages/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-4hgpi41tc2+Xnm4aXIOm3L6oTqbM4i0npZydI6txIlY=",
 		"bullseye/main/amd64/Contents/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-uHfMyqJT5WxsC2c36i5S7JEEDhxVDwQwYO3X4TfTK40=",
+		"bullseye/main/amd64/Packages+signed-by=618fd9c3c64e1c522d23a7284ae095bdb66481bdcafdb97011a5a979f6a855ba/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-o4vEc84jW+VAJFGqhfEA/hUm4EhmRQ1Kau1qsUwQsog=",
 		"bullseye/main/amd64/Packages/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-o4vEc84jW+VAJFGqhfEA/hUm4EhmRQ1Kau1qsUwQsog=",
 		"bullseye/main/arm64/Contents/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-sqvKgAs+yVxr7muZsdewE7e4FtzrxUwOA8kJX30U6mU=",
+		"bullseye/main/arm64/Packages+signed-by=618fd9c3c64e1c522d23a7284ae095bdb66481bdcafdb97011a5a979f6a855ba/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-3uchXKk+8kzZQ4xFl/pB0VyWp+7lMMUKfDmaSV1ZgUE=",
 		"bullseye/main/arm64/Packages/https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z|https://snapshot.debian.org/archive/debian/20240210T223313Z": "sha256-3uchXKk+8kzZQ4xFl/pB0VyWp+7lMMUKfDmaSV1ZgUE="
 	},
 	"packages": {
