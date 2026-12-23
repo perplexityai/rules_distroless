@@ -66,20 +66,20 @@ def _add_package_dependency(lock, package, dependency, arch = None):
     lock.packages[k]["depends_on"].append(sk)
 
 def _add_source(lock, suite, types, uris, components, architectures):
-    existing = lock.sources.get(suite)
-    if existing:
-        architectures = existing["architectures"] + [
-            arch
-            for arch in architectures
-            if arch not in existing["architectures"]
-        ]
-
-    lock.sources[suite] = {
+    # Several sources can share a suite, e.g. one per architecture or mirror.
+    source = lock.sources.setdefault(suite, {
+        "types": [],
+        "uris": [],
+        "components": [],
+        "architectures": [],
+    })
+    for (key, values) in {
         "types": types,
         "uris": uris,
         "components": components,
         "architectures": architectures,
-    }
+    }.items():
+        source[key].extend([value for value in values if value not in source[key]])
 
 def _create(mctx, lock):
     return struct(

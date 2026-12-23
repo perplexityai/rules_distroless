@@ -5,14 +5,8 @@ load("//apt/private:lockfile.bzl", "lockfile")
 
 _TEST_SUITE_PREFIX = "lockfile/"
 
-# Regression test for `_add_source`: previously, calling `add_source` twice
-# for the same suite (e.g. once per architecture, as `apt_deb_repository`
-# does when resolving multiple architectures for the same suite) made the
-# second call clobber the first, so the lockfile's `sources` entry only ever
-# recorded the architectures from the *last* call. This test proves that
-# architectures accumulate across calls instead of being overwritten, while
-# still deduplicating repeated architectures.
-def _add_source_merges_architectures_test(ctx):
+# Sources that share a suite are recorded together, without duplicates.
+def _add_source_merges_test(ctx):
     env = unittest.begin(ctx)
 
     lock = lockfile.empty(struct())
@@ -58,14 +52,33 @@ def _add_source_merges_architectures_test(ctx):
     asserts.equals(env, ["riscv64"], lock.sources()["sid"]["architectures"])
     asserts.equals(env, ["amd64", "arm64"], lock.sources()["bookworm"]["architectures"])
 
+    # Another repository can have the same suite.
+    lock.add_source(
+        suite = "bookworm",
+        types = ["deb"],
+        uris = ["https://example.com/debian"],
+        components = ["main", "contrib"],
+        architectures = ["amd64"],
+    )
+    asserts.equals(
+        env,
+        {
+            "types": ["deb"],
+            "uris": ["https://deb.debian.org/debian", "https://example.com/debian"],
+            "components": ["main", "contrib"],
+            "architectures": ["amd64", "arm64"],
+        },
+        lock.sources()["bookworm"],
+    )
+
     return unittest.end(env)
 
-add_source_merges_architectures_test = unittest.make(_add_source_merges_architectures_test)
+add_source_merges_test = unittest.make(_add_source_merges_test)
 
 def lockfile_tests():
     package_without_section_test(name = _TEST_SUITE_PREFIX + "package_without_section")
     package_source_urls_test(name = _TEST_SUITE_PREFIX + "package_source_urls")
-    add_source_merges_architectures_test(name = _TEST_SUITE_PREFIX + "add_source_merges_architectures")
+    add_source_merges_test(name = _TEST_SUITE_PREFIX + "add_source_merges")
 
 def _package_source_urls_test(ctx):
     env = unittest.begin(ctx)
