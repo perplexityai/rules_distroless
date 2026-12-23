@@ -62,6 +62,8 @@ def _locale_impl(ctx):
         arguments = [args],
         mnemonic = "Locale",
         progress_message = "Extracting locale %{label}",
+        # The tools come from several toolchains.
+        toolchain = None,
     )
     return [
         DefaultInfo(files = depset([output])),

@@ -1,4 +1,4 @@
-"osrelease"
+"passwd"
 
 load("@bazel_lib//lib:utils.bzl", "propagate_common_rule_attributes")
 load("@bazel_skylib//rules:write_file.bzl", "write_file")

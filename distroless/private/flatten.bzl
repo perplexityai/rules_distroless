@@ -14,7 +14,7 @@ def _flatten_impl(ctx):
     args = ctx.actions.args()
     args.add(bsdtar.tarinfo.binary)
     args.add(str(ctx.attr.deduplicate))
-    args.add(ctx.executable._gawk.path)
+    args.add(ctx.executable._gawk)
     args.add(coreutils.coreutils_info.bin)
     args.add_all(tar_lib.DEFAULT_ARGS)
     args.add("--create")
@@ -34,6 +34,8 @@ def _flatten_impl(ctx):
         arguments = [args],
         mnemonic = "Flatten",
         progress_message = "Flattening %{label}",
+        # The tools come from several toolchains.
+        toolchain = None,
     )
 
     return [

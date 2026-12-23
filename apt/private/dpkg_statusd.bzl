@@ -3,7 +3,11 @@
 # buildifier: disable=bzl-visibility
 load("//distroless/private:tar.bzl", "tar_lib")
 
-_DOC = """TODO: docs"""
+_DOC = """Create the `/var/lib/dpkg/status.d` files for a single Debian package.
+
+Images without `dpkg` list their packages in this directory, one control file
+and one md5sums file for each package.
+"""
 
 def _dpkg_statusd_impl(ctx):
     bsdtar = ctx.toolchains[tar_lib.TOOLCHAIN_TYPE]
@@ -17,7 +21,7 @@ def _dpkg_statusd_impl(ctx):
     args.add(output)
     args.add(ctx.file.control)
     args.add(ctx.attr.package_name)
-    args.add(ctx.executable._gawk.path)
+    args.add(ctx.executable._gawk)
     args.add(coreutils.coreutils_info.bin)
     tar_lib.common.add_compression_args(ctx.attr.compression, args)
 
@@ -33,6 +37,8 @@ def _dpkg_statusd_impl(ctx):
         arguments = [args],
         mnemonic = "DpkgStatusD",
         progress_message = "Writing dpkg status.d %{label}",
+        # The tools come from several toolchains.
+        toolchain = None,
     )
 
     return [
@@ -48,9 +54,13 @@ dpkg_statusd = rule(
             cfg = "exec",
             default = ":dpkg_statusd.sh",
         ),
-        "package_name": attr.string(mandatory = True),
+        "package_name": attr.string(
+            doc = "Name of the package, used as the file name in `status.d`.",
+            mandatory = True,
+        ),
         "control": attr.label(
             allow_single_file = [".tar.zst", ".tar.xz", ".tar.gz", ".tar"],
+            doc = "Control archive (`control.tar.*`) of the package.",
             mandatory = True,
         ),
         "compression": attr.string(

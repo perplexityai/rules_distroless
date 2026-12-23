@@ -3,7 +3,11 @@
 # buildifier: disable=bzl-visibility
 load("//distroless/private:tar.bzl", "tar_lib")
 
-_DOC = """TODO: docs"""
+_DOC = """Create `/var/lib/dpkg/status` from the control archives of Debian packages.
+
+Tools such as `dpkg` and vulnerability scanners read this file to find out which
+packages are installed.
+"""
 
 def _dpkg_status_impl(ctx):
     bsdtar = ctx.toolchains[tar_lib.TOOLCHAIN_TYPE]
@@ -14,7 +18,7 @@ def _dpkg_status_impl(ctx):
     args = ctx.actions.args()
     args.add(bsdtar.tarinfo.binary)
     args.add(output)
-    args.add(ctx.executable._gawk.path)
+    args.add(ctx.executable._gawk)
     args.add(coreutils.coreutils_info.bin)
     args.add_all(ctx.files.controls)
 
@@ -30,6 +34,8 @@ def _dpkg_status_impl(ctx):
         arguments = [args],
         mnemonic = "DpkgStatus",
         progress_message = "Writing dpkg status %{label}",
+        # The tools come from several toolchains.
+        toolchain = None,
     )
 
     return [
@@ -47,6 +53,7 @@ dpkg_status = rule(
         ),
         "controls": attr.label_list(
             allow_files = [".tar.zst", ".tar.xz", ".tar.gz", ".tar"],
+            doc = "Control archives (`control.tar.*`) of the installed packages.",
             mandatory = True,
         ),
         "_gawk": attr.label(

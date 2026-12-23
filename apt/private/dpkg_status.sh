@@ -7,19 +7,19 @@ readonly awk="$3"
 readonly coreutils="$4"
 shift 4
 
-tmp_out=$($coreutils mktemp)
+tmp_out=$("$coreutils" mktemp)
 trap '"$coreutils" rm -f "$tmp_out"' EXIT
 
 while  (( $# > 0 )); do
-    $bsdtar -xf "$1" --to-stdout ./control |
+    "$bsdtar" -xf "$1" --to-stdout ./control |
     "${awk}" '{
         print $0; 
         if (NR == 1) { print "Status: install ok installed"};
     } END { print "" }
-    ' >> $tmp_out
+    ' >> "$tmp_out"
     shift
 done
 
 echo "#mtree
 ./var/lib/dpkg/status type=file uid=0 gid=0 mode=0644 time=1672560000 contents=$tmp_out
-" | "$bsdtar" $@ -cf "$out" "@-"
+" | "$bsdtar" -cf "$out" "@-"

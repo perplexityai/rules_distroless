@@ -6,13 +6,13 @@ readonly package_path="$2"
 readonly cacerts_out="$3"
 readonly copyright_out="$4"
 readonly coreutils="$5"
-tmp="$($coreutils mktemp -d)"
+tmp="$("$coreutils" mktemp -d)"
 readonly tmp
 trap '"$coreutils" rm -rf "$tmp"' EXIT
 
 "$bsdtar" -xf "$package_path" -C "$tmp" ./usr/share/ca-certificates ./usr/share/doc/ca-certificates/copyright
 
-$coreutils mv "$tmp/usr/share/doc/ca-certificates/copyright" "$copyright_out"
+"$coreutils" mv "$tmp/usr/share/doc/ca-certificates/copyright" "$copyright_out"
 
 function add_cert () {
     local dir="$1"

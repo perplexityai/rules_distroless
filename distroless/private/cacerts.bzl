@@ -49,6 +49,14 @@ def _cacerts_impl(ctx):
 
     cacerts = ctx.actions.declare_file(ctx.attr.name + ".crt")
     copyright = ctx.actions.declare_file(ctx.attr.name + ".copyright")
+
+    args = ctx.actions.args()
+    args.add(bsdtar.tarinfo.binary)
+    args.add(ctx.file.package)
+    args.add(cacerts)
+    args.add(copyright)
+    args.add(coreutils.coreutils_info.bin)
+
     ctx.actions.run(
         executable = ctx.executable._cacerts_sh,
         inputs = [ctx.file.package],
@@ -57,15 +65,11 @@ def _cacerts_impl(ctx):
             bsdtar.default.files,
             coreutils.default.files,
         ],
-        arguments = [
-            bsdtar.tarinfo.binary.path,
-            ctx.file.package.path,
-            cacerts.path,
-            copyright.path,
-            coreutils.coreutils_info.bin.path,
-        ],
+        arguments = [args],
         mnemonic = "CaCerts",
         progress_message = "Bundling CA certificates %{label}",
+        # The tools come from several toolchains.
+        toolchain = None,
     )
 
     output = ctx.actions.declare_file(ctx.attr.name + ".tar.gz")

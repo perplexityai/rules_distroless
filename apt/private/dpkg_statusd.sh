@@ -11,11 +11,11 @@ shift 6
 
 include=(--include "^./control$" --include "^./md5sums$")
 
-tmp=$($coreutils mktemp -d)
+tmp=$("$coreutils" mktemp -d)
 trap '"$coreutils" rm -rf "$tmp"' EXIT
 "$bsdtar" -xf "$control_path" "${include[@]}" -C "$tmp"
 
-"$bsdtar" -cf - $@ --format=mtree "${include[@]}" --options '!gname,!uname,!sha1,!nlink,!time' "@$control_path" | \
+"$bsdtar" -cf - "$@" --format=mtree "${include[@]}" --options '!gname,!uname,!sha1,!nlink,!time' "@$control_path" | \
 "${awk}" -v pkg="$package_name" '{ 
     if ($1=="#mtree") {
         print $1; next
@@ -29,4 +29,4 @@ trap '"$coreutils" rm -rf "$tmp"' EXIT
         $1 = "./var/lib/dpkg/status.d/" pkg ".md5sums contents=./" $1; 
     }
     print $0
-}' | "$bsdtar" $@ -cf "$out" -C "$tmp/" @-
+}' | "$bsdtar" "$@" -cf "$out" -C "$tmp/" @-

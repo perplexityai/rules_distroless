@@ -9,14 +9,9 @@ readonly coreutils="$5"
 readonly awk="$6"
 shift 6
 
-# TODO: there must be a better way to manipulate tars!
-# "$bsdtar" -cf  $out --posix --no-same-owner --options="" $@ "@$package_path"
-# "$bsdtar" -cf to.mtree $@ --format=mtree --options '!gname,!uname,!sha1,!nlink' "@$package_path"
-# "$bsdtar" --older "0" -Uf $out @to.mtree
-
-tmp=$($coreutils mktemp -d)
+tmp=$("$coreutils" mktemp -d)
 trap '"$coreutils" rm -rf "$tmp"' EXIT
-"$bsdtar" -xf "$package_path" $@ -C "$tmp"
-"$bsdtar" -cf - $@ --format=mtree --options '!gname,!uname,!sha1,!nlink,!time' "@$package_path" |
-    $awk '{ print $0 " time='"$time"'" }' |
+"$bsdtar" -xf "$package_path" "$@" -C "$tmp"
+"$bsdtar" -cf - "$@" --format=mtree --options '!gname,!uname,!sha1,!nlink,!time' "@$package_path" |
+    "$awk" '{ print $0 " time='"$time"'" }' |
     "$bsdtar" --gzip --options 'gzip:!timestamp' -cf "$out" -C "$tmp/" @-
