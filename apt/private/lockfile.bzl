@@ -65,9 +65,6 @@ def _add_package_dependency(lock, package, dependency, arch = None):
         return
     lock.packages[k]["depends_on"].append(sk)
 
-def _has_package(lock, suite, name, version, arch):
-    return _make_package_key(suite, name, version, arch) in lock.packages
-
 def _add_source(lock, suite, types, uris, components, architectures):
     existing = lock.sources.get(suite)
     if existing:
@@ -86,7 +83,6 @@ def _add_source(lock, suite, types, uris, components, architectures):
 
 def _create(mctx, lock):
     return struct(
-        has_package = lambda *args, **kwargs: _has_package(lock, *args, **kwargs),
         add_source = lambda *args, **kwargs: _add_source(lock, *args, **kwargs),
         add_package = lambda *args, **kwargs: _add_package(lock, *args, **kwargs),
         add_package_dependency = lambda *args, **kwargs: _add_package_dependency(lock, *args, **kwargs),

@@ -58,7 +58,7 @@ dpkg_status(
     controls = select({{
         "//:linux_%s" % arch: ["//%s/%s:control" % (package, arch) for package in packages]
         for arch, packages in _PACKAGES.items()
-    }}) if _PACKAGES else {{}},
+    }}) if _PACKAGES else [],
     visibility = ["//visibility:public"],
 )
 
@@ -67,7 +67,7 @@ filegroup(
     srcs = select({{
         "//:linux_%s" % arch: ["//%s/%s" % (package, arch) for package in packages]
         for arch, packages in _PACKAGES.items()
-    }}) if _PACKAGES else {{}},
+    }}) if _PACKAGES else [],
     visibility = ["//visibility:public"],
 )
 
