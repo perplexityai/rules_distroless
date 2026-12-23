@@ -15,7 +15,9 @@ def _format_verifier_output(res, verifier):
     details = []
     if res.stderr:
         details.append("stderr:\n" + res.stderr)
-    if res.stdout:
+
+    # gpgv prints the signed file here, which can be long.
+    if res.stdout and verifier != "gpgv":
         details.append("stdout:\n" + res.stdout)
     out_str = "\n".join(details) if details else "no output"
     return "{} exit code: {}\n{}{}".format(verifier, res.return_code, out_str, _missing_keys_hint(res))
@@ -30,7 +32,7 @@ def _is_verification_success(res, verifier):
     # gpgv also exits with 0 when the signing key has been revoked.
     statuses = [
         line.split(" ")[1]
-        for line in res.stdout.splitlines()
+        for line in res.stderr.splitlines()
         if line.startswith("[GNUPG:] ")
     ]
     rejected = [status for status in statuses if status in ["BADSIG", "ERRSIG", "REVKEYSIG"]]
@@ -39,7 +41,7 @@ def _is_verification_success(res, verifier):
 def _missing_keys_hint(res):
     missing = [
         line.split(" ")[2]
-        for line in res.stdout.splitlines()
+        for line in res.stderr.splitlines()
         if line.startswith("[GNUPG:] NO_PUBKEY ")
     ]
     if not missing:
@@ -49,9 +51,11 @@ def _missing_keys_hint(res):
 def _verifier_cmd(verifier, keyring_args, mode, sig_path, msg_path = None, out_path = None):
     """Builds execution command arguments for gpgv or sqv."""
     if verifier == "gpgv":
-        cmd = ["gpgv", "--status-fd", "1"] + keyring_args
+        # Status lines go to stderr, so signed text on stdout can't imitate them.
+        cmd = ["gpgv", "--status-fd", "2"] + keyring_args
         if mode == "clearsigned":
-            return cmd + ["--output", str(out_path), str(sig_path)]
+            # gpgv 2.5.21 to 2.5.24 write "<file>.part" when given a file.
+            return cmd + ["--output", "-", str(sig_path)]
         return cmd + [str(sig_path), str(msg_path)]
     elif verifier == "sqv":
         if mode == "clearsigned":
@@ -83,8 +87,8 @@ def _unused_path(mctx, path):
 def _verify_inrelease(mctx, verifier, keyring_args, in_release_path, output_verified_path):
     """Verifies InRelease using gpgv or sqv and returns (success, content_or_error)."""
 
-    # Both verifiers refuse to overwrite a file, and one may be left over from an
-    # earlier run. module_ctx has no way to delete it.
+    # sqv refuses to overwrite a file, and one may be left over from an earlier run.
+    # module_ctx has no way to delete it.
     output_verified_path = _unused_path(mctx, output_verified_path)
 
     cmd = _verifier_cmd(
@@ -99,7 +103,9 @@ def _verify_inrelease(mctx, verifier, keyring_args, in_release_path, output_veri
         return (False, _format_verifier_output(res, verifier))
 
     # InRelease can hold text that is not covered by the signature. The verifier
-    # writes only the signed text to its output, so never read InRelease itself.
+    # outputs only the signed text, so never read InRelease itself.
+    if verifier == "gpgv":
+        return (True, res.stdout)
     return (True, mctx.read(output_verified_path))
 
 def _verify_detached_release(mctx, verifier, keyring_args, release_gpg_path, release_path):

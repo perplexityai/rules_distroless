@@ -14,7 +14,7 @@ def _release(sha256):
     return "Suite: bookworm\nSHA256:\n {} 1234 main/binary-amd64/Packages.xz\n".format(sha256)
 
 def _fake_mctx(files, signed_text, result):
-    """A module_ctx whose verifier writes `signed_text` to its --output file."""
+    """A module_ctx whose verifier writes `signed_text` to its --output."""
 
     names = {}
 
@@ -24,7 +24,10 @@ def _fake_mctx(files, signed_text, result):
         return result
 
     def execute(cmd):
-        out = names[cmd[cmd.index("--output") + 1]]
+        out = cmd[cmd.index("--output") + 1]
+        if out == "-":
+            return struct(return_code = result.return_code, stdout = signed_text, stderr = result.stderr)
+        out = names[out]
         if out in files:
             return struct(return_code = 2, stdout = "", stderr = "file exists")
         files[out] = signed_text
@@ -55,7 +58,7 @@ def _unsigned_content_test(ctx):
         mctx = _fake_mctx(
             files,
             signed_text = _release(_SIGNED_HASH),
-            result = struct(return_code = 0, stdout = "[GNUPG:] VALIDSIG ABCD", stderr = ""),
+            result = struct(return_code = 0, stdout = "", stderr = "[GNUPG:] VALIDSIG ABCD"),
         )
         ok, content = pgp.verify_inrelease(mctx, verifier, [], "InRelease", "Release.verified")
         asserts.true(env, ok)
@@ -69,7 +72,7 @@ def _unsigned_content_test(ctx):
         mctx = _fake_mctx(
             {"InRelease": in_release},
             signed_text = _release(_UNSIGNED_HASH),
-            result = struct(return_code = 2, stdout = "[GNUPG:] VALIDSIG ABCD", stderr = ""),
+            result = struct(return_code = 2, stdout = "", stderr = "[GNUPG:] VALIDSIG ABCD"),
         )
         ok, content = pgp.verify_inrelease(mctx, verifier, [], "InRelease", "Release.verified")
         asserts.false(env, ok)
@@ -213,10 +216,10 @@ def _verifier_cmd_test(ctx):
     env = unittest.begin(ctx)
 
     cmd_gpgv_clear = pgp.verifier_cmd("gpgv", ["--keyring", "k.gpg"], "clearsigned", "InRelease", out_path = "Release.verified")
-    asserts.equals(env, ["gpgv", "--status-fd", "1", "--keyring", "k.gpg", "--output", "Release.verified", "InRelease"], cmd_gpgv_clear)
+    asserts.equals(env, ["gpgv", "--status-fd", "2", "--keyring", "k.gpg", "--output", "-", "InRelease"], cmd_gpgv_clear)
 
     cmd_gpgv_detached = pgp.verifier_cmd("gpgv", ["--keyring", "k.gpg"], "detached", "Release.gpg", msg_path = "Release")
-    asserts.equals(env, ["gpgv", "--status-fd", "1", "--keyring", "k.gpg", "Release.gpg", "Release"], cmd_gpgv_detached)
+    asserts.equals(env, ["gpgv", "--status-fd", "2", "--keyring", "k.gpg", "Release.gpg", "Release"], cmd_gpgv_detached)
 
     cmd_sqv_clear = pgp.verifier_cmd("sqv", ["--keyring", "k.gpg"], "clearsigned", "InRelease", out_path = "Release.verified")
     asserts.equals(env, ["sqv", "--keyring", "k.gpg", "--cleartext", "--output", "Release.verified", "InRelease"], cmd_sqv_clear)
@@ -230,9 +233,9 @@ def _verification_success_test(ctx):
     env = unittest.begin(ctx)
 
     def success(verifier, return_code, *statuses):
-        stdout = "\n".join(["[GNUPG:] " + status for status in statuses])
+        stderr = "\n".join(["[GNUPG:] " + status for status in statuses])
         return pgp.is_verification_success(
-            struct(return_code = return_code, stdout = stdout, stderr = ""),
+            struct(return_code = return_code, stdout = "", stderr = stderr),
             verifier,
         )
 
@@ -256,6 +259,12 @@ def _verification_success_test(ctx):
 
     # A user ID cannot pass for a status.
     asserts.false(env, success("gpgv", 0, "GOODSIG A [GNUPG:] VALIDSIG A"))
+
+    # The signed text cannot either.
+    asserts.false(env, pgp.is_verification_success(
+        struct(return_code = 0, stdout = "[GNUPG:] VALIDSIG A", stderr = ""),
+        "gpgv",
+    ))
 
     return unittest.end(env)
 
