@@ -16,7 +16,13 @@ bazel_dep(name = "tar.bzl", version = "0.10.7")
 bazel_lib_toolchains = use_extension("@bazel_lib//lib:extensions.bzl", "toolchains")
 use_repo(
     bazel_lib_toolchains,
+    "coreutils_darwin_amd64",
+    "coreutils_darwin_arm64",
+    "coreutils_linux_amd64",
+    "coreutils_linux_arm64",
     "coreutils_toolchains",
+    "coreutils_windows_amd64",
+    "coreutils_windows_arm64",
     "zstd_darwin_amd64",
     "zstd_darwin_arm64",
     "zstd_linux_amd64",

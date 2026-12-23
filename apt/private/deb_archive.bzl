@@ -9,6 +9,11 @@ def host_bsdtar(rctx):
     binary = "tar.exe" if platform.startswith("windows_") else "tar"
     return rctx.path(Label("@bsd_tar_toolchains_{}//:{}".format(platform, binary)))
 
+def host_coreutils(rctx):
+    platform = repo_utils.platform(rctx)
+    binary = "coreutils.exe" if platform.startswith("windows_") else "coreutils"
+    return rctx.path(Label("@coreutils_{}//:{}".format(platform, binary)))
+
 def host_zstd(rctx):
     """Returns the pinned zstd, which also reads gzip and xz, or None on platforms without one."""
     platform = repo_utils.platform(rctx)

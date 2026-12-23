@@ -3,7 +3,7 @@
 load("//apt/private:apt_deb_repository.bzl", "deb_repository")
 load("//apt/private:apt_dep_resolver.bzl", "dependency_resolver")
 load("//apt/private:auth.bzl", "get_auth")
-load("//apt/private:deb_archive.bzl", "host_zstd")
+load("//apt/private:deb_archive.bzl", "host_coreutils", "host_zstd")
 load("//apt/private:deb_filemap.bzl", "deb_filemap")
 load("//apt/private:deb_import.bzl", "deb_import")
 load("//apt/private:install_resolver.bzl", "resolve_installs")
@@ -268,6 +268,10 @@ def _distroless_extension(mctx):
         for (k, v) in cached_facts.get("indices", {}).items():
             glock.facts()[k] = v
     else:
+        # Find this before any download starts. Bazel 7 fails if it has to restart
+        # the extension to fetch a tool while downloads are running.
+        coreutils = host_coreutils(mctx)
+
         # as-in-mach 9
         glock = lockfile.merge(mctx, [
             lockfile.from_json(mctx, mctx.read(lock.into))
@@ -424,9 +428,11 @@ def _distroless_extension(mctx):
                 lock_tmp = mctx.path("apt.lock.json")
                 glock.write(lock_tmp)
                 lockf_wksp = mctx.path(lock.into)
-                mctx.execute(
-                    ["cp", "-f", lock_tmp, lockf_wksp],
-                )
+
+                # mctx.file can only write to the directory of the extension.
+                result = mctx.execute([coreutils, "cp", "-f", lock_tmp, lockf_wksp])
+                if result.return_code != 0:
+                    util.warning("Could not write the lockfile {}: {}".format(lockf_wksp, result.stderr))
 
     if use_facts:
         (cacheable_indices, cacheable_formats) = util.prune_uncacheable_facts(
