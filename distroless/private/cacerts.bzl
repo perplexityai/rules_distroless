@@ -64,6 +64,8 @@ def _cacerts_impl(ctx):
             copyright.path,
             coreutils.coreutils_info.bin.path,
         ],
+        mnemonic = "CaCerts",
+        progress_message = "Bundling CA certificates %{label}",
     )
 
     output = ctx.actions.declare_file(ctx.attr.name + ".tar.gz")

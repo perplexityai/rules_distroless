@@ -31,6 +31,8 @@ def _dpkg_statusd_impl(ctx):
             coreutils.default.files,
         ],
         arguments = [args],
+        mnemonic = "DpkgStatusD",
+        progress_message = "Writing dpkg status.d %{label}",
     )
 
     return [

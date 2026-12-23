@@ -19,6 +19,8 @@ def _java_keystore_impl(ctx):
         inputs = ctx.files.certificates,
         outputs = [jks],
         arguments = [args],
+        mnemonic = "JavaKeyStoreGenerate",
+        progress_message = "Creating Java keystore %{label}",
     )
 
     output = ctx.actions.declare_file(ctx.attr.name + ".tar.gz")

@@ -28,6 +28,8 @@ def _dpkg_status_impl(ctx):
             coreutils.default.files,
         ],
         arguments = [args],
+        mnemonic = "DpkgStatus",
+        progress_message = "Writing dpkg status %{label}",
     )
 
     return [

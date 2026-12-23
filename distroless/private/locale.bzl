@@ -60,6 +60,8 @@ def _locale_impl(ctx):
             ctx.executable._gawk,
         ],
         arguments = [args],
+        mnemonic = "Locale",
+        progress_message = "Extracting locale %{label}",
     )
     return [
         DefaultInfo(files = depset([output])),
