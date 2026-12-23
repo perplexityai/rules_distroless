@@ -20,3 +20,62 @@ def data_archive(rctx, directory = "."):
 
 def control_archive(rctx, directory = "."):
     return _member_archive(rctx, "control", directory)
+
+def parse_verbose_listing(listing):
+    """Parses `bsdtar -tvf` output, leaving out directories.
+
+    Args:
+        listing: the output of `bsdtar -tvf`.
+
+    Returns:
+        A list of structs in archive order. `path` and `hardlink` have no
+        leading `./`. `symlink` is the link target exactly as stored.
+        `hardlink` is the path of the archive member that holds the content.
+    """
+    entries = []
+    for line in listing.splitlines():
+        entry_type = line[:1]
+        if not entry_type or entry_type == "d":
+            continue
+
+        # Mode, link count, user, group, size, month, day, and time or year.
+        path = line
+        for _ in range(8):
+            path = path[path.find(" "):].lstrip(" ")
+
+        symlink = None
+        hardlink = None
+        if entry_type == "l":
+            (path, _, symlink) = path.partition(" -> ")
+        elif entry_type == "h":
+            (path, _, hardlink) = path.partition(" link to ")
+            hardlink = hardlink.removeprefix("./")
+
+        entries.append(struct(
+            path = path.removeprefix("./"),
+            symlink = symlink,
+            hardlink = hardlink,
+        ))
+    return entries
+
+def with_hardlink_targets(paths, hardlinks):
+    """Adds the members that must be extracted along with the given paths.
+
+    bsdtar can only create a hardlink when its target is extracted too.
+
+    Args:
+        paths: list of archive paths.
+        hardlinks: dict of hardlink path to target path.
+
+    Returns:
+        The paths followed by any missing targets, without duplicates.
+    """
+    result = {}
+    for path in paths:
+        result[path] = None
+        for _ in range(len(hardlinks)):
+            path = hardlinks.get(path)
+            if path == None:
+                break
+            result[path] = None
+    return result.keys()

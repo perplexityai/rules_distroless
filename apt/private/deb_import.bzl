@@ -1,6 +1,6 @@
 "deb_import"
 
-load(":deb_archive.bzl", "control_archive", "data_archive", "host_bsdtar")
+load(":deb_archive.bzl", "control_archive", "data_archive", "host_bsdtar", "parse_verbose_listing", "with_hardlink_targets")
 load(":linker_script.bzl", "linker_script")
 load(":lockfile.bzl", "lockfile")
 load(":pkgconfig.bzl", "pkgconfig")
@@ -191,7 +191,6 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
     result = rctx.execute([tar, "-tvf", archive])
     if result.return_code:
         fail("failed to inspect %s: %s" % (archive, result.stderr))
-    contents_raw = result.stdout.splitlines()
 
     so_files = []
     a_files = []
@@ -201,24 +200,21 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
     pc_files = []
     o_files = []
     symlinks = {}
+    hardlinks = {}
     so_regular_files = []
 
-    for line in contents_raw:
-        # Skip directories
-        if line.endswith("/"):
-            continue
-
-        line = line[line.find(" ./") + 3:]
+    for entry in parse_verbose_listing(result.stdout):
+        line = entry.path
+        if entry.hardlink != None:
+            hardlinks[line] = entry.hardlink
 
         # Skip everything in man pages and examples
         if line.startswith("usr/share"):
             continue
 
-        is_symlink_idx = line.find(" -> ")
         resolved_symlink = None
-        if is_symlink_idx != -1:
-            symlink_target = line[is_symlink_idx + 4:]
-            line = line[:is_symlink_idx]
+        if entry.symlink != None:
+            symlink_target = entry.symlink
             if line.endswith(".pc"):
                 continue
 
@@ -236,9 +232,9 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
             # Regular-file .so (not a symlink) may be a GNU ld linker script.
             if resolved_symlink == None:
                 so_regular_files.append(line)
-        elif line.endswith(".a") and line.find("lib"):
+        elif line.endswith(".a"):
             a_files.append(line)
-        elif line.endswith(".pc") and line.find("pkgconfig"):
+        elif line.endswith(".pc"):
             pc_files.append(line)
         elif line.endswith(".h"):
             h_files.append(line)
@@ -292,7 +288,7 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
         rctx.execute(["mkdir", "-p", _EXTRACT_DIR])
         result = rctx.execute(
             [tar, "-xf", archive, "-C", _EXTRACT_DIR] +
-            ["./" + f for f in files_to_extract],
+            ["./" + f for f in with_hardlink_targets(files_to_extract, hardlinks)],
         )
         if result.return_code:
             fail("failed to extract %s from %s: %s" % (files_to_extract, archive, result.stderr))
@@ -311,6 +307,7 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
     for out in so_files + h_files + hpp_files + a_files + hpp_files_woext + o_files:
         if out not in symlinks:
             outs.append(out)
+    outs = with_hardlink_targets(outs, hardlinks)
 
     deps = []
     for dep in depends_on:
