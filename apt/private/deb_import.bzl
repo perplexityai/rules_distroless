@@ -12,7 +12,7 @@ _DEB_IMPORT_BUILD_TMPL = '''
 load("@rules_distroless//apt/private:deb_postfix.bzl", "deb_postfix")
 load("@rules_distroless//apt/private:deb_export.bzl", "deb_export")
 load("@rules_distroless//apt/private:so_library.bzl", "so_library")
-load("@rules_cc//cc/private/rules_impl:cc_import.bzl", "cc_import")
+load("@rules_cc//cc:cc_import.bzl", "cc_import")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_distroless//apt/private:cc_deb_library.bzl", "cc_deb_library")
 load("@bazel_skylib//rules/directory:directory.bzl", "directory")
@@ -81,7 +81,6 @@ cc_import(
     includes = {includes},
     linkopts = {linkopts},
     shared_library = {shared_lib},
-    static_library = {static_lib},
 )
 """
 
@@ -152,6 +151,9 @@ def resolve_symlink(target_path, relative_symlink):
 # inspect on disk.
 _EXTRACT_DIR = "_extracted"
 
+# Linker scripts are a few hundred bytes. Larger `.so` files are real libraries.
+_LINKER_SCRIPT_MAX_SIZE = 64 * 1024
+
 def _remap_linkopts(rctx, extract_dir, so_regular_files, self_files, depends_file_map, target_name):
     # Some .so files are GNU ld linker scripts (e.g. libc.so, libbsd.so) that
     # reference libraries by absolute install path (e.g. /usr/lib/x86_64-linux-gnu/libbsd.so.0.11.7).
@@ -161,23 +163,16 @@ def _remap_linkopts(rctx, extract_dir, so_regular_files, self_files, depends_fil
     if not so_regular_files:
         return []
 
-    # `grep -I` skips binary (ELF) files, leaving only the text linker scripts.
-    scratch_paths = [extract_dir + "/" + so for so in so_regular_files]
-    grep = rctx.execute(
-        ["grep", "-I", "-l", "-e", "OUTPUT_FORMAT", "-e", "GROUP", "-e", "INPUT"] + scratch_paths,
-    )
-    if grep.return_code > 1:
-        fail("failed to scan linker scripts for %s: %s" % (target_name, grep.stderr))
-
     referenced = []
-    for script_path in grep.stdout.splitlines():
-        referenced += linker_script.files_to_remap(rctx.read(script_path))
+    for so in so_regular_files:
+        content = rctx.read(extract_dir + "/" + so)
+        if linker_script.is_linker_script(content):
+            referenced += linker_script.files_to_remap(content)
 
     result = linker_script.remap_linkopts(referenced, self_files, depends_file_map, rctx.attr.name)
 
     if len(result.unresolved):
         util.warning(
-            rctx,
             "some linker-script paths could not be resolved for {}. unresolved: {}".format(
                 target_name,
                 json.encode_indent(result.unresolved),
@@ -204,7 +199,9 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
     hardlinks = {}
     so_regular_files = []
 
-    for entry in parse_verbose_listing(result.stdout):
+    entries = parse_verbose_listing(result.stdout)
+    sizes = {entry.path: entry.size for entry in entries}
+    for entry in entries:
         line = entry.path
         if entry.hardlink != None:
             hardlinks[line] = entry.hardlink
@@ -231,7 +228,7 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
             so_files.append(line)
 
             # Regular-file .so (not a symlink) may be a GNU ld linker script.
-            if resolved_symlink == None:
+            if resolved_symlink == None and sizes.get(entry.hardlink or line, 0) <= _LINKER_SCRIPT_MAX_SIZE:
                 so_regular_files.append(line)
         elif line.endswith(".a"):
             a_files.append(line)
@@ -273,7 +270,6 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
 
     if len(unresolved_symlinks):
         util.warning(
-            rctx,
             "some symlinks could not be solved for {}. \nresolved: {}\nunresolved:{}".format(
                 target_name,
                 json.encode_indent(symlinks),
@@ -282,11 +278,12 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
         )
 
     # Extract, in a single pass, the files we need to inspect on disk:
-    # - `.so` regular files because they may be linker scripts we need to inspect,
+    # - small `.so` regular files because they may be linker scripts we need to inspect,
     # - pkgconfig files because we need them to generate cc targets.
     files_to_extract = so_regular_files + pc_files
     if files_to_extract:
-        rctx.execute(["mkdir", "-p", _EXTRACT_DIR])
+        # bsdtar needs an existing directory, and `rctx.file` creates it.
+        rctx.file(_EXTRACT_DIR + "/.keep")
         result = rctx.execute(
             [tar, "-xf", archive, "-C", _EXTRACT_DIR] +
             ["./" + f for f in with_hardlink_targets(files_to_extract, hardlinks)],
@@ -339,10 +336,14 @@ so_library(
         link_paths = []
         includes = []
 
-        static_lib = None
-        shared_lib = None
-
         import_targets = []
+
+        # Multiarch headers, e.g. usr/include/aarch64-linux-gnu/foo.h
+        include_dirs = {"/usr/include": None}
+        for header in h_files + hpp_files + hpp_files_woext:
+            segments = header.split("/")
+            if len(segments) > 3 and segments[:2] == ["usr", "include"] and "-linux-gnu" in segments[2]:
+                include_dirs["/usr/include/" + segments[2]] = None
 
         for pc_file in pkgconfigs:
             pkgc = pkgconfig(rctx, _EXTRACT_DIR + "/" + pc_file)
@@ -359,27 +360,21 @@ so_library(
                 subtarget = libname + "_import"
                 import_targets.append(subtarget)
 
-                # Look for a static archive
-                # for ar in a_files:
-                #     if ar.endswith(pkgc.libname + ".a"):
-                #         static_lib = '":%s"' % ar
-                #         break
-
                 # Look for a dynamic library
+                shared_lib = None
                 IGNORE = ["libfl"]
                 for so_lib in so_files:
-                    if libname and libname not in IGNORE and so_lib.endswith(libname + ".so"):
+                    if libname and libname not in IGNORE and so_lib.endswith("/" + libname + ".so"):
                         shared_lib = '":%s"' % so_lib
                         break
 
                 build_file_content += _CC_IMPORT_TMPL.format(
                     name = subtarget,
                     shared_lib = shared_lib,
-                    static_lib = static_lib,
                     hdrs = [],
                     includes = {
                         "external/.." + include: True
-                        for include in includes + ["/usr/include", "/usr/include/x86_64-linux-gnu"]
+                        for include in includes + include_dirs.keys()
                     }.keys(),
                     linkopts = pkgc.linkopts,
                 )
@@ -392,14 +387,6 @@ so_library(
             linkopts = {
                 opt: True
                 for opt in [
-                    # # Needed for cc_test binaries to locate its dependencies.
-                    # "-Wl,-rpath=../{}/{}".format(rctx.attr.name, rpath)
-                    # for rp in rpaths
-                ] + [
-                    # Needed for cc_test binaries to locate its dependencies as a build tool
-                    # "-Wl,-rpath=./external/{}/{}".format(rctx.attr.name, rpath)
-                    # for rp in rpaths
-                ] + [
                     "-L$(BINDIR)/external/{}/{}".format(rctx.attr.name, lp)
                     for lp in link_paths
                 ] + [
@@ -433,10 +420,6 @@ so_library(
                 "-L$(BINDIR)/external/{}/{}".format(rctx.attr.name, rp)
                 for rp in rpaths
             ] + [
-                # # Required for bazel test binary to find its dependencies.
-                # "-Wl,-rpath=../{}/{}".format(rctx.attr.name, rp)
-                # for rp in rpaths
-            ] + [
                 # Required for ld to validate rpath entries
                 "-Wl,-rpath-link=$(BINDIR)/external/{}/{}".format(rctx.attr.name, rp)
                 for rp in rpaths
@@ -447,6 +430,9 @@ so_library(
             ] + remap_linkopts,
             direct_deps = [":_so_libs"],
         )
+
+    # Don't leave a second copy of the libraries in the repository.
+    rctx.delete(_EXTRACT_DIR)
 
     return (build_file_content, outs, symlinks)
 
@@ -506,7 +492,7 @@ deb_import = repository_rule(
     implementation = _deb_import_impl,
     attrs = {
         "urls": attr.string_list(mandatory = True, allow_empty = False),
-        "sha256": attr.string(),
+        "sha256": attr.string(mandatory = True),
         "depends_on": attr.string_list(doc = "Names of packages this package depends on"),
         "dep_filemaps": attr.label_list(doc = "Each dependency's filemap.json, in depends_on order, used to resolve cross-package symlinks."),
         "mergedusr": attr.bool(),

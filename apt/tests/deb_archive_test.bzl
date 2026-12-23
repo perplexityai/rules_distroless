@@ -38,12 +38,12 @@ crw-r--r--  0 root   root      1,3 Jan  1  2020 ./dev/null
 """)
 
     asserts.equals(env, [
-        struct(path = "usr/lib/liba.so.1", symlink = None, hardlink = None),
-        struct(path = "usr/lib/liba-alias.so", symlink = None, hardlink = "usr/lib/liba.so.1"),
-        struct(path = "usr/lib/liba.so", symlink = "./liba.so.1", hardlink = None),
-        struct(path = "lib/libnoprefix.a", symlink = None, hardlink = None),
-        struct(path = "usr/include/two words -> x.h", symlink = None, hardlink = None),
-        struct(path = "dev/null", symlink = None, hardlink = None),
+        struct(path = "usr/lib/liba.so.1", symlink = None, hardlink = None, size = 12),
+        struct(path = "usr/lib/liba-alias.so", symlink = None, hardlink = "usr/lib/liba.so.1", size = 0),
+        struct(path = "usr/lib/liba.so", symlink = "./liba.so.1", hardlink = None, size = 0),
+        struct(path = "lib/libnoprefix.a", symlink = None, hardlink = None, size = 2),
+        struct(path = "usr/include/two words -> x.h", symlink = None, hardlink = None, size = 2),
+        struct(path = "dev/null", symlink = None, hardlink = None, size = 0),
     ], entries)
 
     return unittest.end(env)

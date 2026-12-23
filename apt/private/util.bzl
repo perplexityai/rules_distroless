@@ -120,11 +120,9 @@ def _parse_release_file(content):
                 hashes[path] = sha256
     return hashes
 
-def _warning(rctx, message):
-    rctx.execute([
-        "echo",
-        "\033[0;33mWARNING:\033[0m {}".format(message),
-    ], quiet = False)
+def _warning(message):
+    # buildifier: disable=print
+    print("\033[0;33mWARNING:\033[0m {}".format(message))
 
 def _glob_match(pattern, text):
     """Matches text against a glob pattern with '*' wildcards."""

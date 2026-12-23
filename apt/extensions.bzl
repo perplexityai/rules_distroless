@@ -3,6 +3,7 @@
 load("//apt/private:apt_deb_repository.bzl", "deb_repository")
 load("//apt/private:apt_dep_resolver.bzl", "dependency_resolver")
 load("//apt/private:auth.bzl", "get_auth")
+load("//apt/private:deb_archive.bzl", "host_zstd")
 load("//apt/private:deb_filemap.bzl", "deb_filemap")
 load("//apt/private:deb_import.bzl", "deb_import")
 load("//apt/private:lockfile.bzl", "lockfile")
@@ -10,9 +11,6 @@ load("//apt/private:pgp.bzl", "pgp")
 load("//apt/private:translate_dependency_set.bzl", "check_template_variable_collision", "translate_dependency_set")
 load("//apt/private:util.bzl", "util")
 load("//apt/private:version_constraint.bzl", "version_constraint")
-
-# https://wiki.debian.org/SupportedArchitectures
-ALL_SUPPORTED_ARCHES = ["armel", "armhf", "arm64", "i386", "amd64", "mips64el", "ppc64el", "s390x"]
 
 ITERATION_MAX = 2147483646
 
@@ -24,38 +22,29 @@ def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_
     """
     target_triple = "{}/{}/{}".format(dist, comp, arch)
 
-    # See https://linux.die.net/man/1/xz , https://linux.die.net/man/1/gzip , and https://linux.die.net/man/1/bzip2
-    #  --keep       -> keep the original file (Bazel might be still committing the output to the cache)
-    #  --force      -> overwrite the output if it exists
-    #  --decompress -> decompress
     # Order of these matter, we want to try the one that is most likely first.
-    extensions = [
-        (".xz", ["xz", "--decompress", "--keep", "--force"]),
-        (".gz", ["gzip", "--decompress", "--keep", "--force"]),
-        (".bz2", ["bzip2", "--decompress", "--keep", "--force"]),
-        ("", ["true"]),
-    ]
+    extensions = [".xz", ".gz", ".bz2", ""]
 
     # Filter extensions if we have verified hashes from Release file
     if hashes != None:
         available_extensions = []
-        for (ext, cmd) in extensions:
+        for ext in extensions:
             path = "{}/binary-{}/Packages{}".format(comp, arch, ext)
             if path in hashes:
-                available_extensions.append((ext, cmd))
+                available_extensions.append(ext)
         extensions = available_extensions
         if not extensions:
             fail("No Packages index found in Release file for suite '{}', component '{}', arch '{}'".format(dist, comp, arch))
 
     if cached_format != None:
         # The repository may have stopped serving the cached format.
-        extensions = [(ext, cmd) for (ext, cmd) in extensions if ext == cached_format] or extensions
+        extensions = [ext for ext in extensions if ext == cached_format] or extensions
 
     base_auth = get_auth(mctx, urls)
     tokens = []
 
     for (url_idx, url) in enumerate(urls):
-        for (ext, cmd) in extensions:
+        for ext in extensions:
             # Each (url, ext) gets a unique output directory to prevent
             # concurrent downloads from clobbering each other's files.
             # Without this, the uncompressed variant ("") and a decompressed
@@ -89,25 +78,37 @@ def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_
                 auth = auth,
                 block = False,
             )
-            tokens.append((ext, cmd, url, output, token))
+            tokens.append((ext, url, output, token))
     return tokens
 
-def _resolve_downloads(mctx, tokens):
+def _decompress(mctx, zstd, ext, archive, output):
+    if zstd and ext != ".bz2":
+        return mctx.execute([zstd, "--decompress", "--force", "--quiet", "-o", output, archive])
+
+    # There is no pinned tool for bzip2, or for other host platforms.
+    #  --keep       -> keep the original file (Bazel might be still committing the output to the cache)
+    #  --force      -> overwrite the output if it exists
+    tool = {".bz2": "bzip2", ".gz": "gzip", ".xz": "xz"}[ext]
+    return mctx.execute([tool, "--decompress", "--keep", "--force", archive])
+
+def _resolve_downloads(mctx, zstd, tokens):
     """Wait on tokens in priority order, decompress the first success.
 
     Returns (output_path, url, integrity, ext) on success.
     """
     failed_attempts = []
     result = None
-    for (ext, cmd, url, output, token) in tokens:
+    for (ext, url, output, token) in tokens:
         download = token.wait()
         decompress_r = None
         if result != None:
             continue
         if download.success:
-            decompress_r = mctx.execute(cmd + [output])
-            if decompress_r.return_code == 0:
-                result = (output.removesuffix(ext) if ext else output, url, download.integrity, ext)
+            index = output.removesuffix(ext)
+            if ext:
+                decompress_r = _decompress(mctx, zstd, ext, output, index)
+            if not ext or decompress_r.return_code == 0:
+                result = (index, url, download.integrity, ext)
                 continue
         failed_attempts.append((url + "/.../Packages" + ext, download, decompress_r))
     if result != None:
@@ -134,6 +135,11 @@ def _fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
     Returns the set (as a dict) of fact keys that belong to the current sources,
     so the caller can prune stale facts left behind by previous URLs.
     """
+
+    # Resolving a label can restart the extension, and Bazel 7 crashes if that
+    # happens while downloads are running. Do it before starting any.
+    zstd = host_zstd(mctx)
+
     pending = []
     seen = {}
     used_keys = {}
@@ -199,7 +205,7 @@ def _fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         if not pkg_tokens:
             continue
         mctx.report_progress("resolving Package indices: {}/{} for {}".format(dist, comp, arch))
-        (output, url, integrity, ext) = _resolve_downloads(mctx, pkg_tokens)
+        (output, url, integrity, ext) = _resolve_downloads(mctx, zstd, pkg_tokens)
         if pkg_fk in snapshot_indices:
             glock.facts()[pkg_fk] = integrity
         formats[pkg_fk] = ext
@@ -353,7 +359,7 @@ def _distroless_extension(mctx):
                         suites = install.suites,
                     )
                     if warning:
-                        util.warning(mctx, warning)
+                        util.warning(warning)
 
                     # If the package is not found then add the package
                     # to the resolution_queue to let the resolver handle
@@ -415,11 +421,10 @@ def _distroless_extension(mctx):
             )
 
         for warning in warnings:
-            util.warning(mctx, warning)
+            util.warning(warning)
 
         if len(unmet_dependencies):
             util.warning(
-                mctx,
                 "Following dependencies could not be resolved for %s: %s (dependency set %s)" % (
                     name,
                     ",".join([up[0] for up in unmet_dependencies]),

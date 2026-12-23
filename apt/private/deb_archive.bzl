@@ -9,6 +9,13 @@ def host_bsdtar(rctx):
     binary = "tar.exe" if platform.startswith("windows_") else "tar"
     return rctx.path(Label("@bsd_tar_toolchains_{}//:{}".format(platform, binary)))
 
+def host_zstd(rctx):
+    """Returns the pinned zstd, which also reads gzip and xz, or None on platforms without one."""
+    platform = repo_utils.platform(rctx)
+    if platform not in ["darwin_amd64", "darwin_arm64", "linux_amd64", "linux_arm64"]:
+        return None
+    return rctx.path(Label("@zstd_{}//:zstd".format(platform)))
+
 def _member_archive(rctx, member, directory):
     archives = [path for path in rctx.path(directory).readdir() if path.basename.startswith(member + ".tar")]
     if len(archives) != 1:
@@ -31,6 +38,7 @@ def parse_verbose_listing(listing):
         A list of structs in archive order. `path` and `hardlink` have no
         leading `./`. `symlink` is the link target exactly as stored.
         `hardlink` is the path of the archive member that holds the content.
+        `size` is in bytes, and 0 for links and devices.
     """
     entries = []
     for line in listing.splitlines():
@@ -40,8 +48,14 @@ def parse_verbose_listing(listing):
 
         # Mode, link count, user, group, size, month, day, and time or year.
         path = line
+        fields = []
         for _ in range(8):
-            path = path[path.find(" "):].lstrip(" ")
+            (field, _, path) = path.partition(" ")
+            path = path.lstrip(" ")
+            fields.append(field)
+
+        # Devices have "major,minor" in place of a size.
+        size = int(fields[4]) if fields[4].isdigit() else 0
 
         symlink = None
         hardlink = None
@@ -55,6 +69,7 @@ def parse_verbose_listing(listing):
             path = path.removeprefix("./"),
             symlink = symlink,
             hardlink = hardlink,
+            size = size,
         ))
     return entries
 

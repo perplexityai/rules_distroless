@@ -147,6 +147,20 @@ GROUP ( /lib/x86_64-linux-gnu/libc.so.6 /usr/lib/x86_64-linux-gnu/libc_nonshared
 
 remap_linkopts_test = unittest.make(_remap_linkopts_test)
 
+def _is_linker_script_test(ctx):
+    env = unittest.begin(ctx)
+
+    asserts.true(env, linker_script.is_linker_script("INPUT(libncurses.so.6 -ltinfo)"))
+    asserts.false(env, linker_script.is_linker_script("just text"))
+
+    # Packages also ship libraries that are not ELF, e.g. for macOS.
+    asserts.false(env, linker_script.is_linker_script("\317\372\355\376\0INPUT(libfoo.so)"))
+
+    return unittest.end(env)
+
+is_linker_script_test = unittest.make(_is_linker_script_test)
+
 def linker_script_tests():
+    is_linker_script_test(name = _TEST_SUITE_PREFIX + "is_linker_script")
     files_to_remap_test(name = _TEST_SUITE_PREFIX + "files_to_remap")
     remap_linkopts_test(name = _TEST_SUITE_PREFIX + "remap_linkopts")

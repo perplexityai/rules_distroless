@@ -179,7 +179,12 @@ def _remap_linkopts(referenced_paths, self_files, depends_file_map, self_repo):
         linkopts.append(_REMAP_LINKOPT.format(abs = abs_path, repo = repo, installed = installed))
     return struct(linkopts = linkopts, unresolved = unresolved)
 
+def _is_linker_script(content):
+    """Whether the content of a `.so` file is a linker script, not a library of any format."""
+    return "\0" not in content and any([command in content for command in ["OUTPUT_FORMAT", "GROUP", "INPUT"]])
+
 linker_script = struct(
     files_to_remap = _files_to_remap,
+    is_linker_script = _is_linker_script,
     remap_linkopts = _remap_linkopts,
 )
