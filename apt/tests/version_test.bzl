@@ -142,6 +142,7 @@ def _is_satisfied_by_test(ctx):
 is_satisfied_by_test = unittest.make(_is_satisfied_by_test)
 
 def version_tests():
+    """Defines the version tests."""
     operators_test(name = _TEST_SUITE_PREFIX + "operators")
     parse_test(name = _TEST_SUITE_PREFIX + "parse")
     parse_version_constraint_test(name = _TEST_SUITE_PREFIX + "parse_version_constraint")

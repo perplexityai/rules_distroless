@@ -8,6 +8,8 @@ load("//distroless/tests:fixtures.bzl", "tar_fixture")
 _TEST_SUITE_PREFIX = "cacerts/"
 
 def cacerts_tests():
+    """Defines the cacerts tests."""
+
     # A certificate file does not have to end with a newline.
     tar_fixture(
         name = "_cacerts_no_newline_package",

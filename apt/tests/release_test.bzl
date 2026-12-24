@@ -277,6 +277,7 @@ verifier_cmd_test = unittest.make(_verifier_cmd_test)
 verification_success_test = unittest.make(_verification_success_test)
 
 def release_tests():
+    """Defines the release tests."""
     unsigned_content_test(name = _TEST_SUITE_PREFIX + "unsigned_content")
     parse_release_file_test(name = _TEST_SUITE_PREFIX + "parse_release_file")
     build_keyring_args_test(name = _TEST_SUITE_PREFIX + "build_keyring_args")

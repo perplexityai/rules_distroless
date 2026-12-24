@@ -283,6 +283,15 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats, reprod
     return used_keys
 
 def compute_package_repo_modes(packages, roots_by_mode):
+    """Finds which variants of each package repository the dependency sets need.
+
+    Args:
+        packages: the packages of the lockfile.
+        roots_by_mode: dict from `mergedusr` to the set (as a dict) of requested package keys.
+
+    Returns:
+        A dict from package key to the set (as a dict) of `mergedusr` values.
+    """
     modes = {}
 
     for (mergedusr, roots) in roots_by_mode.items():
@@ -361,6 +370,7 @@ def _distroless_extension(mctx, required_overrides, root_only_overrides = False)
     # Detect facts API availability
     use_facts = hasattr(mctx, "facts")
     cached_facts = mctx.facts if use_facts else {}
+    coreutils = None
 
     # Seed glock from facts or lockfile
     if use_facts:
@@ -495,7 +505,7 @@ def _distroless_extension(mctx, required_overrides, root_only_overrides = False)
 
     # Generate a repo per package which will be aliased by hub repo.
     for (package_key, package) in glock.packages().items():
-        (suite, name, arch, version) = lockfile.parse_package_key(package_key)
+        (_, name, arch, _) = lockfile.parse_package_key(package_key)
 
         # Each package publishes its own file list in a leaf repo to avoid circular deps.
         # Storing these in a file instead of passing filemaps as attributes cuts down lockfile size considerably.

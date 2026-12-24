@@ -8,6 +8,8 @@ load("//distroless/tests:fixtures.bzl", "tar_fixture")
 _TEST_SUITE_PREFIX = "flatten/"
 
 def flatten_tests():
+    """Defines the flatten tests."""
+
     # Test flattening two simple tar archives
     tar_fixture(
         name = "_flatten_data_layer1",

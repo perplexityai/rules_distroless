@@ -1,6 +1,6 @@
-load("@rules_cc//cc:defs.bzl", "CcInfo", "cc_common")
+"""A cc_library-like rule for the libraries of a Debian package."""
 
-"cc_deb_library"
+load("@rules_cc//cc:defs.bzl", "CcInfo", "cc_common")
 
 def _cc_deb_library_impl(ctx):
     system_include_path = ctx.bin_dir.path + "/" + ctx.label.workspace_root + "/usr/include"

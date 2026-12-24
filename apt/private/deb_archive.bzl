@@ -15,7 +15,13 @@ def host_coreutils(rctx):
     return rctx.path(Label("@coreutils_{}//:{}".format(platform, binary)))
 
 def host_zstd(rctx):
-    """Returns the pinned zstd, which also reads gzip and xz, or None on platforms without one."""
+    """Finds the pinned zstd, which also reads gzip and xz.
+
+    Args:
+        rctx: the repository context.
+    Returns:
+        The path of the binary, or None on platforms without one.
+    """
     platform = repo_utils.platform(rctx)
     if platform not in ["darwin_amd64", "darwin_arm64", "linux_amd64", "linux_arm64"]:
         return None

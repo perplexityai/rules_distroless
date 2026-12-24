@@ -21,6 +21,7 @@ _ENTRIES = [
 ]
 
 def passwd_tests():
+    """Defines the passwd tests."""
     passwd(
         name = "_passwd_shared_entries",
         entries = _ENTRIES,

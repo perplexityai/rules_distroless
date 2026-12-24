@@ -545,6 +545,7 @@ def _deb_import_impl(rctx):
     # Bazel < 8.3.0 has no repo_metadata.
     if hasattr(rctx, "repo_metadata"):
         return rctx.repo_metadata(reproducible = True)
+    return None
 
 deb_import = repository_rule(
     implementation = _deb_import_impl,
