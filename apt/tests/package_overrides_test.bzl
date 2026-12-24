@@ -25,7 +25,7 @@ def _collect_test(ctx):
         package_overrides.collect([_module("root", [foo, bar], is_root = True), _module("dep", [])]),
     )
 
-    (_, error) = package_overrides.collect([_module("root", [], is_root = True), _module("dep", [foo])])
+    (_, error) = package_overrides.collect([_module("root", [], is_root = True), _module("dep", [foo])], root_only = True)
     _assert_error(env, "was declared in module 'dep'", error)
 
     (_, error) = package_overrides.collect([_module("root", [foo, _override("foo", "2.0")], is_root = True)])
@@ -79,11 +79,42 @@ def _required_test(ctx):
 
     return unittest.end(env)
 
+def _collect_library_test(ctx):
+    env = unittest.begin(ctx)
+
+    root = _override("foo", "root")
+    library = _override("foo", "library")
+    bar = _override("bar")
+
+    # A library can override packages, and the root module wins. The order of the
+    # modules does not matter.
+    asserts.equals(
+        env,
+        ({"foo": library}, None),
+        package_overrides.collect([_module("root", [], is_root = True), _module("dep", [library])]),
+    )
+    modules = [_module("root", [root], is_root = True), _module("dep", [library, bar]), _module("other", [library])]
+    for order in [modules, reversed(modules)]:
+        (overrides, error) = package_overrides.collect(order)
+        asserts.equals(env, None, error)
+        asserts.equals(env, {"bar": bar, "foo": root}, {key: overrides[key] for key in sorted(overrides)})
+
+    # Without the root module, there is no right choice.
+    (_, error) = package_overrides.collect([_module("root", [], is_root = True), _module("dep", [library]), _module("other", [library])])
+    _assert_error(env, "for 'foo' is declared by the modules 'dep' and 'other'", error)
+
+    (_, error) = package_overrides.collect([_module("dep", [library, library])])
+    _assert_error(env, "more than once for 'foo'", error)
+
+    return unittest.end(env)
+
+collect_library_test = unittest.make(_collect_library_test)
 collect_test = unittest.make(_collect_test)
 check_test = unittest.make(_check_test)
 required_test = unittest.make(_required_test)
 
 def package_overrides_tests():
+    collect_library_test(name = _TEST_SUITE_PREFIX + "collect_library")
     collect_test(name = _TEST_SUITE_PREFIX + "collect")
     check_test(name = _TEST_SUITE_PREFIX + "check")
     required_test(name = _TEST_SUITE_PREFIX + "required")

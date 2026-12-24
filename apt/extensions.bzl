@@ -477,7 +477,7 @@ def _distroless_extension(mctx, required_overrides, root_only_overrides = False)
     package_repo_modes = compute_package_repo_modes(glock.packages(), package_repo_roots)
 
     # The lockfile can still have packages that are no longer installed.
-    (overrides, error) = package_overrides.collect(mctx.modules)
+    (overrides, error) = package_overrides.collect(mctx.modules, root_only = root_only_overrides)
     error = error or package_overrides.check(package_repo_modes.keys(), overrides, required_overrides)
     if error:
         fail(error)
@@ -871,7 +871,12 @@ the public targets `:data` and `:control`, with exactly one archive each. It is
 called once for each architecture of the package.
 
 Scope and limits:
-  * Only the root module can use this tag, once for each package.
+  * Each module can use this tag once for each package. The tag of the root module wins
+    over those of other modules. Two other modules that override the same package are an
+    error, unless the root module overrides it too.
+  * In the shared `apt` extension, only the root module can use this tag. Otherwise, any
+    dependency could replace packages of the root module. A module that needs its own
+    overrides can define an extension with `make_apt_extension`.
   * The override applies to every dependency set and suite of the extension that
     declares it. Other extensions are not affected.
   * `version` must be the resolved version on every architecture. Another version is
@@ -899,6 +904,19 @@ Scope and limits:
     },
 )
 
+def _make_extension(required_overrides, root_only_overrides):
+    return module_extension(
+        doc = _doc,
+        implementation = lambda mctx: _distroless_extension(mctx, required_overrides, root_only_overrides),
+        tag_classes = {
+            "install": install,
+            "sources_list": sources_list,
+            "lock": lock,
+            "package_override": package_override,
+            "package_template": package_template,
+        },
+    )
+
 def make_apt_extension(required_overrides = []):
     """Creates a module extension with the same tags as `apt`.
 
@@ -919,6 +937,9 @@ def make_apt_extension(required_overrides = []):
     apt_tools = use_extension("//:apt.bzl", "apt_tools")
     ```
 
+    The module that defines the extension does not have to be the root module. Unlike in
+    `apt`, every module can declare a `package_override`. That of the root module wins.
+
     Args:
         required_overrides: Names of packages that must have an `apt.package_override`
             if they are installed, also as a dependency. The extension fails if one is
@@ -927,16 +948,6 @@ def make_apt_extension(required_overrides = []):
     Returns:
         A module extension. Assign it to a global variable.
     """
-    return module_extension(
-        doc = _doc,
-        implementation = lambda mctx: _distroless_extension(mctx, required_overrides),
-        tag_classes = {
-            "install": install,
-            "sources_list": sources_list,
-            "lock": lock,
-            "package_override": package_override,
-            "package_template": package_template,
-        },
-    )
+    return _make_extension(required_overrides, root_only_overrides = False)
 
-apt = make_apt_extension()
+apt = _make_extension([], root_only_overrides = True)

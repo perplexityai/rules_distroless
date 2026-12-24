@@ -1,5 +1,7 @@
 default_tools original
 Version: 6.2+20201114-2+deb11u2
+library libtinfo6 6.2+20201114-2+deb11u2 amd64
+Version: 6.2+20201114-2+deb11u2+overridden
 merged_tools libtinfo6 6.2+20201114-2+deb11u2 amd64
 Version: 6.2+20201114-2+deb11u2+overridden
 tools libtinfo6 6.2+20201114-2+deb11u2 amd64
