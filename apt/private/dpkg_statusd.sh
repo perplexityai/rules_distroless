@@ -5,9 +5,13 @@ readonly bsdtar="$1"
 readonly out="$2"
 readonly control_path="$3"
 readonly package_name="$4"
-readonly awk="$5"
+awk="$5"
 readonly coreutils="$6"
 shift 6
+
+# A source file in the root package has no slash in its path. Bash would search PATH for it.
+[[ "$awk" == */* ]] || awk="./$awk"
+readonly awk
 
 include=(--include "^./control$" --include "^./md5sums$")
 
