@@ -90,8 +90,9 @@ def _create(mctx, lock):
         sources = lambda: lock.sources,
         dependency_sets = lambda: lock.dependency_sets,
         facts = lambda: lock.facts,
-        write = lambda out: mctx.file(out, _encode_compact(lock)),
+        write = lambda out: mctx.file(out, _encode_readable(lock)),
         as_json = lambda: _encode_compact(lock),
+        dependency_set_as_json = lambda name: _encode_compact(_slice(lock, name)),
     )
 
 def _empty(mctx):
@@ -104,7 +105,44 @@ def _empty(mctx):
     )
     return _create(mctx, lock)
 
+def _slice(lock, name):
+    """Returns a lock with only the content that the repository of a dependency set needs.
+
+    Other changes to the lock then do not invalidate the repository. This is also
+    why it has no facts, which are only for the extension.
+    """
+    dependency_set = lock.dependency_sets[name]
+    pending = [
+        short_key + "=" + version
+        for packages in dependency_set["sets"].values()
+        for (short_key, version) in packages.items()
+    ]
+    reachable = {}
+
+    # Every round adds at least one package.
+    for _ in range(len(lock.packages) + 1):
+        pending = [key for key in pending if key not in reachable]
+        if not pending:
+            break
+        reachable.update({key: True for key in pending})
+        pending = [dep for key in pending for dep in lock.packages[key]["depends_on"]]
+
+    # Keep the order of the whole lock, whatever the order of the traversal.
+    packages = {key: package for (key, package) in lock.packages.items() if key in reachable}
+    suites = {package["suite"]: True for package in packages.values()}
+    return struct(
+        version = lock.version,
+        dependency_sets = {name: dependency_set},
+        packages = packages,
+        sources = {suite: source for (suite, source) in lock.sources.items() if suite in suites},
+        facts = {},
+    )
+
 def _encode_compact(lock):
+    return json.encode(lock)
+
+def _encode_readable(lock):
+    # `apt.lock` writes this to the source tree, where people review its diff.
     return json.encode_indent(lock)
 
 def _from_json(mctx, content):

@@ -474,7 +474,6 @@ def _distroless_extension(mctx, required_overrides, root_only_overrides = False)
             })
 
     # Generate a hub repo for every dependency set
-    lock_content = glock.as_json()
     package_repo_modes = compute_package_repo_modes(glock.packages(), package_repo_roots)
 
     # The lockfile can still have packages that are no longer installed.
@@ -489,7 +488,7 @@ def _distroless_extension(mctx, required_overrides, root_only_overrides = False)
         translate_dependency_set(
             name = depset_name,
             depset_name = depset_name,
-            lock_content = lock_content,
+            lock_content = glock.dependency_set_as_json(depset_name),
             mergedusr = depset_mergedusr,
             package_templates = json.encode(depset_templates),
         )
