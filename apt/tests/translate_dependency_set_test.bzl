@@ -1,7 +1,8 @@
 "unit tests for dependency set translation"
 
 load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
-load("//apt/private:translate_dependency_set.bzl", "check_template_variable_collision", "package_deps_for_architecture", "resolve_package_template")
+load("//apt/private:lockfile.bzl", "lockfile")
+load("//apt/private:translate_dependency_set.bzl", "ARCHITECTURE_MAP", "check_template_variable_collision", "package_deps_for_architecture", "resolve_package_template", "translate_dependency_set_impl")
 load("//apt/private:util.bzl", "util")
 
 _TEST_SUITE_PREFIX = "translate_dependency_set/"
@@ -152,7 +153,68 @@ def _check_template_variable_collision_test(ctx):
 
 check_template_variable_collision_test = unittest.make(_check_template_variable_collision_test)
 
+def _architectures_test(ctx):
+    env = unittest.begin(ctx)
+
+    architectures = ["armhf", "riscv64"]
+    lock = lockfile.empty(struct())
+    lock.add_source("stable", ["deb"], ["https://example.org"], ["main"], architectures)
+    lock.dependency_sets()["tools"] = {"sets": {}}
+    for architecture in architectures:
+        package = {
+            "Architecture": architecture,
+            "Dist": "stable",
+            "Filename": "app.deb",
+            "Package": "app",
+            "Roots": ["https://example.org"],
+            "SHA256": "abc",
+            "Size": "1",
+            "Version": "1",
+        }
+        lock.add_package(package)
+        lock.dependency_sets()["tools"]["sets"][architecture] = {lockfile.short_package_key(package): "1"}
+
+    files = {}
+    translate_dependency_set_impl(struct(
+        attr = struct(
+            depset_name = "tools",
+            lock_content = lock.dependency_set_as_json("tools"),
+            mergedusr = False,
+            name = "tools",
+            package_template = "package.BUILD.tmpl",
+            package_templates = "[]",
+        ),
+        file = lambda path, content: files.update({path: content}),
+        read = lambda _: "# {target_name}",
+    ))
+
+    build = files["BUILD.bazel"]
+    asserts.true(env, "\"armhf\": \"armv7\"," in build, build)
+    asserts.true(env, "\"riscv64\": \"riscv64\"," in build, build)
+    asserts.true(env, """_ARCHITECTURES = [
+    "armhf",
+    "riscv64",
+]""" in build, build)
+    for architecture in architectures:
+        asserts.true(env, "//:linux_" + architecture in files["app/BUILD.bazel"], files["app/BUILD.bazel"])
+        asserts.true(env, "app/{}/BUILD.bazel".format(architecture) in files)
+
+    return unittest.end(env)
+
+architectures_test = unittest.make(_architectures_test)
+
 def translate_dependency_set_tests():
+    """Tests for the repository of a dependency set."""
+    architectures_test(name = _TEST_SUITE_PREFIX + "architectures")
+
+    # The repositories have settings like these, so every CPU has to exist.
+    for (architecture, cpu) in ARCHITECTURE_MAP.items():
+        if architecture == "all":
+            continue
+        native.config_setting(
+            name = "_cpu_" + architecture,
+            constraint_values = ["@platforms//cpu:" + cpu],
+        )
     no_mixed_architectures_test(name = _TEST_SUITE_PREFIX + "no_mixed_architectures")
     package_repo_name_modes_test(name = _TEST_SUITE_PREFIX + "package_repo_name_modes")
     resolve_package_template_test(name = _TEST_SUITE_PREFIX + "resolve_package_template")
