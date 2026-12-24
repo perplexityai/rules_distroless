@@ -13,11 +13,37 @@ load("//apt/private:pgp.bzl", "pgp")
 load("//apt/private:translate_dependency_set.bzl", "check_template_variable_collision", "translate_dependency_set")
 load("//apt/private:util.bzl", "util")
 
+def _index_download(mctx, urls, output, sha256, integrity, auth, ext):
+    """Describes the download of one index file. `start` returns a token to wait on."""
+    return struct(
+        ext = ext,
+        output = output,
+        start = lambda: mctx.download(
+            url = urls,
+            output = output,
+            integrity = integrity,
+            sha256 = sha256,
+            allow_fail = True,
+            auth = auth,
+            block = False,
+        ),
+        urls = urls,
+    )
+
 def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_format = None, hashes = None):
     """Initiate package index downloads with block=False.
 
-    If cached_format is set, only that extension is attempted — avoiding
-    404 warnings for formats the remote doesn't serve.
+    If the hash of the index is known, every mirror has to serve the same content.
+    Then this starts one download of the preferred format, with the mirrors as
+    alternatives. Otherwise it is not known what each mirror serves, so this tries
+    every format on every mirror.
+
+    If cached_format is set, that extension is attempted first. Without hashes from a
+    Release file it is the only one, to avoid 404 warnings for formats the remote
+    doesn't serve.
+
+    Returns a list of (index download, token). The token is None if the download is
+    only a fallback that did not start yet.
     """
     target_triple = "{}/{}/{}".format(dist, comp, arch)
 
@@ -27,59 +53,49 @@ def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_
 
     # Filter extensions if we have verified hashes from Release file
     if hashes != None:
-        available_extensions = []
-        for ext in extensions:
-            path = "{}/binary-{}/Packages{}".format(comp, arch, ext)
-            if path in hashes:
-                available_extensions.append(ext)
-        extensions = available_extensions
+        extensions = [
+            ext
+            for ext in extensions
+            if "{}/binary-{}/Packages{}".format(comp, arch, ext) in hashes
+        ]
         if not extensions:
             fail("No Packages index found in Release file for suite '{}', component '{}', arch '{}'".format(dist, comp, arch))
 
-    if cached_format != None:
-        # The repository may have stopped serving the cached format.
-        extensions = [ext for ext in extensions if ext == cached_format] or extensions
+        # The repository may have stopped serving the cached format, so keep the others.
+        if cached_format in extensions:
+            extensions = [cached_format] + [ext for ext in extensions if ext != cached_format]
+    elif cached_format in extensions:
+        extensions = [cached_format]
 
     base_auth = get_auth(mctx, urls)
-    tokens = []
+    known_content = hashes != None or bool(integrity)
+    mirror_groups = [urls] if known_content else [[url] for url in urls]
+    downloads = []
 
-    for (url_idx, url) in enumerate(urls):
+    for (group_idx, mirrors) in enumerate(mirror_groups):
         for ext in extensions:
-            # Each (url, ext) gets a unique output directory to prevent
+            # Each download gets a unique output directory to prevent
             # concurrent downloads from clobbering each other's files.
             # Without this, the uncompressed variant ("") and a decompressed
             # .xz/.gz/.bz2 would both write to the same final path.
             ext_name = ext.lstrip(".") if ext else "raw"
-            output = "{}/{}/{}/{}/Packages{}".format(source_id, target_triple, url_idx, ext_name, ext)
             path = "{}/binary-{}/Packages{}".format(comp, arch, ext)
-            dist_url = "{}/dists/{}/{}".format(url, dist, path)
+            index_urls = {url: "{}/dists/{}/{}".format(url, dist, path) for url in mirrors}
 
-            auth = {}
-            if url in base_auth:
-                auth = {dist_url: base_auth[url]}
-
-            sha256 = ""
-            if hashes != None:
-                if path not in hashes:
-                    fail("Missing SHA256 checksum in Release file for '{}' (suite '{}', component '{}', arch '{}')".format(
-                        path,
-                        dist,
-                        comp,
-                        arch,
-                    ))
-                sha256 = hashes[path]
-
-            token = mctx.download(
-                url = dist_url,
-                output = output,
+            downloads.append(_index_download(
+                mctx,
+                urls = index_urls.values(),
+                output = "{}/{}/{}/{}/Packages{}".format(source_id, target_triple, group_idx, ext_name, ext),
+                sha256 = hashes[path] if hashes != None else "",
                 integrity = integrity if hashes == None else "",
-                sha256 = sha256,
-                allow_fail = True,
-                auth = auth,
-                block = False,
-            )
-            tokens.append((ext, url, output, token))
-    return tokens
+                auth = {index_urls[url]: base_auth[url] for url in mirrors if url in base_auth},
+                ext = ext,
+            ))
+
+    return [
+        (download, download.start() if index == 0 or not known_content else None)
+        for (index, download) in enumerate(downloads)
+    ]
 
 def _decompress(mctx, zstd, ext, archive, output):
     if zstd and ext != ".bz2":
@@ -91,26 +107,31 @@ def _decompress(mctx, zstd, ext, archive, output):
     tool = {".bz2": "bzip2", ".gz": "gzip", ".xz": "xz"}[ext]
     return mctx.execute([tool, "--decompress", "--keep", "--force", archive])
 
-def _resolve_downloads(mctx, zstd, tokens):
-    """Wait on tokens in priority order, decompress the first success.
+def _resolve_downloads(mctx, zstd, downloads):
+    """Wait on downloads in priority order, decompress the first success.
 
-    Returns (output_path, url, integrity, ext) on success.
+    Returns (output_path, integrity, ext) on success.
     """
     failed_attempts = []
     result = None
-    for (ext, url, output, token) in tokens:
-        download = token.wait()
-        decompress_r = None
+    for (index_download, token) in downloads:
+        # A download that is running has to end, even if it is not needed anymore.
+        if result != None and token == None:
+            continue
+        download = (token or index_download.start()).wait()
         if result != None:
             continue
+
+        ext = index_download.ext
+        decompress_r = None
         if download.success:
-            index = output.removesuffix(ext)
+            index = index_download.output.removesuffix(ext)
             if ext:
-                decompress_r = _decompress(mctx, zstd, ext, output, index)
+                decompress_r = _decompress(mctx, zstd, ext, index_download.output, index)
             if not ext or decompress_r.return_code == 0:
-                result = (index, url, download.integrity, ext)
+                result = (index, download.integrity, ext)
                 continue
-        failed_attempts.append((url + "/.../Packages" + ext, download, decompress_r))
+        failed_attempts.append((", ".join(index_download.urls), download, decompress_r))
     if result != None:
         return result
 
@@ -153,7 +174,7 @@ def _key_digests(mctx, gpg_keys):
         digests[key] = result.stdout.split(" ")[0].removeprefix("\\")
     return digests
 
-def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
+def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats, reproducible_uris = {}):
     """Fetch all package indices in parallel, then parse them.
 
     Args:
@@ -162,6 +183,8 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         glock: the lockfile, which holds the pinned index hashes.
         snapshot_indices: dict to which the fact keys of snapshot indices are added.
         formats: dict from fact key to the known index format. Updated in place.
+        reproducible_uris: set (as a dict) of URIs, without a trailing slash, whose
+            content never changes. The known snapshot archives do not need to be in it.
 
     Returns:
         The set (as a dict) of fact keys that belong to the current sources,
@@ -191,7 +214,7 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         verified_releases[cache_key] = hashes
         return hashes
 
-    for source_key, source in repo.sources().items():
+    for source in repo.sources().values():
         (urls, dist, component, architecture, gpg_keys) = source
 
         # Deduplicate: multiple dict entries can map to the same logical source
@@ -213,7 +236,7 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         index_type = util.signed_index_type([key_digests[key] for key in gpg_keys])
         pkg_fact_key = util.index_fact_key(dist, component, architecture, index_type, urls)
         used_keys[pkg_fact_key] = True
-        if urls and all([util.is_snapshot_uri(url) for url in urls]):
+        if util.is_immutable_source(urls, reproducible_uris):
             snapshot_indices[pkg_fact_key] = True
 
         # Check cached format info to avoid 404 warnings on subsequent runs
@@ -228,7 +251,7 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
 
         # Pass 1: Initiate all downloads with block=False
         # For snapshot suites, integrity hashes from facts enable instant cache hits.
-        # Cached formats narrow downloads to only the known-good extension.
+        # Cached formats put the known-good extension first.
         mctx.report_progress("starting downloads: {}/{} for {}".format(dist, component, architecture))
         pkg_tokens = _start_downloads(
             mctx,
@@ -249,7 +272,7 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         if not pkg_tokens:
             continue
         mctx.report_progress("resolving Package indices: {}/{} for {}".format(dist, comp, arch))
-        (output, url, integrity, ext) = _resolve_downloads(mctx, zstd, pkg_tokens)
+        (output, integrity, ext) = _resolve_downloads(mctx, zstd, pkg_tokens)
         if pkg_fk in snapshot_indices:
             glock.facts()[pkg_fk] = integrity
         formats[pkg_fk] = ext
@@ -303,7 +326,38 @@ def filter_package_templates(package_templates, depset_name):
         if not pt.get("dependency_sets") or depset_name in pt["dependency_sets"]
     ]
 
-def _distroless_extension(mctx, required_overrides):
+def extension_metadata(mctx, facts, formats, used_keys, snapshot_indices):
+    """Returns what Bazel stores in `MODULE.bazel.lock` about the evaluation.
+
+    Args:
+        mctx: the module_ctx.
+        facts: dict from fact key to the hash of the index.
+        formats: dict from fact key to the known index format.
+        used_keys: set (as a dict) of the fact keys of the current sources.
+        snapshot_indices: set (as a dict) of the fact keys of snapshot indices.
+
+    Returns:
+        The `extension_metadata`. None if this Bazel version does not have it.
+    """
+    if not hasattr(mctx, "extension_metadata"):
+        return None
+
+    reproducible = util.is_reproducible(used_keys, snapshot_indices)
+    if not hasattr(mctx, "facts"):
+        return mctx.extension_metadata(reproducible = reproducible)
+
+    (cacheable_indices, cacheable_formats) = util.prune_uncacheable_facts(
+        facts,
+        formats,
+        used_keys,
+        snapshot_indices,
+    )
+    return mctx.extension_metadata(
+        facts = {"indices": cacheable_indices, "formats": cacheable_formats},
+        reproducible = reproducible,
+    )
+
+def _distroless_extension(mctx, required_overrides, root_only_overrides = False):
     # Detect facts API availability
     use_facts = hasattr(mctx, "facts")
     cached_facts = mctx.facts if use_facts else {}
@@ -326,6 +380,7 @@ def _distroless_extension(mctx, required_overrides):
         ])
 
     snapshot_indices = {}
+    reproducible_uris = {}
 
     repo = deb_repository.new()
     resolver = dependency_resolver.new(repo)
@@ -354,6 +409,9 @@ def _distroless_extension(mctx, required_overrides):
                     "  2 - Explicitly allow unsigned repositories by setting `allow_unsigned = True` in `apt.sources_list`.\n",
                 )
 
+            if sl.reproducible:
+                reproducible_uris.update({uri.rstrip("/"): True for uri in uris})
+
             for suite in sl.suites:
                 glock.add_source(
                     suite,
@@ -372,7 +430,7 @@ def _distroless_extension(mctx, required_overrides):
 
     # Fetch all sources_list in parallel and parse them. `used_keys` is the set
     # of fact keys for the current sources, used below to prune stale facts.
-    used_keys = fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats)
+    used_keys = fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats, reproducible_uris)
 
     dependency_sets = glock.dependency_sets()
 
@@ -491,17 +549,7 @@ def _distroless_extension(mctx, required_overrides):
                 if result.return_code != 0:
                     util.warning("Could not write the lockfile {}: {}".format(lockf_wksp, result.stderr))
 
-    if use_facts:
-        (cacheable_indices, cacheable_formats) = util.prune_uncacheable_facts(
-            glock.facts(),
-            formats,
-            used_keys,
-            snapshot_indices,
-        )
-        return mctx.extension_metadata(
-            facts = {"indices": cacheable_indices, "formats": cacheable_formats},
-            reproducible = util.is_reproducible(used_keys, snapshot_indices),
-        )
+    return extension_metadata(mctx, glock.facts(), formats, used_keys, snapshot_indices)
 
 _doc = """
 Module extension to create Debian repositories.
@@ -609,6 +657,9 @@ examples showing how to do this for Debian and Ubuntu:
 For more infomation, please check https://snapshot.debian.org and/or
 https://snapshot.ubuntu.com.
 
+A mirror of a snapshot archive is not recognized by its host name. If its content never
+changes, set `reproducible = True` in its `apt.sources_list` to pin the indices too.
+
 If all sources are snapshots and the Bazel version can store extension facts,
 `MODULE.bazel.lock` has only the pinned index hashes, not the generated repositories.
 
@@ -640,7 +691,8 @@ The extension auto-detects `gpgv` or `sqv` (Sequoia PGP) on `PATH`:
 - Extracts the verified `SHA256:` checksum table for package index files (`Packages.xz`, `Packages.gz`).
 - Passes SHA256 hashes to Bazel download actions to guarantee end-to-end repository integrity.
 
-The hashes of the indices of snapshot archives are pinned in the lockfile. While a
+The hashes of the indices of snapshot archives, and of sources with `reproducible = True`,
+are pinned in the lockfile. While a
 pin is present, the index is downloaded by that hash and the `Release` signature is
 not checked again. A pin belongs to the content of the `gpg_keys` files that verified
 it, so replacing a keyring verifies the signature again. Pins of `allow_unsigned`
@@ -688,6 +740,13 @@ sources_list = tag_class(
         "gpg_keys": attr.label_list(
             allow_files = True,
             doc = "Optional list of GPG/OpenPGP keyring files (.gpg or .asc) for repository signature verification.",
+        ),
+        "reproducible": attr.bool(
+            default = False,
+            doc = "Whether the content of all `uris` never changes, for example because " +
+                  "they are a mirror of a snapshot archive. The indices are then pinned like " +
+                  "those of the known snapshot archives. If the content changes anyway, " +
+                  "a pinned index fails to download.",
         ),
         "sources": attr.string_list(
             # mandatory = True,

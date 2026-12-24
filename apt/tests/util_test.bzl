@@ -83,6 +83,26 @@ def _is_snapshot_uri_test(ctx):
 
 is_snapshot_uri_test = unittest.make(_is_snapshot_uri_test)
 
+def _is_immutable_source_test(ctx):
+    env = unittest.begin(ctx)
+
+    snapshot = "https://snapshot.debian.org/archive/debian/20240210T223313Z"
+    mirror = "https://mirror.example.com/debian/20240210T223313Z"
+    declared = {mirror: True}
+    asserts.false(env, util.is_immutable_source([mirror]))
+    asserts.false(env, util.is_immutable_source([snapshot, mirror]))
+    asserts.true(env, util.is_immutable_source([snapshot]))
+    asserts.true(env, util.is_immutable_source([snapshot, mirror], declared))
+
+    # Only that URI, not everything on the host.
+    asserts.false(env, util.is_immutable_source(["https://mirror.example.com/debian"], declared))
+    asserts.false(env, util.is_immutable_source([], declared))
+
+    return unittest.end(env)
+
+is_immutable_source_test = unittest.make(_is_immutable_source_test)
+
 def util_tests():
+    is_immutable_source_test(name = _TEST_SUITE_PREFIX + "is_immutable_source")
     is_snapshot_uri_test(name = _TEST_SUITE_PREFIX + "is_snapshot_uri")
     glob_match_test(name = _TEST_SUITE_PREFIX + "glob_match")

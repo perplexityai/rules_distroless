@@ -1,6 +1,7 @@
 "unit tests for snapshot fact cache keys"
 
 load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
+load("//apt:extensions.bzl", "extension_metadata")
 load("//apt/private:util.bzl", "util")
 
 _TEST_SUITE_PREFIX = "facts/"
@@ -73,11 +74,43 @@ def _is_reproducible_test(ctx):
 
     return unittest.end(env)
 
+def _extension_metadata_test(ctx):
+    env = unittest.begin(ctx)
+
+    snapshot = {"snapshot": True}
+    rolling = {"rolling": True, "snapshot": True}
+    indices = {"old": "sha256-OLD", "rolling": "sha256-R", "snapshot": "sha256-S"}
+    formats = {"old": ".xz", "rolling": ".gz", "snapshot": ".xz"}
+
+    # Bazel had `reproducible` before it had facts.
+    for (used_keys, expected) in [(snapshot, True), (rolling, False)]:
+        mctx = struct(extension_metadata = lambda **kwargs: kwargs)
+        asserts.equals(env, {"reproducible": expected}, extension_metadata(mctx, indices, formats, used_keys, snapshot))
+
+        mctx = struct(extension_metadata = lambda **kwargs: kwargs, facts = {})
+        asserts.equals(
+            env,
+            {
+                "facts": {
+                    "formats": {key: formats[key] for key in used_keys},
+                    "indices": {"snapshot": "sha256-S"},
+                },
+                "reproducible": expected,
+            },
+            extension_metadata(mctx, indices, formats, used_keys, snapshot),
+        )
+
+    asserts.equals(env, None, extension_metadata(struct(), indices, formats, snapshot, snapshot))
+
+    return unittest.end(env)
+
+extension_metadata_test = unittest.make(_extension_metadata_test)
 is_reproducible_test = unittest.make(_is_reproducible_test)
 url_scoped_fact_key_test = unittest.make(_url_scoped_fact_key_test)
 prune_facts_test = unittest.make(_prune_facts_test)
 
 def facts_tests():
+    extension_metadata_test(name = _TEST_SUITE_PREFIX + "extension_metadata")
     is_reproducible_test(name = _TEST_SUITE_PREFIX + "is_reproducible")
     url_scoped_fact_key_test(name = _TEST_SUITE_PREFIX + "url_scoped_fact_key")
     prune_facts_test(name = _TEST_SUITE_PREFIX + "prune_facts")
