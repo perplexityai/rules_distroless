@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Bazel versions used in BCR presubmit
+        # The lowest supported version is in MODULE.bazel.
         bazel-version: [7.x, 8.x, 9.x]
         os: [ubuntu-24.04, macos-15]
         workspace:
