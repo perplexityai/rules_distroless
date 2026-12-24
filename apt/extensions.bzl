@@ -711,7 +711,15 @@ install = tag_class(
             doc = "Whether to also install the dependencies of the packages. " +
                   "A package has them regardless if another `apt.install` in the build needs them.",
         ),
-        "mergedusr": attr.bool(default = False),
+        "mergedusr": attr.bool(
+            default = False,
+            doc = "Whether to move files from `/bin`, `/sbin` and `/lib*` to `/usr`. " +
+                  "It applies to the whole dependency set if one of its installs has it.",
+        ),
+        "strict_dependencies": attr.bool(
+            default = False,
+            doc = "Whether a dependency that no suite provides is an error instead of a warning.",
+        ),
     },
 )
 

@@ -18,6 +18,19 @@ def _fail_not_found(name, version, arch, suites):
         "   5 - If the package only exists for some architectures, request each one, e.g. `%s:arm64`." % name,
     )
 
+def _check_suites(installs, sources):
+    unknown = {
+        suite: True
+        for install in installs
+        for suite in install.suites
+        if suite not in sources
+    }.keys()
+    if unknown:
+        fail("\n\napt.install names unknown suite(s) [{}]. The configured suites are [{}]. Check the spelling, or add an apt.sources_list for them.".format(
+            ", ".join(sorted(unknown)),
+            ", ".join(sorted(sources.keys())),
+        ))
+
 def _find_architectures(resolver, sources, name, version, suites):
     """Finds the architectures to install a package for if none is given.
 
@@ -31,7 +44,6 @@ def _find_architectures(resolver, sources, name, version, suites):
     searched = {
         arch: True
         for suite in (suites or sources.keys())
-        if suite in sources
         for arch in sources[suite]["architectures"]
     }.keys()
 
@@ -49,7 +61,7 @@ def _find_architectures(resolver, sources, name, version, suites):
 
     return (architectures.keys(), searched)
 
-def resolve_installs(resolver, glock, installs, report_progress):
+def resolve_installs(resolver, glock, installs, report_progress, warn = util.warning):
     """Resolves packages and their dependencies, and adds them to the lockfile.
 
     Args:
@@ -57,6 +69,7 @@ def resolve_installs(resolver, glock, installs, report_progress):
         glock: the lockfile to add packages and dependency sets to.
         installs: list of `apt.install` tags.
         report_progress: function that is called with progress messages.
+        warn: function that is called with warnings.
 
     Returns:
         A tuple of two dicts. The first maps a `mergedusr` mode to the set of
@@ -74,11 +87,16 @@ def resolve_installs(resolver, glock, installs, report_progress):
         True: {},
     }
 
+    _check_suites(installs, sources)
+
+    # All packages of a dependency set are in one repository, so one install with
+    # `mergedusr` changes the whole set. Know that before the first root is recorded.
     for install in installs:
         if install.dependency_set:
             current_mergedusr = dependency_set_mergedusr.get(install.dependency_set, False)
             dependency_set_mergedusr[install.dependency_set] = current_mergedusr or install.mergedusr
 
+    for install in installs:
         for dep_constraint in install.packages:
             constraint = version_constraint.parse_dep(dep_constraint)
             architectures = constraint["arch"]
@@ -105,8 +123,9 @@ def resolve_installs(resolver, glock, installs, report_progress):
                     constraint["version"],
                     arch,
                     install.suites,
-                    install.mergedusr,
+                    dependency_set_mergedusr[install.dependency_set] if install.dependency_set else install.mergedusr,
                     install.include_transitive,
+                    install.strict_dependencies,
                     False,
                 ))
 
@@ -116,7 +135,7 @@ def resolve_installs(resolver, glock, installs, report_progress):
         if i == _ITERATION_MAX:
             fail("apt.install exhausted, please file a bug")
 
-        (dependency_set_name, name, version, arch, suites, mergedusr, include_transitive, is_transitive_dependency) = resolution_queue.pop()
+        (dependency_set_name, name, version, arch, suites, mergedusr, include_transitive, strict_dependencies, is_transitive_dependency) = resolution_queue.pop()
 
         report_progress("Resolving %s:%s" % (name, arch))
 
@@ -133,13 +152,14 @@ def resolve_installs(resolver, glock, installs, report_progress):
             _fail_not_found(name, version, arch, suites)
 
         if len(unmet_dependencies):
-            util.warning(
-                "Following dependencies could not be resolved for %s: %s (dependency set %s)" % (
-                    name,
-                    ",".join([up[0] for up in unmet_dependencies]),
-                    dependency_set_name,
-                ),
+            message = "Following dependencies could not be resolved for %s: %s (dependency set %s)" % (
+                name,
+                ",".join([up[0] for up in unmet_dependencies]),
+                dependency_set_name,
             )
+            if strict_dependencies:
+                fail(message)
+            warn(message)
 
         # Key every package by the architecture we are resolving for, not by the
         # package's own `Architecture` field.
@@ -179,6 +199,7 @@ def resolve_installs(resolver, glock, installs, report_progress):
                     suites,
                     mergedusr,
                     True,
+                    strict_dependencies,
                     True,
                 ))
             glock.add_package_dependency(package, dep, arch)

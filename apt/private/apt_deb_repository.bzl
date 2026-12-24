@@ -69,7 +69,7 @@ def _parse_repository(state, contents, roots, dist):
             arch = _simple_field(group, "Architecture")
             version = _simple_field(group, "Version")
             if name != None and arch != None and version != None:
-                state.packages.setdefault(arch, {}).setdefault(name, {})[version] = (group, roots, dist)
+                _store_entry(state, arch, name, version, dist, (group, roots, dist))
                 continue
 
         pkg = _parse_stanza(group)
@@ -80,26 +80,38 @@ def _parse_repository(state, contents, roots, dist):
             pkg["Dist"] = dist
             _add_package(state, pkg)
 
-def _entry_dist(entry):
-    return entry[2] if type(entry) == "tuple" else entry["Dist"]
+def _store_entry(state, arch, name, version, dist, entry):
+    # Suites can carry the same version, so keep one entry for each suite.
+    # Remove an earlier one first, so that the last indexed suite is always last.
+    entries = state.packages.setdefault(arch, {}).setdefault(name, {}).setdefault(version, {})
+    entries.pop(dist, None)
+    entries[dist] = entry
 
-def _materialize(versions, name, version, arch):
-    entry = versions[version]
+def _select_dist(entries, suites):
+    """Returns the last indexed suite of `entries` that is in `suites`, or None."""
+    selected = None
+    for dist in entries:
+        if not suites or dist in suites:
+            selected = dist
+    return selected
+
+def _materialize(entries, name, version, arch, dist):
+    entry = entries[dist]
     if type(entry) != "tuple":
         return entry
-    (group, roots, dist) = entry
+    (group, roots, _) = entry
     pkg = _parse_stanza(group)
     pkg["Roots"] = roots
     pkg["Dist"] = dist
     if (pkg.get("Package"), pkg.get("Architecture"), pkg.get("Version")) != (name, arch, version):
         fail("internal error: indexed {} as {}:{}={}".format(pkg.get("Package"), name, arch, version))
-    versions[version] = pkg
+    entries[dist] = pkg
     return pkg
 
 def _add_package(state, package):
     arch = package["Architecture"]
     name = package["Package"]
-    state.packages.setdefault(arch, {}).setdefault(name, {})[package["Version"]] = package
+    _store_entry(state, arch, name, package["Version"], package["Dist"], package)
 
     # https://www.debian.org/doc/debian-policy/ch-relationships.html#virtual-packages-provides
     if "Provides" not in package:
@@ -143,7 +155,7 @@ def _package_versions(state, name, arch, suites = None):
     all_packages = util.get_dict(state.packages, [arch, name], {})
     if not suites:
         return all_packages.keys()
-    return [v for v, entry in all_packages.items() if _entry_dist(entry) in suites]
+    return [version for version, entries in all_packages.items() if _select_dist(entries, suites) != None]
 
 def _package(state, name, version, arch, suites = None):
     if not version:
@@ -151,9 +163,10 @@ def _package(state, name, version, arch, suites = None):
     versions = util.get_dict(state.packages, keys = (arch, name))
     if not versions or version not in versions:
         return None
-    if suites and _entry_dist(versions[version]) not in suites:
+    dist = _select_dist(versions[version], suites)
+    if dist == None:
         return None
-    return _materialize(versions, name, version, arch)
+    return _materialize(versions[version], name, version, arch, dist)
 
 def _add_source_if_not_present(state, source):
     (urls, dist, components, architectures, gpg_keys) = source

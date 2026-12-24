@@ -11,7 +11,7 @@ def _parse_eagerly(indices):
     """Parses every stanza when it is read, and scans the list for each provider.
 
     `indices` is a list of (contents, dist) tuples. Returns the packages by
-    (architecture, name, version), and the providers by (architecture, name).
+    (architecture, name, version) and suite, and the providers by (architecture, name).
     """
     packages = {}
     virtual_packages = {}
@@ -35,7 +35,9 @@ def _parse_eagerly(indices):
             package["Roots"] = "http://nowhere"
             package["Dist"] = dist
             arch = package["Architecture"]
-            packages[(arch, package["Package"], package["Version"])] = package
+            by_dist = packages.setdefault((arch, package["Package"], package["Version"]), {})
+            by_dist.pop(dist, None)
+            by_dist[dist] = package
 
             for virtual in version_constraint.parse_depends(package["Provides"]) if "Provides" in package else []:
                 _add_provider(virtual_packages.setdefault((arch, virtual["name"]), []), package, virtual["version"])
@@ -168,12 +170,12 @@ def _assert_same(env, indices, msg):
             # Before the packages are parsed.
             asserts.equals(
                 env,
-                [v for v in expected if packages[(arch, name, v)]["Dist"] == dist],
+                [v for v in expected if dist in packages[(arch, name, v)]],
                 repository.package_versions(name = name, arch = arch, suites = [dist]),
                 msg,
             )
 
-    for ((arch, name, version), expected) in packages.items():
+    for ((arch, name, version), by_dist) in packages.items():
         # A lookup needs a version.
         if not version:
             asserts.equals(env, None, repository.package(name = name, arch = arch, version = version), msg)
@@ -182,12 +184,13 @@ def _assert_same(env, indices, msg):
         for dist in dists:
             asserts.equals(
                 env,
-                expected if expected["Dist"] == dist else None,
+                by_dist.get(dist),
                 repository.package(name = name, arch = arch, version = version, suites = [dist]),
                 msg,
             )
 
-        # The first and a repeated lookup.
+        # Without suites, the last index wins. The first and a repeated lookup.
+        expected = by_dist.values()[-1]
         for _ in range(2):
             actual = repository.package(name = name, arch = arch, version = version)
             asserts.equals(env, expected, actual, msg)

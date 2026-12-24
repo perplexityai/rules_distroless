@@ -117,7 +117,6 @@ def _resolve_all(state, name, version, arch, include_transitive = True, suites =
     unmet_dependencies = []
     root_package = None
     dependencies = []
-    direct_dependencies = {}
 
     # state variables
     already_recursed = {}
