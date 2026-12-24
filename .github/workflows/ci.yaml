@@ -33,6 +33,10 @@ jobs:
             name: examples
           - dir: e2e/smoke
             name: e2e-smoke
+          - dir: e2e/custom_awk
+            name: e2e-custom-awk
+            # Repositories that must not exist after the build, as a regular expression.
+            unfetched_repos: "goawk|[~+]ape"
           - dir: e2e/custom_extension
             name: e2e-custom-extension
             # The platform for remote execution is in `@rules_distroless`, which has another name there.
@@ -85,6 +89,19 @@ jobs:
           fi
           cat stderr.log
           grep -q "${{ matrix.workspace.expect_failure_log }}" stderr.log
+        working-directory: ${{ matrix.workspace.dir }}
+      - name: Check that the build did not fetch the default awk
+        if: ${{ matrix.workspace.unfetched_repos }}
+        env:
+          UNFETCHED_REPOS: ${{ matrix.workspace.unfetched_repos }}
+        run: |
+          repos="$(ls "$(bazel info output_base)/external")"
+          # An empty list would pass, so check that this is the right directory.
+          grep -q rules_distroless <<< "$repos"
+          if grep -E "$UNFETCHED_REPOS" <<< "$repos"; then
+            echo "The build fetched the repositories above."
+            exit 1
+          fi
         working-directory: ${{ matrix.workspace.dir }}
       - name: Upload test logs
         if: failure()

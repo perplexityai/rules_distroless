@@ -3,7 +3,6 @@
 load("@bazel_lib//lib:diff_test.bzl", "diff_test")
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
 
-_AWK = Label("@ape//ape:awk")
 _COREUTILS = Label("@coreutils_toolchains//:resolved_toolchain")
 _TAR = Label("@bsd_tar_toolchains//:resolved_toolchain")
 
@@ -58,10 +57,9 @@ def status_tests(compatible_with):
             name = repo + "_actual",
             srcs = [status],
             outs = [repo + ".actual"],
-            cmd = "$(BSDTAR_BIN) -xOf $(location %s) ./var/lib/dpkg/status | $(location %s) '/^Package:/ {print $$2}' | $(COREUTILS_BIN) sort > $@" % (status, _AWK),
+            cmd = "$(BSDTAR_BIN) -xOf $(location %s) ./var/lib/dpkg/status | sed -n 's/^Package: //p' | $(COREUTILS_BIN) sort > $@" % status,
             target_compatible_with = compatible_with,
             toolchains = [_TAR, _COREUTILS],
-            tools = [_AWK],
         )
         write_file(
             name = repo + "_expected",

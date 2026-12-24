@@ -1,6 +1,6 @@
 module(
     name = "rules_distroless",
-    # The lowest version that ape and bazel_lib support together.
+    # The lowest version that bazel_lib supports.
     bazel_compatibility = [">=7.4.0"],
     compatibility_level = 1,
 )
@@ -10,7 +10,6 @@ bazel_dep(name = "bazel_skylib", version = "1.5.0")
 bazel_dep(name = "platforms", version = "0.0.10")
 bazel_dep(name = "rules_cc", version = "0.2.8")
 bazel_dep(name = "rules_java", version = "8.8.0")
-bazel_dep(name = "ape", version = "1.1.1-alpha.1")
 bazel_dep(name = "tar.bzl", version = "0.10.7")
 
 bazel_lib_toolchains = use_extension("@bazel_lib//lib:extensions.bzl", "toolchains")
@@ -43,6 +42,61 @@ use_repo(
 )
 
 register_toolchains("//distroless:default_awk_toolchain")
+
+# The default awk is GoAWK, a static binary that needs nothing from the host.
+# Bazel only fetches the archive for the execution platform, and only if no other
+# awk toolchain is selected.
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "goawk_darwin_amd64",
+    build_file_content = """exports_files(["goawk"])""",
+    sha256 = "3a55975e6c21e3c863f0c2a25d194b592c487d59865236a716ae68d8afb2ad7c",
+    urls = [
+        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_darwin_amd64.tar.gz",
+        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_darwin_amd64.tar.gz",
+    ],
+)
+
+http_archive(
+    name = "goawk_darwin_arm64",
+    build_file_content = """exports_files(["goawk"])""",
+    sha256 = "21ae23ad87652abe2f7e8ca4473570e4098f8e2906975a12db235f2e60a2dce9",
+    urls = [
+        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_darwin_arm64.tar.gz",
+        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_darwin_arm64.tar.gz",
+    ],
+)
+
+http_archive(
+    name = "goawk_linux_amd64",
+    build_file_content = """exports_files(["goawk"])""",
+    sha256 = "0b4a84798bb24479f2acd16dfb6e809046ca8d2572be52d621db59e3faba3bee",
+    urls = [
+        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_linux_amd64.tar.gz",
+        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_linux_amd64.tar.gz",
+    ],
+)
+
+http_archive(
+    name = "goawk_linux_arm64",
+    build_file_content = """exports_files(["goawk"])""",
+    sha256 = "e744a944e9dcdd1e4fd7c0f51f6aefcba201dd5cf2038a91540efa0d0236ec31",
+    urls = [
+        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_linux_arm64.tar.gz",
+        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_linux_arm64.tar.gz",
+    ],
+)
+
+http_archive(
+    name = "goawk_windows_amd64",
+    build_file_content = """exports_files(["goawk.exe"])""",
+    sha256 = "8c59523cf56d47621a9b84124a9fc15f580048103195caacf4f8964dfe632e78",
+    urls = [
+        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_windows_amd64.zip",
+        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_windows_amd64.zip",
+    ],
+)
 
 # Dev dependencies
 bazel_dep(name = "gazelle", version = "0.47.0", dev_dependency = True, repo_name = "bazel_gazelle")

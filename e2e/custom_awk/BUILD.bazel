@@ -1,0 +1,118 @@
+load("@rules_distroless//apt:defs.bzl", "dpkg_status", "dpkg_statusd")
+load("@rules_distroless//distroless:defs.bzl", "flatten", "locale")
+load("@rules_distroless//distroless:toolchains.bzl", "awk_toolchain")
+load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_listing")
+load("@rules_distroless//distroless/tests:fixtures.bzl", "tar_fixture")
+
+awk_toolchain(
+    name = "custom_awk",
+    awk = "custom_awk.sh",
+)
+
+toolchain(
+    name = "custom_awk_toolchain",
+    toolchain = ":custom_awk",
+    toolchain_type = "@rules_distroless//distroless:awk_toolchain_type",
+)
+
+tar_fixture(
+    name = "control",
+    out = "control.tar",
+    files = {
+        "./control": "Package: example\n",
+        "./md5sums": "",
+    },
+)
+
+tar_fixture(
+    name = "duplicate",
+    out = "duplicate.tar",
+    files = {"./usr/share/doc/libc-bin/copyright": "LICENSE\n"},
+)
+
+tar_fixture(
+    name = "data",
+    out = "data.tar",
+    files = {
+        "./usr/lib/locale/C.utf8/LC_TIME": "time\n",
+        "./usr/share/doc/libc-bin/copyright": "LICENSE\n",
+    },
+)
+
+flatten(
+    name = "flatten",
+    deduplicate = True,
+    tars = [
+        ":data",
+        ":control",
+        ":duplicate",
+    ],
+)
+
+assert_tar_listing(
+    name = "flatten_test",
+    actual = ":flatten",
+    expected = """\
+./control
+./md5sums
+./usr/
+./usr/lib/
+./usr/lib/locale/
+./usr/lib/locale/C.utf8/
+./usr/lib/locale/C.utf8/LC_TIME
+./usr/share/
+./usr/share/doc/
+./usr/share/doc/libc-bin/
+./usr/share/doc/libc-bin/copyright
+""",
+)
+
+locale(
+    name = "locale",
+    charset = "C.utf8",
+    package = ":data",
+)
+
+assert_tar_listing(
+    name = "locale_test",
+    actual = ":locale",
+    expected = """\
+./usr/
+./usr/lib/
+./usr/lib/locale/
+./usr/lib/locale/C.utf8/
+./usr/lib/locale/C.utf8/LC_TIME
+./usr/share/
+./usr/share/doc/
+./usr/share/doc/libc-bin/
+./usr/share/doc/libc-bin/copyright
+""",
+)
+
+dpkg_status(
+    name = "dpkg_status",
+    controls = [":control"],
+)
+
+assert_tar_listing(
+    name = "dpkg_status_test",
+    actual = ":dpkg_status",
+    expected = """\
+./var/lib/dpkg/status
+""",
+)
+
+dpkg_statusd(
+    name = "dpkg_statusd",
+    package_name = "example",
+    control = ":control",
+)
+
+assert_tar_listing(
+    name = "dpkg_statusd_test",
+    actual = ":dpkg_statusd",
+    expected = """\
+./var/lib/dpkg/status.d/example
+./var/lib/dpkg/status.d/example.md5sums
+""",
+)
