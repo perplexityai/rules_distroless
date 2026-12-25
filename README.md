@@ -1,129 +1,238 @@
 # `rules_distroless`
 
-Bazel helper rules to aid with some of the steps needed to create a Linux /
-Debian installation. These rules are designed to replace commands such as
-`apt-get install`, `passwd`, `groupadd`, `useradd`, `update-ca-certificates`.
+Bazel rules that make the root file system of a container image from Debian or Ubuntu
+packages, without a `Dockerfile`, and without `apt` or `dpkg` on the machine. They
+replace commands such as `apt-get install`, `useradd` or `update-ca-certificates`.
 
 > [!CAUTION]
->
-> `rules_distroless` is currently in beta and does not yet offer a stable
-> Public API. However, many users are already successfully using it in
-> production environments. Check [Adopters](#adopters) to see who's already
-> using it.
+> `main` has version 2, which has another API than the releases up to 0.x. See
+> [Changes from version 1](#changes-from-version-1).
 
-# Contributing
+## Overview
 
-This ruleset is primarily funded to support [Google's `distroless` container
-images]. We may not work on feature requests that do not support this mission.
+- `bazel run @<name>//:lock` resolves the packages in a manifest, checks the signatures of
+  the repositories, and writes a lockfile. Only this command needs the package indices.
+- The module extension reads the lockfile, and never uses the network. Each package set has
+  one repository with the targets, and one per architecture with the packages. A build for
+  `amd64` does not download the packages for `arm64`.
+- All rules run one static binary, [`distroless-tool`](tools/distroless/README.md). Bazel
+  downloads a prebuilt one for the execution platform, or uses [your own](#toolchain). The
+  rules need no shell, `tar`, `awk` or Java.
+- The layers are reproducible. Two packages with different files at the same path are an
+  error, unless you allow it.
 
-We will however accept fully tested contributions via pull requests if they
-align with the project goals (e.g. add support for a different compression
-format) and may reject requests that do not (e.g. supporting other packaging
-formats other than `.deb`).
+It works with Bazel 7.4 and later, on Linux and macOS.
 
-> [!TIP]
-> There's limited maintainer time for this project, so we strongly encourage
-> focused, small, and readable Pull Requests.
+## Setup
 
-# Usage
-
-Add the following to your `MODULE.bazel` file:
+Add this to `MODULE.bazel`, with the commit that you want to use:
 
 ```starlark
-bazel_dep(name = "rules_distroless", version = "0.5.1")
-```
-
-You can find the latest release version in the [Bazel Central Registry].
-
-If you want to use a specific commit (e.g. there are commits in `main` that are
-still not part of a release) you can use one of the few mechanisms that Bazel
-provides to override repos.
-
-You can use [`git_override`], [`archive_override`], etc (or
-[`local_path_override`] if you want to test a local patch):
-
-```starlark
-bazel_dep(name = "rules_distroless", version = "0.5.1")
-
+bazel_dep(name = "rules_distroless", version = "2.0.0")
 git_override(
     module_name = "rules_distroless",
-    remote = "https://github.com/bazel-contrib/rules_distroless.git",
-    commit = "a69bc1949d5daf2d1b0906890667d69b0897688b",
+    commit = "...",
+    remote = "https://github.com/perplexityai/rules_distroless.git",
 )
 ```
 
-## GPG / OpenPGP Signature Verification
+## Packages
 
-`rules_distroless` verifies cryptographic OpenPGP signatures on repository indices
-(`InRelease` or `Release` + `Release.gpg`) using `gpgv` or `sqv` on `PATH`:
+1. Write a manifest, for example `bookworm.yaml`. The paths of the keys are relative to it.
+
+   ```yaml
+   sources:
+     - urls: [https://snapshot.debian.org/archive/debian/20250101T000000Z]
+       suites: [bookworm, bookworm-updates]
+       components: [main]
+       architectures: [amd64, arm64]
+       gpg_keys: [keys/debian-archive-keyring.asc]
+       reproducible: true
+
+   packages:
+     - bash
+     - ca-certificates
+     - tzdata
+
+   # Optional. All other packages are in the layer `default`.
+   layers:
+     - name: base
+       packages: [bash, tzdata]
+   ```
+
+2. Add the package set to `MODULE.bazel`:
+
+   ```starlark
+   apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
+   apt.from_lock(
+       name = "bookworm",
+       lock = "//:bookworm.lock.json",
+       manifest = "//:bookworm.yaml",
+   )
+   use_repo(apt, "bookworm")
+   ```
+
+3. Create the lockfile, and commit it. Do the same after each change of the manifest.
+
+   ```shell
+   bazel run @bookworm//:lock
+   ```
+
+   `bazel run @bookworm//:lock -- --check` only checks that the lockfile is up to date.
+
+4. Use the targets, for example with `rules_oci`:
+
+   ```starlark
+   oci_image(
+       name = "image",
+       os = "linux",
+       architecture = "amd64",
+       tars = ["@bookworm//:rootfs"],
+   )
+   ```
+
+These targets are for the architecture of the target platform:
+
+| Target | Content |
+| --- | --- |
+| `@bookworm//:rootfs` | All packages in one layer, with the list of packages |
+| `@bookworm//:layers` | All layers of the manifest, in order |
+| `@bookworm//:layer_<name>` | One layer of the manifest |
+| `@bookworm//:dpkg_status` | A layer with the list of packages, to use with `layers` |
+| `@bookworm//:packages` | The `.deb` files of all packages |
+| `@bookworm//<package>` | The `.deb` files of a package and its dependencies |
+| `@bookworm//<package>:deb` | Only the `.deb` file of the package |
+
+For a fixed architecture, use `@bookworm//amd64:rootfs` or `@bookworm//amd64:<package>`,
+for example. `@bookworm//:defs.bzl` has `PACKAGES`, `LAYERS` and `LOCK`, to use in
+`BUILD` files.
+
+The manifest has more options, such as pins, overrides of single packages and sources
+without a signature. They are in the
+[documentation of the tool](tools/distroless/README.md).
+
+### One image layer per group of packages
+
+With `layers` in the manifest, an update of one package only changes its layer. `LAYERS` has
+the labels, so that each one becomes a layer of the image:
 
 ```starlark
-apt.sources_list(
-    architectures = ["amd64", "arm64"],
-    components = ["main"],
-    gpg_keys = ["//keys:debian-archive-keyring.gpg"],
-    suites = ["bookworm"],
-    types = ["deb"],
-    uris = ["https://deb.debian.org/debian"],
+load("@bookworm//:defs.bzl", "LAYERS")
+
+oci_image(
+    name = "image",
+    tars = LAYERS + ["@bookworm//:dpkg_status"],
+    ...
 )
 ```
 
-> [!NOTE]
-> **Keyring Requirements (`gpgv` vs. `sqv`)**: Distribution index files (`InRelease`)
-> are often cross-signed by multiple keys (e.g., current release key, successor key, and transition keys).
-> - `gpgv` strictly requires that **all** keys that signed the file are present in the keyring; it exits with code 2 if any co-signing key is missing.
-> - `sqv` requires at least one valid signature from the keyring.
->
-> To ensure reproducible builds across machines regardless of which verifier is installed on `PATH`, keyrings should include all co-signing keys present on the target release files (or the full distribution archive keyring).
+## Rules
 
-# Examples
+Load these from `@rules_distroless//distroless:defs.bzl`. Each one makes a layer.
 
-The [examples](/examples) demonstrate how to accomplish typical tasks such as
-**create a new user group** or **create a new home directory**:
+| Rule | Content | Example |
+| --- | --- | --- |
+| `rootfs` | Packages and archives, merged into one layer | [ubuntu_snapshot](examples/ubuntu_snapshot) |
+| `flatten` | The same as `rootfs`, with `tars` in place of `srcs` | [flatten](examples/flatten) |
+| `passwd` | `/etc/passwd` | [passwd](examples/passwd) |
+| `group` | `/etc/group` | [group](examples/group) |
+| `home` | Home directories | [home](examples/home) |
+| `os_release` | `/usr/lib/os-release` | [os_release](examples/os_release) |
+| `cacerts` | The CA certificates of a `ca-certificates` package | [cacerts](examples/cacerts) |
+| `java_keystore` | A JKS or PKCS #12 keystore from PEM certificates | [java_keystore](examples/java_keystore) |
+| `locale` | One locale of a `libc-bin` package | [locale](examples/locale) |
+| `dpkg_status` | The list of packages, for `dpkg` and vulnerability scanners | [statusd](examples/statusd) |
 
-- [groupadd](/examples/group)
-- [passwd](/examples/passwd)
-- [useradd --home](/examples/home)
-- [update-ca-certificates](/examples/cacerts)
-- [keytool](/examples/java_keystore)
-- [apt-get install](/examples/debian_snapshot) from Debian repositories.
-- [apt-get install](/examples/ubuntu_snapshot) from Ubuntu repositories.
+### Conflicts
 
-We also have `distroless`-specific rules that could be useful:
+`rootfs` fails if two inputs have different files at the same path. Files that are the same
+are fine, and so are those that a package may replace according to its `Replaces` field.
+To allow more, use the narrowest of these:
 
-- [flatten](/examples/flatten): flatten multiple `tar` archives.
-- [os_release](/examples/os_release): create an `/etc/os-release` file.
-- [locale](/examples/locale): strip `/usr/lib/locale` to be smaller.
-- [dpkg_statusd](/examples/statusd): creates a `/var/lib/dpkg/status.d`
-  package database for scanners to discover installed packages.
+```starlark
+rootfs(
+    name = "rootfs",
+    srcs = [
+        "@bookworm//:packages",
+        ":config",
+    ],
+    # A later input can replace these paths.
+    allow_overwrites = ["etc/nginx/**"],
+    # Or: each input can replace files of those before it.
+    # layer_order = ["nginx-common", "config"],
+    # Or: a later input can replace everything.
+    # conflict_policy = "last-wins",
+)
+```
 
-# Public API Docs
+`apt.from_lock` has `allow_overwrites` and `conflict_policy` too.
 
-To read more specific documentation for each of the rules in the repo please
-check the following docs:
+## Toolchain
 
-- [apt](https://registry.bazel.build/modules/rules_distroless/latest/docs/apt/defs.bzl): repository rule for installing Debian/Ubuntu packages.
-- [rules](https://registry.bazel.build/modules/rules_distroless/latest/docs/distroless/defs.bzl): various helper rules to aid with creating a Linux /
-  Debian installation from scratch.
-- [toolchains](/distroless/toolchains.bzl): how to use another `awk`.
-- [apt extensions](/apt/extensions.bzl): the module extension, and how to define your own.
+To not use the prebuilt binary, define a toolchain with an executable of your own:
 
-# Adopters
+```starlark
+load("@rules_distroless//distroless/toolchain:toolchain.bzl", "distroless_tool_toolchain")
 
-- [Google's `distroless` container images]
-- [Arize AI](https://www.arize.com)
+distroless_tool_toolchain(
+    name = "my_tool",
+    tool = "//path/to:distroless-tool",
+)
 
-> [!TIP]
-> Are you using `rules_distroless`? Please send us a Pull Request to add your
-> project or company name here!
+toolchain(
+    name = "my_tool_toolchain",
+    toolchain = ":my_tool",
+    toolchain_type = "@rules_distroless//distroless/toolchain:type",
+)
+```
 
-[it's enabled by default]: https://blog.bazel.build/2023/12/11/bazel-7-release.html#bzlmod
-[Bazel Central Registry]: https://registry.bazel.build/modules/rules_distroless
-[`git_override`]: https://bazel.build/versions/6.0.0/rules/lib/globals#git_override
-[`archive_override`]: https://bazel.build/versions/6.0.0/rules/lib/globals#archive_override
-[`local_path_override`]: https://bazel.build/versions/6.0.0/rules/lib/globals#local_path_override
-[Bzlmod migration guide]: https://bazel.build/external/migration
-[`rules_distroless` Github releases page]: https://github.com/bazel-contrib/rules_distroless/releases
-[Update on the future stability of source code archives and hashes]: https://github.blog/2023-02-21-update-on-the-future-stability-of-source-code-archives-and-hashes
-[Google's `distroless` container images]: https://github.com/GoogleContainerTools/distroless
-[Arize AI]: https://www.arize.com
+Then add `register_toolchains("//:my_tool_toolchain")` to `MODULE.bazel`. The rules for
+layers and the `lock` target use it, and Bazel does not download the prebuilt binary. See
+[e2e/custom_toolchain](e2e/custom_toolchain).
+
+## C and C++ libraries
+
+`sysroot` makes `cc_library` targets from development packages. It is independent of the
+rules for images, but uses the same lockfiles.
+
+```starlark
+sysroot = use_extension("@rules_distroless//sysroot:extensions.bzl", "sysroot")
+sysroot.from_lock(
+    name = "bookworm_dev",
+    lock = "//:bookworm_dev.lock.json",
+)
+use_repo(sysroot, "bookworm_dev")
+```
+
+Then use for example `@bookworm_dev//amd64:zlib1g-dev` in `deps`. The rules in
+`@rules_distroless//sysroot:defs.bzl` import single packages. The repositories of `sysroot`
+always use the prebuilt binary for the host, since repository rules cannot use toolchains.
+
+## Changes from version 1
+
+| Version 1 | Version 2 |
+| --- | --- |
+| `apt.sources_list`, `apt.install`, `apt.lock` | A manifest, and `apt.from_lock` |
+| `apt.package_override` | `overrides` in the manifest |
+| `apt.package_template`, `make_apt_extension` | Removed. Use `rootfs` with `@<name>//<package>:deb`. |
+| `@<name>//:flat` | `@<name>//:rootfs` |
+| `@<name>//<package>:data`, `:control` | `@<name>//<package>:deb`, which all rules accept |
+| `flatten(deduplicate = True)` | `flatten`, which always does this |
+| `dpkg_status`, `dpkg_statusd` in `//apt:defs.bzl` | `dpkg_status` in `//distroless:defs.bzl`, with `format = "status.d"` for the latter |
+| `awk_toolchain` | `distroless_tool_toolchain` |
+| Libraries in the same repository as the packages | `sysroot.from_lock` |
+
+Lockfiles of version 1 do not work. Write a manifest, and run the `lock` target.
+
+By default, all entries of a layer now have the modification time 0. Use
+`time = "preserve"` to keep that of the inputs.
+
+## Contributing
+
+Run `bazel test //...` in the root, in `examples` and in the directories of `e2e`, and
+`bazel run //:buildifier.fix`. The tool has its own tests, see
+[tools/distroless](tools/distroless/README.md). Small, focused pull requests with tests are
+welcome.
+
+The project is a fork of
+[bazel-contrib/rules_distroless](https://github.com/bazel-contrib/rules_distroless).
