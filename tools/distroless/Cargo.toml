@@ -1,0 +1,47 @@
+[package]
+name = "distroless-tool"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Resolves Debian packages and makes the layers of an image without any other program"
+license = "Apache-2.0"
+repository = "https://github.com/perplexityai/rules_distroless"
+publish = false
+
+[dependencies]
+aes = "0.9"
+base64 = "0.22"
+bstr = "1"
+bzip2 = "0.6"
+cap-std = "4"
+cbc = { version = "0.2", features = ["alloc"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+hmac = "0.13"
+lzma-rust2 = "0.27"
+md-5 = "0.11"
+pbkdf2 = { version = "0.13", features = ["hmac"] }
+pgp = { version = "0.23", default-features = false }
+regex = "1"
+rustls-native-certs = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision", "preserve_order"] }
+sha1 = "0.11"
+sha2 = "0.11"
+tempfile = "3"
+unicode-normalization = "0.1"
+# `src/apt/proxy.rs` uses its `unversioned` module, which can change in any minor version.
+ureq = { version = "~3.6", default-features = false, features = ["socks-proxy", "rustls"] }
+yaml-rust2 = { version = "0.13", default-features = false }
+zstd = { version = "0.14", default-features = false }
+
+[dev-dependencies]
+rand = "0.10"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

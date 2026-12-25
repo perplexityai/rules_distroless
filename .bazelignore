@@ -1,5 +1,5 @@
 # nested modules
 e2e/
 examples/
-# The Go tool has its own tests, and is not built with Bazel
+# The Rust tool has its own tests, and is not built with Bazel
 tools/distroless/

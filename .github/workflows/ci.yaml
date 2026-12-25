@@ -136,7 +136,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: tools/distroless
@@ -144,18 +144,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: tools/distroless/go.mod
-          cache-dependency-path: tools/distroless/go.sum
-      - name: Check formatting and modules
-        run: |
-          test -z "$(gofmt -l . | tee /dev/stderr)"
-          go mod tidy -diff
-          go vet ./...
-      - run: go test -race ./...
-      - name: Build for all platforms
-        run: ./build.sh dev "$RUNNER_TEMP/dist"
+      # The version of Rust is in rust-toolchain.toml.
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
 
   # Single job to use as a required status check, since the matrix job names
   # above vary and can't be pinned individually in branch protection rules.

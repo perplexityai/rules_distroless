@@ -3,12 +3,18 @@
 A static binary that resolves Debian packages and builds the layers of container
 images. It needs no other programs: no shell, `gpgv`, `awk`, `tar` or `keytool`.
 
-The Bazel rules in this repository do not use it yet.
+The Bazel rules in this repository use a released binary. After a release, update the
+version and the hashes in `distroless/toolchain/private/versions.bzl`.
 
 ```shell
-go test -race ./...
-./build.sh dev dist   # Builds for all platforms, and writes SHA256SUMS.
+cargo test
+DISTROLESS_TOOL_VERSION=dev cargo build --release --locked
 ```
+
+The build needs Rust and a C compiler, since the crates for zstd and TLS include C
+code. It needs no system libraries. For a static binary on Linux, build for
+`x86_64-unknown-linux-musl` or `aarch64-unknown-linux-musl`. The `release-tool`
+workflow builds the binaries for all platforms when a tag `tool-v*` is pushed.
 
 ## Commands
 
@@ -149,8 +155,7 @@ Other flags:
 - `locale` needs a package with compiled locales. The `locales` package only has
   their sources, which `localedef` would have to compile.
 - `java-keystore` writes JKS, which all versions of Java read. The file is the same
-  as that of `java.security.KeyStore`, but this package has its own small writer,
-  since a keystore with only certificates is simple. `--format=pkcs12` uses
-  [go-pkcs12](https://pkg.go.dev/software.sslmate.com/src/go-pkcs12) and needs Java
+  as that of `java.security.KeyStore`, but the tool has its own small writer,
+  since a keystore with only certificates is simple. `--format=pkcs12` needs Java
   8u301 or later. Its salts depend on the certificates, so that the output is
   reproducible.

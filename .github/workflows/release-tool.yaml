@@ -1,0 +1,118 @@
+name: Release tool
+
+on:
+  push:
+    tags: ["tool-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release, such as tool-v1.2.3. Without one, this only builds.
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
+
+env:
+  TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - name: linux_amd64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+          - name: linux_arm64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+          - name: darwin_amd64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+          - name: darwin_arm64
+            os: macos-15
+            target: aarch64-apple-darwin
+          - name: windows_amd64
+            os: windows-2025
+            target: x86_64-pc-windows-msvc
+            extension: .exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/distroless
+    env:
+      CARGO_BUILD_TARGET: ${{ matrix.target }}
+      ASSET: distroless-tool_${{ matrix.name }}${{ matrix.extension }}
+      # Without these, the binaries need a C runtime on Windows, and the macOS of the runner.
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+      # The TLS library has assembly, and this avoids installing NASM on Windows.
+      AWS_LC_SYS_PREBUILT_NASM: "1"
+    steps:
+      - name: Check the tag
+        if: ${{ env.TAG }}
+        working-directory: .
+        run: |
+          if [[ ! "$TAG" =~ ^tool-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "The tag $TAG is not like tool-v1.2.3"
+            exit 1
+          fi
+          echo "DISTROLESS_TOOL_VERSION=${TAG#tool-v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the musl C compiler
+        if: ${{ runner.os == 'Linux' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends musl-tools
+      # The version of Rust is in rust-toolchain.toml.
+      - run: rustup target add "$CARGO_BUILD_TARGET"
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Check the binary
+        run: |
+          cp "target/$CARGO_BUILD_TARGET/release/distroless-tool${{ matrix.extension }}" "$ASSET"
+          "./$ASSET" --version
+          if [[ "$RUNNER_OS" == Linux ]] && readelf --program-headers "$ASSET" | grep INTERP; then
+            echo "The binary is not static."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ env.ASSET }}
+          path: tools/distroless/${{ env.ASSET }}
+          if-no-files-found: error
+          retention-days: 5
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Write SHA256SUMS
+        working-directory: dist
+        run: |
+          sha256sum distroless-tool_* | tee SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 5
+      - name: Create the release
+        if: ${{ env.TAG }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --latest=false)
+          if [[ "${TAG#tool-v}" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$TAG" "${args[@]}" --notes "Binaries of distroless-tool ${TAG#tool-v}." dist/*

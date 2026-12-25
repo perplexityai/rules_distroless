@@ -8,3 +8,6 @@ examples export-ignore
 
 # Occasionally there's a need to "stamp" the release version into a file
 distroless/version.bzl export-subst
+
+# Tests compare the bytes of these files, also on Windows.
+tools/distroless/testdata/** -text
