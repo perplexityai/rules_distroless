@@ -1,3 +1,5 @@
+"""A rule for a shared library of a Debian package."""
+
 load("@rules_cc//cc:defs.bzl", "CcInfo", "cc_common")
 load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cpp_toolchain", "use_cc_toolchain")
 

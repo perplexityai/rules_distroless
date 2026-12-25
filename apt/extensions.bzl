@@ -13,11 +13,37 @@ load("//apt/private:pgp.bzl", "pgp")
 load("//apt/private:translate_dependency_set.bzl", "check_template_variable_collision", "translate_dependency_set")
 load("//apt/private:util.bzl", "util")
 
+def _index_download(mctx, urls, output, sha256, integrity, auth, ext):
+    """Describes the download of one index file. `start` returns a token to wait on."""
+    return struct(
+        ext = ext,
+        output = output,
+        start = lambda: mctx.download(
+            url = urls,
+            output = output,
+            integrity = integrity,
+            sha256 = sha256,
+            allow_fail = True,
+            auth = auth,
+            block = False,
+        ),
+        urls = urls,
+    )
+
 def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_format = None, hashes = None):
     """Initiate package index downloads with block=False.
 
-    If cached_format is set, only that extension is attempted — avoiding
-    404 warnings for formats the remote doesn't serve.
+    If the hash of the index is known, every mirror has to serve the same content.
+    Then this starts one download of the preferred format, with the mirrors as
+    alternatives. Otherwise it is not known what each mirror serves, so this tries
+    every format on every mirror.
+
+    If cached_format is set, that extension is attempted first. Without hashes from a
+    Release file it is the only one, to avoid 404 warnings for formats the remote
+    doesn't serve.
+
+    Returns a list of (index download, token). The token is None if the download is
+    only a fallback that did not start yet.
     """
     target_triple = "{}/{}/{}".format(dist, comp, arch)
 
@@ -27,59 +53,49 @@ def _start_downloads(mctx, urls, dist, comp, arch, integrity, source_id, cached_
 
     # Filter extensions if we have verified hashes from Release file
     if hashes != None:
-        available_extensions = []
-        for ext in extensions:
-            path = "{}/binary-{}/Packages{}".format(comp, arch, ext)
-            if path in hashes:
-                available_extensions.append(ext)
-        extensions = available_extensions
+        extensions = [
+            ext
+            for ext in extensions
+            if "{}/binary-{}/Packages{}".format(comp, arch, ext) in hashes
+        ]
         if not extensions:
             fail("No Packages index found in Release file for suite '{}', component '{}', arch '{}'".format(dist, comp, arch))
 
-    if cached_format != None:
-        # The repository may have stopped serving the cached format.
-        extensions = [ext for ext in extensions if ext == cached_format] or extensions
+        # The repository may have stopped serving the cached format, so keep the others.
+        if cached_format in extensions:
+            extensions = [cached_format] + [ext for ext in extensions if ext != cached_format]
+    elif cached_format in extensions:
+        extensions = [cached_format]
 
     base_auth = get_auth(mctx, urls)
-    tokens = []
+    known_content = hashes != None or bool(integrity)
+    mirror_groups = [urls] if known_content else [[url] for url in urls]
+    downloads = []
 
-    for (url_idx, url) in enumerate(urls):
+    for (group_idx, mirrors) in enumerate(mirror_groups):
         for ext in extensions:
-            # Each (url, ext) gets a unique output directory to prevent
+            # Each download gets a unique output directory to prevent
             # concurrent downloads from clobbering each other's files.
             # Without this, the uncompressed variant ("") and a decompressed
             # .xz/.gz/.bz2 would both write to the same final path.
             ext_name = ext.lstrip(".") if ext else "raw"
-            output = "{}/{}/{}/{}/Packages{}".format(source_id, target_triple, url_idx, ext_name, ext)
             path = "{}/binary-{}/Packages{}".format(comp, arch, ext)
-            dist_url = "{}/dists/{}/{}".format(url, dist, path)
+            index_urls = {url: "{}/dists/{}/{}".format(url, dist, path) for url in mirrors}
 
-            auth = {}
-            if url in base_auth:
-                auth = {dist_url: base_auth[url]}
-
-            sha256 = ""
-            if hashes != None:
-                if path not in hashes:
-                    fail("Missing SHA256 checksum in Release file for '{}' (suite '{}', component '{}', arch '{}')".format(
-                        path,
-                        dist,
-                        comp,
-                        arch,
-                    ))
-                sha256 = hashes[path]
-
-            token = mctx.download(
-                url = dist_url,
-                output = output,
+            downloads.append(_index_download(
+                mctx,
+                urls = index_urls.values(),
+                output = "{}/{}/{}/{}/Packages{}".format(source_id, target_triple, group_idx, ext_name, ext),
+                sha256 = hashes[path] if hashes != None else "",
                 integrity = integrity if hashes == None else "",
-                sha256 = sha256,
-                allow_fail = True,
-                auth = auth,
-                block = False,
-            )
-            tokens.append((ext, url, output, token))
-    return tokens
+                auth = {index_urls[url]: base_auth[url] for url in mirrors if url in base_auth},
+                ext = ext,
+            ))
+
+    return [
+        (download, download.start() if index == 0 or not known_content else None)
+        for (index, download) in enumerate(downloads)
+    ]
 
 def _decompress(mctx, zstd, ext, archive, output):
     if zstd and ext != ".bz2":
@@ -91,26 +107,31 @@ def _decompress(mctx, zstd, ext, archive, output):
     tool = {".bz2": "bzip2", ".gz": "gzip", ".xz": "xz"}[ext]
     return mctx.execute([tool, "--decompress", "--keep", "--force", archive])
 
-def _resolve_downloads(mctx, zstd, tokens):
-    """Wait on tokens in priority order, decompress the first success.
+def _resolve_downloads(mctx, zstd, downloads):
+    """Wait on downloads in priority order, decompress the first success.
 
-    Returns (output_path, url, integrity, ext) on success.
+    Returns (output_path, integrity, ext) on success.
     """
     failed_attempts = []
     result = None
-    for (ext, url, output, token) in tokens:
-        download = token.wait()
-        decompress_r = None
+    for (index_download, token) in downloads:
+        # A download that is running has to end, even if it is not needed anymore.
+        if result != None and token == None:
+            continue
+        download = (token or index_download.start()).wait()
         if result != None:
             continue
+
+        ext = index_download.ext
+        decompress_r = None
         if download.success:
-            index = output.removesuffix(ext)
+            index = index_download.output.removesuffix(ext)
             if ext:
-                decompress_r = _decompress(mctx, zstd, ext, output, index)
+                decompress_r = _decompress(mctx, zstd, ext, index_download.output, index)
             if not ext or decompress_r.return_code == 0:
-                result = (index, url, download.integrity, ext)
+                result = (index, download.integrity, ext)
                 continue
-        failed_attempts.append((url + "/.../Packages" + ext, download, decompress_r))
+        failed_attempts.append((", ".join(index_download.urls), download, decompress_r))
     if result != None:
         return result
 
@@ -153,7 +174,7 @@ def _key_digests(mctx, gpg_keys):
         digests[key] = result.stdout.split(" ")[0].removeprefix("\\")
     return digests
 
-def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
+def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats, reproducible_uris = {}):
     """Fetch all package indices in parallel, then parse them.
 
     Args:
@@ -162,6 +183,8 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         glock: the lockfile, which holds the pinned index hashes.
         snapshot_indices: dict to which the fact keys of snapshot indices are added.
         formats: dict from fact key to the known index format. Updated in place.
+        reproducible_uris: set (as a dict) of URIs, without a trailing slash, whose
+            content never changes. The known snapshot archives do not need to be in it.
 
     Returns:
         The set (as a dict) of fact keys that belong to the current sources,
@@ -191,7 +214,7 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         verified_releases[cache_key] = hashes
         return hashes
 
-    for source_key, source in repo.sources().items():
+    for source in repo.sources().values():
         (urls, dist, component, architecture, gpg_keys) = source
 
         # Deduplicate: multiple dict entries can map to the same logical source
@@ -213,7 +236,7 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         index_type = util.signed_index_type([key_digests[key] for key in gpg_keys])
         pkg_fact_key = util.index_fact_key(dist, component, architecture, index_type, urls)
         used_keys[pkg_fact_key] = True
-        if urls and all([util.is_snapshot_uri(url) for url in urls]):
+        if util.is_immutable_source(urls, reproducible_uris):
             snapshot_indices[pkg_fact_key] = True
 
         # Check cached format info to avoid 404 warnings on subsequent runs
@@ -228,7 +251,7 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
 
         # Pass 1: Initiate all downloads with block=False
         # For snapshot suites, integrity hashes from facts enable instant cache hits.
-        # Cached formats narrow downloads to only the known-good extension.
+        # Cached formats put the known-good extension first.
         mctx.report_progress("starting downloads: {}/{} for {}".format(dist, component, architecture))
         pkg_tokens = _start_downloads(
             mctx,
@@ -249,7 +272,7 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         if not pkg_tokens:
             continue
         mctx.report_progress("resolving Package indices: {}/{} for {}".format(dist, comp, arch))
-        (output, url, integrity, ext) = _resolve_downloads(mctx, zstd, pkg_tokens)
+        (output, integrity, ext) = _resolve_downloads(mctx, zstd, pkg_tokens)
         if pkg_fk in snapshot_indices:
             glock.facts()[pkg_fk] = integrity
         formats[pkg_fk] = ext
@@ -260,6 +283,15 @@ def fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
     return used_keys
 
 def compute_package_repo_modes(packages, roots_by_mode):
+    """Finds which variants of each package repository the dependency sets need.
+
+    Args:
+        packages: the packages of the lockfile.
+        roots_by_mode: dict from `mergedusr` to the set (as a dict) of requested package keys.
+
+    Returns:
+        A dict from package key to the set (as a dict) of `mergedusr` values.
+    """
     modes = {}
 
     for (mergedusr, roots) in roots_by_mode.items():
@@ -303,10 +335,42 @@ def filter_package_templates(package_templates, depset_name):
         if not pt.get("dependency_sets") or depset_name in pt["dependency_sets"]
     ]
 
-def _distroless_extension(mctx, required_overrides):
+def extension_metadata(mctx, facts, formats, used_keys, snapshot_indices):
+    """Returns what Bazel stores in `MODULE.bazel.lock` about the evaluation.
+
+    Args:
+        mctx: the module_ctx.
+        facts: dict from fact key to the hash of the index.
+        formats: dict from fact key to the known index format.
+        used_keys: set (as a dict) of the fact keys of the current sources.
+        snapshot_indices: set (as a dict) of the fact keys of snapshot indices.
+
+    Returns:
+        The `extension_metadata`. None if this Bazel version does not have it.
+    """
+    if not hasattr(mctx, "extension_metadata"):
+        return None
+
+    reproducible = util.is_reproducible(used_keys, snapshot_indices)
+    if not hasattr(mctx, "facts"):
+        return mctx.extension_metadata(reproducible = reproducible)
+
+    (cacheable_indices, cacheable_formats) = util.prune_uncacheable_facts(
+        facts,
+        formats,
+        used_keys,
+        snapshot_indices,
+    )
+    return mctx.extension_metadata(
+        facts = {"indices": cacheable_indices, "formats": cacheable_formats},
+        reproducible = reproducible,
+    )
+
+def _distroless_extension(mctx, required_overrides, root_only_overrides = False):
     # Detect facts API availability
     use_facts = hasattr(mctx, "facts")
     cached_facts = mctx.facts if use_facts else {}
+    coreutils = None
 
     # Seed glock from facts or lockfile
     if use_facts:
@@ -326,6 +390,7 @@ def _distroless_extension(mctx, required_overrides):
         ])
 
     snapshot_indices = {}
+    reproducible_uris = {}
 
     repo = deb_repository.new()
     resolver = dependency_resolver.new(repo)
@@ -354,6 +419,9 @@ def _distroless_extension(mctx, required_overrides):
                     "  2 - Explicitly allow unsigned repositories by setting `allow_unsigned = True` in `apt.sources_list`.\n",
                 )
 
+            if sl.reproducible:
+                reproducible_uris.update({uri.rstrip("/"): True for uri in uris})
+
             for suite in sl.suites:
                 glock.add_source(
                     suite,
@@ -372,7 +440,7 @@ def _distroless_extension(mctx, required_overrides):
 
     # Fetch all sources_list in parallel and parse them. `used_keys` is the set
     # of fact keys for the current sources, used below to prune stale facts.
-    used_keys = fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats)
+    used_keys = fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats, reproducible_uris)
 
     dependency_sets = glock.dependency_sets()
 
@@ -416,11 +484,10 @@ def _distroless_extension(mctx, required_overrides):
             })
 
     # Generate a hub repo for every dependency set
-    lock_content = glock.as_json()
     package_repo_modes = compute_package_repo_modes(glock.packages(), package_repo_roots)
 
     # The lockfile can still have packages that are no longer installed.
-    (overrides, error) = package_overrides.collect(mctx.modules)
+    (overrides, error) = package_overrides.collect(mctx.modules, root_only = root_only_overrides)
     error = error or package_overrides.check(package_repo_modes.keys(), overrides, required_overrides)
     if error:
         fail(error)
@@ -431,14 +498,14 @@ def _distroless_extension(mctx, required_overrides):
         translate_dependency_set(
             name = depset_name,
             depset_name = depset_name,
-            lock_content = lock_content,
+            lock_content = glock.dependency_set_as_json(depset_name),
             mergedusr = depset_mergedusr,
             package_templates = json.encode(depset_templates),
         )
 
     # Generate a repo per package which will be aliased by hub repo.
     for (package_key, package) in glock.packages().items():
-        (suite, name, arch, version) = lockfile.parse_package_key(package_key)
+        (_, name, arch, _) = lockfile.parse_package_key(package_key)
 
         # Each package publishes its own file list in a leaf repo to avoid circular deps.
         # Storing these in a file instead of passing filemaps as attributes cuts down lockfile size considerably.
@@ -491,17 +558,7 @@ def _distroless_extension(mctx, required_overrides):
                 if result.return_code != 0:
                     util.warning("Could not write the lockfile {}: {}".format(lockf_wksp, result.stderr))
 
-    if use_facts:
-        (cacheable_indices, cacheable_formats) = util.prune_uncacheable_facts(
-            glock.facts(),
-            formats,
-            used_keys,
-            snapshot_indices,
-        )
-        return mctx.extension_metadata(
-            facts = {"indices": cacheable_indices, "formats": cacheable_formats},
-            reproducible = util.is_reproducible(used_keys, snapshot_indices),
-        )
+    return extension_metadata(mctx, glock.facts(), formats, used_keys, snapshot_indices)
 
 _doc = """
 Module extension to create Debian repositories.
@@ -571,25 +628,32 @@ that a custom `apt.package_template` leaves out.
 
 ### Lockfiles
 
-As mentioned, the macro can be used without a lock because the lock will be
-generated internally on-demand. However, this comes with the cost of
-performing a new package resolution on repository cache misses.
+The extension pins the hashes of the package indices that cannot change, see below.
+Then it does not have to verify and download them again. Where the pins are depends
+on the Bazel version:
 
-The lockfile can be generated by running `bazel run @bullseye//:lock`. This
-will generate a `.lock.json` file of the same name and in the same path as
-the YAML `manifest` file.
+  * If Bazel can store extension facts, they are in `MODULE.bazel.lock`. There is
+    nothing to configure, check in that file. `apt.lock` has no effect.
+  * Otherwise, the root module can name a file for them with `apt.lock`. The extension
+    reads the file, and updates it whenever it is evaluated. The file has to exist, and
+    its first content can be `{}`. Check it in.
 
-If you explicitly want to run without a lock and avoid the warning messages
-set the `nolock` argument to `True`.
+```starlark
+apt.lock(into = "//:apt.lock.json")
+```
+
+The packages are always resolved from the indices. The file that `apt.lock` writes also
+lists the result, so that a change to it is visible in a review. Each dependency set
+repository has the part that belongs to it in `lock.json`.
 
 ### Best Practice: use snapshot archive URLs
 
-While we strongly encourage users to check in the generated lockfile, it's
-not always possible because Debian repositories are rolling by default.
-Therefore, a lockfile generated today might not work later if the upstream
-repository removes or publishes a new version of a package.
+Debian repositories are rolling by default. The index of such a repository is not
+pinned, so the resolved packages change when the upstream repository publishes a new
+version. A build with an older `MODULE.bazel.lock` can fail because the repository
+removed a package.
 
-To avoid this problems and increase the reproducibility it's recommended to
+To avoid these problems and increase the reproducibility it's recommended to
 avoid using normal Debian mirrors and use snapshot archives instead.
 
 Snapshot archives provide a way to access Debian package mirrors at a point
@@ -601,13 +665,16 @@ years](https://lists.debian.org/debian-announce/2010/msg00002.html). Ubuntu
 began providing a similar service recently and has packages available since
 March 1st 2023.
 
-To use this services simply use a snapshot URL in the manifest. Here's two
+To use these services, use a snapshot URL in `apt.sources_list`. Here are two
 examples showing how to do this for Debian and Ubuntu:
   * [/examples/debian_snapshot](https://github.com/bazel-contrib/rules_distroless/tree/main/examples/debian_snapshot)
   * [/examples/ubuntu_snapshot](https://github.com/bazel-contrib/rules_distroless/tree/main/examples/ubuntu_snapshot)
 
-For more infomation, please check https://snapshot.debian.org and/or
+For more information, please check https://snapshot.debian.org and/or
 https://snapshot.ubuntu.com.
+
+A mirror of a snapshot archive is not recognized by its host name. If its content never
+changes, set `reproducible = True` in its `apt.sources_list` to pin the indices too.
 
 If all sources are snapshots and the Bazel version can store extension facts,
 `MODULE.bazel.lock` has only the pinned index hashes, not the generated repositories.
@@ -640,7 +707,8 @@ The extension auto-detects `gpgv` or `sqv` (Sequoia PGP) on `PATH`:
 - Extracts the verified `SHA256:` checksum table for package index files (`Packages.xz`, `Packages.gz`).
 - Passes SHA256 hashes to Bazel download actions to guarantee end-to-end repository integrity.
 
-The hashes of the indices of snapshot archives are pinned in the lockfile. While a
+The hashes of the indices of snapshot archives, and of sources with `reproducible = True`,
+are pinned in the lockfile. While a
 pin is present, the index is downloaded by that hash and the `Release` signature is
 not checked again. A pin belongs to the content of the `gpg_keys` files that verified
 it, so replacing a keyring verifies the signature again. Pins of `allow_unsigned`
@@ -689,6 +757,13 @@ sources_list = tag_class(
             allow_files = True,
             doc = "Optional list of GPG/OpenPGP keyring files (.gpg or .asc) for repository signature verification.",
         ),
+        "reproducible": attr.bool(
+            default = False,
+            doc = "Whether the content of all `uris` never changes, for example because " +
+                  "they are a mirror of a snapshot archive. The indices are then pinned like " +
+                  "those of the known snapshot archives. If the content changes anyway, " +
+                  "a pinned index fails to download.",
+        ),
         "sources": attr.string_list(
             # mandatory = True,
         ),
@@ -711,7 +786,15 @@ install = tag_class(
             doc = "Whether to also install the dependencies of the packages. " +
                   "A package has them regardless if another `apt.install` in the build needs them.",
         ),
-        "mergedusr": attr.bool(default = False),
+        "mergedusr": attr.bool(
+            default = False,
+            doc = "Whether to move files from `/bin`, `/sbin` and `/lib*` to `/usr`. " +
+                  "It applies to the whole dependency set if one of its installs has it.",
+        ),
+        "strict_dependencies": attr.bool(
+            default = False,
+            doc = "Whether a dependency that no suite provides is an error instead of a warning.",
+        ),
     },
 )
 
@@ -805,7 +888,12 @@ the public targets `:data` and `:control`, with exactly one archive each. It is
 called once for each architecture of the package.
 
 Scope and limits:
-  * Only the root module can use this tag, once for each package.
+  * Each module can use this tag once for each package. The tag of the root module wins
+    over those of other modules. Two other modules that override the same package are an
+    error, unless the root module overrides it too.
+  * In the shared `apt` extension, only the root module can use this tag. Otherwise, any
+    dependency could replace packages of the root module. A module that needs its own
+    overrides can define an extension with `make_apt_extension`.
   * The override applies to every dependency set and suite of the extension that
     declares it. Other extensions are not affected.
   * `version` must be the resolved version on every architecture. Another version is
@@ -833,6 +921,19 @@ Scope and limits:
     },
 )
 
+def _make_extension(required_overrides, root_only_overrides):
+    return module_extension(
+        doc = _doc,
+        implementation = lambda mctx: _distroless_extension(mctx, required_overrides, root_only_overrides),
+        tag_classes = {
+            "install": install,
+            "sources_list": sources_list,
+            "lock": lock,
+            "package_override": package_override,
+            "package_template": package_template,
+        },
+    )
+
 def make_apt_extension(required_overrides = []):
     """Creates a module extension with the same tags as `apt`.
 
@@ -853,6 +954,9 @@ def make_apt_extension(required_overrides = []):
     apt_tools = use_extension("//:apt.bzl", "apt_tools")
     ```
 
+    The module that defines the extension does not have to be the root module. Unlike in
+    `apt`, every module can declare a `package_override`. That of the root module wins.
+
     Args:
         required_overrides: Names of packages that must have an `apt.package_override`
             if they are installed, also as a dependency. The extension fails if one is
@@ -861,16 +965,6 @@ def make_apt_extension(required_overrides = []):
     Returns:
         A module extension. Assign it to a global variable.
     """
-    return module_extension(
-        doc = _doc,
-        implementation = lambda mctx: _distroless_extension(mctx, required_overrides),
-        tag_classes = {
-            "install": install,
-            "sources_list": sources_list,
-            "lock": lock,
-            "package_override": package_override,
-            "package_template": package_template,
-        },
-    )
+    return _make_extension(required_overrides, root_only_overrides = False)
 
-apt = make_apt_extension()
+apt = _make_extension([], root_only_overrides = True)

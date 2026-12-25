@@ -3,9 +3,13 @@ set -o pipefail -o errexit -o nounset
 
 readonly bsdtar="$1"
 readonly out="$2"
-readonly awk="$3"
+awk="$3"
 readonly coreutils="$4"
 shift 4
+
+# A source file in the root package has no slash in its path. Bash would search PATH for it.
+[[ "$awk" == */* ]] || awk="./$awk"
+readonly awk
 
 tmp_out=$("$coreutils" mktemp)
 trap '"$coreutils" rm -f "$tmp_out"' EXIT

@@ -81,7 +81,7 @@ locale = rule(
             default = ":locale.sh",
         ),
         "package": attr.label(
-            allow_single_file = [".tar.xz", ".tar.gz", ".tar"],
+            allow_single_file = [".tar.zst", ".tar.xz", ".tar.gz", ".tar"],
             mandatory = True,
         ),
         "charset": attr.string(

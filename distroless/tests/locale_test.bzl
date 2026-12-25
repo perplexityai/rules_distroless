@@ -7,6 +7,8 @@ load("//distroless/tests:fixtures.bzl", "tar_fixture")
 _TEST_SUITE_PREFIX = "locale/"
 
 def locale_tests():
+    """Defines the locale tests."""
+
     # Test basic locale extraction
     tar_fixture(
         name = "_locale_data_basic",
@@ -26,6 +28,41 @@ def locale_tests():
     assert_tar_listing(
         name = _TEST_SUITE_PREFIX + "basic_extraction",
         actual = ":_locale_basic_layer",
+        expected = """\
+./usr/
+./usr/lib/
+./usr/lib/locale/
+./usr/lib/locale/C.utf8/
+./usr/lib/locale/C.utf8/LC_COLLATE/
+./usr/lib/locale/C.utf8/LC_COLLATE/COLLATE
+./usr/share/
+./usr/share/doc/
+./usr/share/doc/libc-bin/
+./usr/share/doc/libc-bin/copyright
+""",
+    )
+
+    # Packages can have any compression
+    tar_fixture(
+        name = "_locale_data_zstd",
+        out = "locale_zstd.tar.zst",
+        compress = "zstd",
+        files = {
+            "./usr/lib/locale/C.utf8/LC_COLLATE/COLLATE": "collate_data\n",
+            "./usr/lib/locale/en_US.utf8/LC_COLLATE/COLLATE": "en_collate\n",
+            "./usr/share/doc/libc-bin/copyright": "LICENSE\n",
+        },
+    )
+
+    locale(
+        name = "_locale_zstd_layer",
+        package = ":_locale_data_zstd",
+        charset = "C.utf8",
+    )
+
+    assert_tar_listing(
+        name = _TEST_SUITE_PREFIX + "zstd",
+        actual = ":_locale_zstd_layer",
         expected = """\
 ./usr/
 ./usr/lib/

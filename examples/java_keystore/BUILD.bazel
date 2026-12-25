@@ -28,10 +28,29 @@ assert_tar_mtree(
     actual = "java_keystore",
     expected = """\
 #mtree
-./etc time=946684800.0 mode=755 gid=0 uid=0 type=dir
+./etc time=0.0 mode=755 gid=0 uid=0 type=dir
 ./etc/ssl time=0.0 mode=755 gid=0 uid=0 type=dir
 ./etc/ssl/certs time=0.0 mode=755 gid=0 uid=0 type=dir
 ./etc/ssl/certs/java time=0.0 mode=755 gid=0 uid=0 type=dir
 ./etc/ssl/certs/java/cacerts time=0.0 mode=644 gid=0 uid=0 type=file size=5349
+""",
+)
+
+java_keystore(
+    name = "java_keystore_time",
+    certificates = ["amazon.crt"],
+    time = "946684800.0",
+)
+
+assert_tar_mtree(
+    name = "test_java_keystore_time",
+    actual = "java_keystore_time",
+    expected = """\
+#mtree
+./etc time=946684800.0 mode=755 gid=0 uid=0 type=dir
+./etc/ssl time=946684800.0 mode=755 gid=0 uid=0 type=dir
+./etc/ssl/certs time=946684800.0 mode=755 gid=0 uid=0 type=dir
+./etc/ssl/certs/java time=946684800.0 mode=755 gid=0 uid=0 type=dir
+./etc/ssl/certs/java/cacerts time=946684800.0 mode=644 gid=0 uid=0 type=file size=927
 """,
 )

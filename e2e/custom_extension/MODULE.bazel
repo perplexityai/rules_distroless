@@ -1,4 +1,5 @@
 bazel_dep(name = "bazel_lib", version = "3.0.0", dev_dependency = True)
+bazel_dep(name = "library", version = "0.0.0", dev_dependency = True)
 bazel_dep(name = "platforms", version = "0.0.10", dev_dependency = True, repo_name = "host_platforms")
 bazel_dep(name = "rules_distroless", version = "0.0.0", dev_dependency = True, repo_name = "distroless_rules")
 
@@ -10,6 +11,11 @@ use_repo(tar_toolchains, "bsd_tar_toolchains")
 local_path_override(
     module_name = "rules_distroless",
     path = "../..",
+)
+
+local_path_override(
+    module_name = "library",
+    path = "library",
 )
 
 # The same dependency set name in both extensions. They must not interfere.

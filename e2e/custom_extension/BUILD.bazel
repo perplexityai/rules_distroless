@@ -6,30 +6,35 @@ _LINUX_AMD64 = [
     "@host_platforms//os:linux",
 ]
 
-_SETS = [
-    "default_tools",
-    "merged_tools",
-    "tools",
-]
+_SETS = {
+    "default_tools": "@default_tools//",
+    # An override in a module that is not the root module.
+    "library": "@library//",
+    "merged_tools": "@merged_tools//",
+    "tools": "@tools//",
+}
 
 # Prints which dependency sets have the replaced `libtinfo6`.
 genrule(
     name = "overridden_actual",
     srcs = [
-        "@%s//:flat" % name
-        for name in _SETS
+        package + ":flat"
+        for package in _SETS.values()
     ] + [
-        "@%s//:dpkg_status" % name
-        for name in _SETS
+        package + ":dpkg_status"
+        for package in _SETS.values()
     ],
     outs = ["overridden.actual"],
     cmd = "\n".join([
         """
-echo "{name} $$($(BSDTAR_BIN) -xOf $(location @{name}//:flat) ./usr/share/doc/libtinfo6/overridden 2>/dev/null || echo original)" >> $@
-$(BSDTAR_BIN) -xOf $(location @{name}//:dpkg_status) ./var/lib/dpkg/status |
+echo "{name} $$($(BSDTAR_BIN) -xOf $(location {package}:flat) ./usr/share/doc/libtinfo6/overridden 2>/dev/null || echo original)" >> $@
+$(BSDTAR_BIN) -xOf $(location {package}:dpkg_status) ./var/lib/dpkg/status |
     grep -A 20 "^Package: libtinfo6$$" | grep -m 1 "^Version: " >> $@
-""".format(name = name)
-        for name in _SETS
+""".format(
+            name = name,
+            package = package,
+        )
+        for (name, package) in _SETS.items()
     ]),
     target_compatible_with = _LINUX_AMD64,
     toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],

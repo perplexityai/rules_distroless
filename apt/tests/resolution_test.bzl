@@ -62,6 +62,11 @@ def _parse_depends_test(ctx):
             {"name": "libpaper1", "version": None, "arch": None},
             {"name": "psutils", "version": None, "arch": None},
         ],
+        "": [],
+        " ": [],
+        "make, ": [
+            {"name": "make", "version": None, "arch": None},
+        ],
         "python3:any": [
             {"name": "python3", "version": None, "arch": ["any"]},
         ],
@@ -621,6 +626,41 @@ def _parse_folded_fields_test(ctx):
 
 parse_folded_fields_test = unittest.make(_parse_folded_fields_test)
 
+def _resolve_same_version_across_suites_test(ctx):
+    env = unittest.begin(ctx)
+
+    # Debian copies packages between suites without a new version.
+    dists = ["bookworm", "bookworm-updates"]
+    for order in [dists, reversed(dists)]:
+        for provides in [None, "awk"]:
+            idx = _make_index()
+            for dist in order:
+                kwargs = {"provides": provides} if provides else {}
+                idx.add_package(package = "mawk", version = "1.3.4", dist = dist, **kwargs)
+
+            for name in ["mawk", "awk"] if provides else ["mawk"]:
+                message = "{} indexed in order {}".format(name, order)
+                for dist in dists:
+                    # The second lookup uses the parsed package.
+                    for _ in range(2):
+                        package = idx.resolution.resolve_package(name = name, version = None, arch = _test_arch, suites = [dist])
+                        asserts.equals(env, dist, package["Dist"] if package else None, message)
+
+                asserts.equals(
+                    env,
+                    None,
+                    idx.resolution.resolve_package(name = name, version = None, arch = _test_arch, suites = ["sid"]),
+                    message,
+                )
+
+            # Every suite is a candidate. The last one wins, and the version is listed once.
+            package = idx.resolution.resolve_package(name = "mawk", version = None, arch = _test_arch)
+            asserts.equals(env, order[-1], package["Dist"])
+
+    return unittest.end(env)
+
+resolve_same_version_across_suites_test = unittest.make(_resolve_same_version_across_suites_test)
+
 def resolution_tests():
     """Repository macro to create package resolution tests.
 
@@ -673,3 +713,4 @@ def resolution_tests():
     resolve_same_virtual_provider_across_suites_test(name = _TEST_SUITE_PREFIX + "resolve_same_virtual_provider_across_suites")
     resolve_newest_required_provider_test(name = _TEST_SUITE_PREFIX + "resolve_newest_required_provider")
     resolve_multiple_virtual_packages_test(name = _TEST_SUITE_PREFIX + "resolve_multiple_virtual_packages")
+    resolve_same_version_across_suites_test(name = _TEST_SUITE_PREFIX + "resolve_same_version_across_suites")

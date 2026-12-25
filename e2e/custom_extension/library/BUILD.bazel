@@ -1,0 +1,11 @@
+alias(
+    name = "flat",
+    actual = "@library_tools//:flat",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "dpkg_status",
+    actual = "@library_tools//:dpkg_status",
+    visibility = ["//visibility:public"],
+)

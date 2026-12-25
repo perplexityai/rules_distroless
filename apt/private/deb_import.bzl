@@ -145,6 +145,31 @@ cc_library(
 )
 """
 
+# The runtime packages of glibc. Their names have its ABI version, which depends on
+# the architecture. Other packages from the same source add a suffix, e.g. `libc6-dev-i386`.
+_GLIBC_PACKAGES = ["libc0.1", "libc0.3", "libc6", "libc6.1"]
+
+def uses_libc_template(target_name):
+    """Returns whether a package has the headers of the C or C++ runtime.
+
+    Every library builds on those, so they must not bring link options or
+    dependencies of their own.
+
+    Args:
+        target_name: name of the package, without the `-dev` suffix.
+
+    Returns:
+        True for glibc, the kernel headers it needs, libc++, libstdc++ and libgcc.
+    """
+    return (
+        target_name.split("-")[0] in _GLIBC_PACKAGES or
+        target_name == "linux-libc" or
+        target_name.startswith("libc++") or
+        "libstdc" in target_name or
+        "libgcc" in target_name
+    )
+
+# buildifier: disable=function-docstring
 def resolve_symlink(target_path, relative_symlink):
     # Split paths into components
     target_parts = target_path.split("/")
@@ -333,7 +358,7 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
 
     deps = []
     for dep in depends_on:
-        (suite, name, arch, version) = lockfile.parse_package_key(dep)
+        (_, name, _, _) = lockfile.parse_package_key(dep)
         deps.append(
             "@%s//:%s_wodeps" % (util.package_repo_name(dep, mergedusr = mergedusr), name.removesuffix("-dev")),
         )
@@ -423,7 +448,7 @@ so_library(
             strip_include_prefix = None,
         )
 
-    elif (len(hpp_files) or len(h_files)) and ((target_name.find("libc") != -1 or target_name.find("libstdc") != -1 or target_name.find("libgcc") != -1)):
+    elif (hpp_files or h_files) and uses_libc_template(target_name):
         build_file_content += _CC_LIBRARY_LIBC_TMPL.format(
             name = target_name,
             hdrs = h_files + hpp_files,
@@ -520,6 +545,7 @@ def _deb_import_impl(rctx):
     # Bazel < 8.3.0 has no repo_metadata.
     if hasattr(rctx, "repo_metadata"):
         return rctx.repo_metadata(reproducible = True)
+    return None
 
 deb_import = repository_rule(
     implementation = _deb_import_impl,

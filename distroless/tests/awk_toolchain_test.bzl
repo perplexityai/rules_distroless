@@ -9,8 +9,8 @@ load("//distroless/tests:fixtures.bzl", "tar_fixture")
 
 _TEST_SUITE_PREFIX = "awk_toolchain/"
 
-def _is_from_ape(file):
-    return file.owner.workspace_name.replace("~", "+").strip("+").split("+")[0] == "ape"
+def _is_default_awk(file):
+    return "goawk_" in file.owner.workspace_name
 
 def _awk_test_impl(ctx):
     env = analysistest.begin(ctx)
@@ -19,11 +19,10 @@ def _awk_test_impl(ctx):
     asserts.equals(env, 1, len(actions))
 
     # The script gets the path as an argument, and the file has to be an input.
-    # The name of the default awk depends on the platform, so check its repository.
     awk = [
         file.basename == "other_awk"
         for file in actions[0].inputs.to_list()
-        if file.path in actions[0].argv and (file.basename == "other_awk" or _is_from_ape(file))
+        if file.path in actions[0].argv and (file.basename == "other_awk" or _is_default_awk(file))
     ]
     asserts.equals(env, [ctx.attr.other_awk], awk, "arguments: {}".format(actions[0].argv))
 

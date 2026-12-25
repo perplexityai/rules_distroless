@@ -28,7 +28,7 @@ def _java_keystore_impl(ctx):
 
     # TODO: We should have a rule `rootfs` that creates the filesystem root.
     # We'll add this for now to match distroless images.
-    mtree.add_dir("/etc", mode = ctx.attr.mode, time = "946684800")
+    mtree.add_dir("/etc", mode = ctx.attr.mode, time = ctx.attr.time)
     mtree.add_parents("/etc/ssl/certs/java", mode = ctx.attr.mode, time = ctx.attr.time, skip = [1])
 
     # TODO: remove??

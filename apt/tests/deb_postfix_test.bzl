@@ -8,6 +8,7 @@ load("//distroless/tests:fixtures.bzl", "tar_fixture")
 _TEST_SUITE_PREFIX = "deb_postfix/"
 
 def deb_postfix_tests():
+    """Defines the deb_postfix tests."""
     tar_fixture(
         name = "_deb_postfix_mergedusr_data",
         out = "deb_postfix_data.tar",

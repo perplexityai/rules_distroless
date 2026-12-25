@@ -7,6 +7,8 @@ load("//distroless/tests:fixtures.bzl", "tar_fixture")
 _TEST_SUITE_PREFIX = "dpkg_status/"
 
 def dpkg_status_tests():
+    """Defines the dpkg_status tests."""
+
     # Test with single control archive
     tar_fixture(
         name = "_dpkg_status_single_data",

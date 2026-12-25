@@ -53,6 +53,13 @@ def _is_snapshot_uri(uri):
         return False
     return rest.split("/")[0] in _SNAPSHOT_DOMAINS
 
+def _is_immutable_source(urls, reproducible_uris = {}):
+    """Returns whether the content of every mirror in `urls` never changes.
+
+    `reproducible_uris` holds the URIs that `apt.sources_list` declares as such.
+    """
+    return bool(urls) and all([_is_snapshot_uri(url) or url in reproducible_uris for url in urls])
+
 def _signed_index_type(key_digests):
     """The index type for `index_fact_key`, including which keyrings verify the index."""
     if not key_digests:
@@ -172,6 +179,7 @@ util = struct(
     get_dict = _get_dict,
     warning = _warning,
     get_repo_name = _get_repo_name,
+    is_immutable_source = _is_immutable_source,
     is_snapshot_uri = _is_snapshot_uri,
     index_fact_key = _index_fact_key,
     is_reproducible = _is_reproducible,

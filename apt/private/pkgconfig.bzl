@@ -1,3 +1,5 @@
+"""Parses pkg-config files and turns them into compiler and linker options."""
+
 # Copyright thesayyn 2025
 # Taken from https://github.com/thesayyn/pkgconfig/blob/main/extensions.bzl
 def _expand_value(value, variables):
@@ -42,25 +44,40 @@ def _words(str):
     return [word for word in str.replace("\t", " ").split(" ") if word]
 
 def parse_pc(pc):
+    """Parses a pkg-config file and expands its variables.
+
+    Args:
+        pc: the content of the file.
+    Returns:
+        A tuple of the directives and the variables, both dictionaries.
+    """
     variables = {}
     directives = {}
-    for l in pc.splitlines():
-        l = l.strip()
-        if not l or l.startswith("#"):
+    for line in pc.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
             continue
 
         # The first separator decides: "Key: value" or "name = value".
         # Both allow any spacing around it.
-        colon = l.find(":")
-        equals = l.find("=")
+        colon = line.find(":")
+        equals = line.find("=")
         if colon != -1 and (equals == -1 or colon < equals):
-            directives[l[:colon].strip()] = _expand_value(l[colon + 1:].strip(), variables)
+            directives[line[:colon].strip()] = _expand_value(line[colon + 1:].strip(), variables)
         elif equals != -1:
-            variables[l[:equals].strip()] = _expand_value(l[equals + 1:].strip(), variables)
+            variables[line[:equals].strip()] = _expand_value(line[equals + 1:].strip(), variables)
 
     return (directives, variables)
 
 def process_pcconfig(pc):
+    """Collects the compiler and linker options from a parsed pkg-config file.
+
+    Args:
+        pc: the result of `parse_pc`.
+    Returns:
+        A tuple of library names, include directory, library directory, linker
+        options, library search paths, include directories and defines.
+    """
     (directives, variables) = pc
     includedir = ""
     libdir = ""

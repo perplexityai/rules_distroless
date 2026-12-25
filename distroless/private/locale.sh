@@ -6,8 +6,12 @@ readonly out="$2"
 readonly package_path="$3"
 readonly time="$4"
 readonly coreutils="$5"
-readonly awk="$6"
+awk="$6"
 shift 6
+
+# A source file in the root package has no slash in its path. Bash would search PATH for it.
+[[ "$awk" == */* ]] || awk="./$awk"
+readonly awk
 
 tmp=$("$coreutils" mktemp -d)
 trap '"$coreutils" rm -rf "$tmp"' EXIT

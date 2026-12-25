@@ -53,6 +53,9 @@ def _parse_dep(raw):
 def _parse_depends(depends_raw):
     depends = []
     for dep in depends_raw.split(","):
+        # The field can be empty, or end with a comma.
+        if not dep.strip():
+            continue
         if dep.find("|") != -1:
             depends.append([
                 _parse_dep(adep)

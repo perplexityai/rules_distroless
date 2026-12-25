@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Bazel versions used in BCR presubmit
+        # The lowest supported version is in MODULE.bazel.
         bazel-version: [7.x, 8.x, 9.x]
         os: [ubuntu-24.04, macos-15]
         workspace:
@@ -33,6 +33,10 @@ jobs:
             name: examples
           - dir: e2e/smoke
             name: e2e-smoke
+          - dir: e2e/custom_awk
+            name: e2e-custom-awk
+            # Repositories that must not exist after the build, as a regular expression.
+            unfetched_repos: "goawk|[~+]ape"
           - dir: e2e/custom_extension
             name: e2e-custom-extension
             # The platform for remote execution is in `@rules_distroless`, which has another name there.
@@ -86,6 +90,19 @@ jobs:
           cat stderr.log
           grep -q "${{ matrix.workspace.expect_failure_log }}" stderr.log
         working-directory: ${{ matrix.workspace.dir }}
+      - name: Check that the build did not fetch the default awk
+        if: ${{ matrix.workspace.unfetched_repos }}
+        env:
+          UNFETCHED_REPOS: ${{ matrix.workspace.unfetched_repos }}
+        run: |
+          repos="$(ls "$(bazel info output_base)/external")"
+          # An empty list would pass, so check that this is the right directory.
+          grep -q rules_distroless <<< "$repos"
+          if grep -E "$UNFETCHED_REPOS" <<< "$repos"; then
+            echo "The build fetched the repositories above."
+            exit 1
+          fi
+        working-directory: ${{ matrix.workspace.dir }}
       - name: Upload test logs
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -95,15 +112,32 @@ jobs:
           if-no-files-found: ignore
           retention-days: 5
 
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          bazelisk-cache: true
+      # `bazel run //:buildifier.fix` fixes what it can.
+      - run: bazel run //:buildifier.check
+
   # Single job to use as a required status check, since the matrix job names
   # above vary and can't be pinned individually in branch protection rules.
   ci:
     if: ${{ !cancelled() }}
-    needs: [test]
+    needs: [lint, test]
     runs-on: ubuntu-24.04
     steps:
-      - name: Check matrix job results
+      - name: Check job results
         run: |
+          if [[ "${{ needs.lint.result }}" != "success" ]]; then
+            echo "The lint job failed: ${{ needs.lint.result }}"
+            exit 1
+          fi
           if [[ "${{ needs.test.result }}" != "success" ]]; then
             echo "One or more matrix jobs failed: ${{ needs.test.result }}"
             exit 1

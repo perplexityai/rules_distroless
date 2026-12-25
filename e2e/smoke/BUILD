@@ -22,7 +22,7 @@ COMPATIBLE_WITH = select({
     "@platforms//os:linux",
 ]
 
-status_tests(COMPATIBLE_WITH)
+status_tests(compatible_with = COMPATIBLE_WITH)
 
 passwd(
     name = "passwd",

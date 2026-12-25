@@ -131,7 +131,6 @@ bzl_library(
         ":package_controls",
         ":starlark_codegen_utils",
         ":util",
-        ":version",
         "//apt:defs",
         "//distroless:defs",
     ],
