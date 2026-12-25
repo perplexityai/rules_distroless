@@ -53,7 +53,7 @@ fn usage_and_exit_codes() {
     let (code, _, stderr) = run::<&str>(&[]);
     assert!(code == 2 && stderr.contains("apt-lock"));
     assert!(ok(&["help"]).contains("java-keystore"));
-    assert_eq!(ok(&["version"]), "dev\n");
+    assert_eq!(ok(&["version"]), format!("{VERSION}\n"));
     let (code, _, stderr) = run(&["x"]);
     assert!(code == 2 && stderr.contains(r#"unknown command "x""#));
     for c in commands::COMMANDS {
