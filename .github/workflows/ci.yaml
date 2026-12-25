@@ -149,11 +149,26 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
 
+  windows:
+    name: Windows smoke
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version of Bazel is in .bazelversion.
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          bazelisk-cache: true
+      - run: .github/ci/smoke-windows.ps1
+        shell: pwsh
+
   # Single job to use as a required status check, since the matrix job names
   # above vary and can't be pinned individually in branch protection rules.
   ci:
     if: ${{ !cancelled() }}
-    needs: [lint, test, tool]
+    needs: [lint, test, tool, windows]
     runs-on: ubuntu-24.04
     steps:
       - name: Check job results
@@ -164,6 +179,10 @@ jobs:
           fi
           if [[ "${{ needs.tool.result }}" != "success" ]]; then
             echo "The tool job failed: ${{ needs.tool.result }}"
+            exit 1
+          fi
+          if [[ "${{ needs.windows.result }}" != "success" ]]; then
+            echo "The windows job failed: ${{ needs.windows.result }}"
             exit 1
           fi
           if [[ "${{ needs.test.result }}" != "success" ]]; then
