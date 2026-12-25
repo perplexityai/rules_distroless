@@ -125,17 +125,48 @@ jobs:
       # `bazel run //:buildifier.fix` fixes what it can.
       - run: bazel run //:buildifier.check
 
+  tool:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tools/distroless
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/distroless/go.mod
+          cache-dependency-path: tools/distroless/go.sum
+      - name: Check formatting and modules
+        run: |
+          test -z "$(gofmt -l . | tee /dev/stderr)"
+          go mod tidy -diff
+          go vet ./...
+      - run: go test -race ./...
+      - name: Build for all platforms
+        run: ./build.sh dev "$RUNNER_TEMP/dist"
+
   # Single job to use as a required status check, since the matrix job names
   # above vary and can't be pinned individually in branch protection rules.
   ci:
     if: ${{ !cancelled() }}
-    needs: [lint, test]
+    needs: [lint, test, tool]
     runs-on: ubuntu-24.04
     steps:
       - name: Check job results
         run: |
           if [[ "${{ needs.lint.result }}" != "success" ]]; then
             echo "The lint job failed: ${{ needs.lint.result }}"
+            exit 1
+          fi
+          if [[ "${{ needs.tool.result }}" != "success" ]]; then
+            echo "The tool job failed: ${{ needs.tool.result }}"
             exit 1
           fi
           if [[ "${{ needs.test.result }}" != "success" ]]; then
