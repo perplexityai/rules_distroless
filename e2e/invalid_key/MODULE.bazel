@@ -5,28 +5,9 @@ local_path_override(
 )
 
 apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
-apt.sources_list(
-    architectures = [
-        "amd64",
-    ],
-    components = [
-        "main",
-    ],
-    gpg_keys = ["//keys:invalid-key.asc"],
-    suites = ["bullseye"],
-    types = ["deb"],
-    uris = [
-        "https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z",
-        "https://snapshot.debian.org/archive/debian/20240210T223313Z",
-    ],
-)
-apt.install(
-    dependency_set = "bullseye",
-    packages = [
-        "tzdata",
-    ],
-    suites = [
-        "bullseye",
-    ],
+apt.from_lock(
+    name = "bullseye",
+    lock = "//:bullseye.lock.json",
+    manifest = "//:bullseye.yaml",
 )
 use_repo(apt, "bullseye")

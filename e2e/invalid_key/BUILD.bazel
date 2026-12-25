@@ -1,4 +1,1 @@
-alias(
-    name = "invalid_key",
-    actual = "@bullseye//tzdata:data",
-)
+# The test is `bazel run @bullseye//:lock`, which must fail.

@@ -1,11 +1,12 @@
 """
-Debian Bullseye example using the new bzlmod API.
+Debian Bullseye example with one image layer per layer of the manifest.
 
 This example demonstrates how to create a distroless container image
 using packages from Debian Bullseye snapshot.
 """
 
 load("@bazel_lib//lib:transitions.bzl", "platform_transition_filegroup")
+load("@bullseye//:defs.bzl", "LAYERS")
 load("@container_structure_test//:defs.bzl", "container_structure_test")
 load("@rules_distroless//distroless:defs.bzl", "cacerts", "group", "passwd")
 load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load")
@@ -62,7 +63,7 @@ tar(
 
 cacerts(
     name = "cacerts",
-    package = "@bullseye//ca-certificates:data",
+    package = "@bullseye//ca-certificates:deb",
     target_compatible_with = COMPATIBLE_WITH,
 )
 
@@ -78,9 +79,9 @@ oci_image(
     },
     os = "linux",
     target_compatible_with = COMPATIBLE_WITH,
-    tars = [
-        # This target contains all the installed packages.
-        "@bullseye//:flat",
+    tars = LAYERS + [
+        # Lets `apt` and `dpkg` in the image know the packages of the layers.
+        "@bullseye//:dpkg_status",
         ":sh",
         ":passwd",
         ":group",

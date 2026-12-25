@@ -1,4 +1,1 @@
-alias(
-    name = "no_gpg_keys",
-    actual = "@bullseye//tzdata:data",
-)
+# The test is `bazel run @bullseye//:lock`, which must fail.

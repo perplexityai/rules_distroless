@@ -1,8 +1,23 @@
-# Ubuntu Noble example is temporarily disabled.
-#
-# The snapshot URLs at https://snapshot.ubuntu.com/ubuntu/20240301T030400Z
-# are returning 404 errors. This example will need to be updated with
-# working snapshot URLs when available.
-#
-# See MODULE.bazel for the commented out apt.sources_list and apt.install
-# configuration that was used.
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@rules_distroless//distroless:defs.bzl", "rootfs")
+
+# `@noble//:rootfs` has everything. This has the same packages, without most documentation.
+rootfs(
+    name = "rootfs",
+    srcs = ["@noble//:packages"],
+    embed_dpkg_status = True,
+    exclude = [
+        "usr/share/info/**",
+        "usr/share/man/**",
+    ],
+    merged_usr = True,
+)
+
+build_test(
+    name = "test",
+    targets = [
+        ":rootfs",
+        # For a platform other than the one to build for.
+        "@noble//arm64:rootfs",
+    ],
+)

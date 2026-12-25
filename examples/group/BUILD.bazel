@@ -1,6 +1,5 @@
-load("@aspect_bazel_lib//lib:diff_test.bzl", "diff_test")
 load("@rules_distroless//distroless:defs.bzl", "group")
-load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
+load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_file", "assert_tar_mtree")
 
 group(
     name = "group",
@@ -26,10 +25,14 @@ group(
     ],
 )
 
-diff_test(
+assert_tar_file(
     name = "test_group_content",
-    file1 = "group_content",
-    file2 = "group.expected.txt",
+    actual = "group",
+    expected = """\
+root:!:0:shadow,cjf
+nonroot:x:4656:shadow,cjf
+""",
+    path = "./etc/group",
 )
 
 assert_tar_mtree(

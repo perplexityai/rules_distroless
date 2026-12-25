@@ -1,0 +1,31 @@
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("@rules_distroless//distroless:defs.bzl", "os_release", "rootfs")
+load("@rules_distroless//distroless/toolchain:toolchain.bzl", "distroless_tool_toolchain")
+
+distroless_tool_toolchain(
+    name = "custom_tool",
+    tool = "custom_tool.sh",
+)
+
+toolchain(
+    name = "custom_tool_toolchain",
+    toolchain = ":custom_tool",
+    toolchain_type = "@rules_distroless//distroless/toolchain:type",
+)
+
+os_release(
+    name = "os_release",
+    content = {"NAME": "Distroless"},
+)
+
+rootfs(
+    name = "rootfs",
+    srcs = [":os_release"],
+    time = "123",
+)
+
+diff_test(
+    name = "rootfs_test",
+    file1 = ":rootfs",
+    file2 = "rootfs.expected.txt",
+)

@@ -1,11 +1,10 @@
-# buildifier: disable=bzl-visibility
-load("@rules_distroless//apt:defs.bzl", "dpkg_statusd")
+load("@rules_distroless//distroless:defs.bzl", "dpkg_status")
 load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
 
-dpkg_statusd(
+dpkg_status(
     name = "statusd",
-    package_name = "ca-certificates",
-    control = "@example-bullseye-ca-certificates//:control.tar.xz",
+    controls = ["@example-bullseye-ca-certificates//:control.tar.xz"],
+    format = "status.d",
 )
 
 assert_tar_mtree(
@@ -13,7 +12,11 @@ assert_tar_mtree(
     actual = "statusd",
     expected = """\
 #mtree
-./var/lib/dpkg/status.d/ca-certificates time=1611051064.0 mode=644 gid=0 uid=0 type=file size=793
-./var/lib/dpkg/status.d/ca-certificates.md5sums time=1611051064.0 mode=644 gid=0 uid=0 type=file size=14644
+./var time=0.0 mode=755 gid=0 uid=0 type=dir
+./var/lib time=0.0 mode=755 gid=0 uid=0 type=dir
+./var/lib/dpkg time=0.0 mode=755 gid=0 uid=0 type=dir
+./var/lib/dpkg/status.d time=0.0 mode=755 gid=0 uid=0 type=dir
+./var/lib/dpkg/status.d/ca-certificates time=0.0 mode=644 gid=0 uid=0 type=file size=793
+./var/lib/dpkg/status.d/ca-certificates.md5sums time=0.0 mode=644 gid=0 uid=0 type=file size=14644
 """,
 )

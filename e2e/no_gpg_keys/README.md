@@ -1,5 +1,5 @@
-# No GPG Keys Negative E2E Test
+# missing key test
 
-This sub-workspace verifies that configuring `apt.sources_list` without specifying `gpg_keys` (and without opting in to `allow_unsigned = True`) fails immediately during extension evaluation before making any network requests.
-
-It is executed in CI as an expected-failure build step (`! bazel build //...`).
+The manifest has a repository without `gpg_keys`, and without `allow_unsigned: true`. So
+`bazel run @bullseye//:lock` must fail with `signature verification is required by default`,
+and must not write a lockfile. CI checks both.

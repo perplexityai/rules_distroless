@@ -1,0 +1,12 @@
+# The key is not the one that signed the repository.
+sources:
+  - urls:
+      - https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z
+      - https://snapshot.debian.org/archive/debian/20240210T223313Z
+    suites: [bullseye]
+    components: [main]
+    architectures: [amd64]
+    gpg_keys: [keys/invalid-key.asc]
+    reproducible: true
+
+packages: [tzdata]

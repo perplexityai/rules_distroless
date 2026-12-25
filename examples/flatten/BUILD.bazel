@@ -1,6 +1,6 @@
-load("@aspect_bazel_lib//lib:tar.bzl", "tar")
 load("@rules_distroless//distroless:defs.bzl", "flatten", "home", "passwd")
 load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_listing", "assert_tar_mtree")
+load("@tar.bzl", "tar")
 
 passwd(
     name = "passwd",
@@ -54,17 +54,17 @@ assert_tar_mtree(
 #mtree
 ./etc time=0.0 mode=755 gid=0 uid=0 type=dir
 ./etc/passwd time=0.0 mode=644 gid=0 uid=0 type=file size=34
-./flatten time=1672560000.0 mode=755 gid=0 uid=0 type=dir
-./flatten/dir time=1672560000.0 mode=755 gid=0 uid=0 type=dir
-./flatten/dir/changelog time=1672560000.0 mode=755 gid=0 uid=0 type=file size=0
-./flatten/dir/sub time=1672560000.0 mode=755 gid=0 uid=0 type=dir
-./flatten/dir/sub/content.txt time=1672560000.0 mode=755 gid=0 uid=0 type=file size=0
+./flatten time=0.0 mode=755 gid=0 uid=0 type=dir
+./flatten/dir time=0.0 mode=755 gid=0 uid=0 type=dir
+./flatten/dir/changelog time=0.0 mode=755 gid=0 uid=0 type=file size=0
+./flatten/dir/sub time=0.0 mode=755 gid=0 uid=0 type=dir
+./flatten/dir/sub/content.txt time=0.0 mode=755 gid=0 uid=0 type=file size=0
 ./home/nonroot time=0.0 mode=700 gid=666 uid=666 type=dir
 ./root time=0.0 mode=700 gid=0 uid=0 type=dir
 """,
 )
 
-# Flatten with deduplication
+# Files that are the same in several inputs are only once in the output
 tar(
     name = "source1",
     srcs = glob(["dir/*"]),
@@ -85,7 +85,6 @@ tar(
 
 flatten(
     name = "flatten_dedup",
-    deduplicate = True,
     tars = [
         ":source2",
         ":source1",
@@ -98,11 +97,11 @@ assert_tar_mtree(
     actual = "flatten_dedup",
     expected = """\
 #mtree
-./flatten time=1672560000.0 mode=755 gid=0 uid=0 type=dir
-./flatten/dir time=1672560000.0 mode=755 gid=0 uid=0 type=dir
-./flatten/dir/changelog time=1672560000.0 mode=755 gid=0 uid=0 type=file size=0
-./flatten/dir/sub time=1672560000.0 mode=755 gid=0 uid=0 type=dir
-./flatten/dir/sub/content.txt time=1672560000.0 mode=755 gid=0 uid=0 type=file size=0
+./flatten time=0.0 mode=755 gid=0 uid=0 type=dir
+./flatten/dir time=0.0 mode=755 gid=0 uid=0 type=dir
+./flatten/dir/changelog time=0.0 mode=755 gid=0 uid=0 type=file size=0
+./flatten/dir/sub time=0.0 mode=755 gid=0 uid=0 type=dir
+./flatten/dir/sub/content.txt time=0.0 mode=755 gid=0 uid=0 type=file size=0
 """,
 )
 

@@ -1,2261 +1,1010 @@
 {
-	"packages": [
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "ncurses-base_6.4-p-20240113-1ubuntu1_amd64",
-			"name": "ncurses-base",
-			"sha256": "1ea2be0cadf1299e5ed2967269c01e1935ddf5a733a496893b4334994aea2755",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/ncurses/ncurses-base_6.4+20240113-1ubuntu1_all.deb",
-			"version": "6.4+20240113-1ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [
-				{
-					"key": "libc6_2.39-0ubuntu2_amd64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_amd64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_amd64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libtinfo6_6.4-p-20240113-1ubuntu1_amd64",
-					"name": "libtinfo6",
-					"version": "6.4+20240113-1ubuntu1"
-				}
-			],
-			"key": "libncurses6_6.4-p-20240113-1ubuntu1_amd64",
-			"name": "libncurses6",
-			"sha256": "b5669082396328597c62e51caeb2ee258015e92bd87f6670acee9f396a30b978",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/ncurses/libncurses6_6.4+20240113-1ubuntu1_amd64.deb",
-			"version": "6.4+20240113-1ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libc6_2.39-0ubuntu2_amd64",
-			"name": "libc6",
-			"sha256": "4bd128b75db38b7e9147c0333908e2c7fbc41631f284360f95118fe1c6c162f3",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/glibc/libc6_2.39-0ubuntu2_amd64.deb",
-			"version": "2.39-0ubuntu2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libgcc-s1_14-20240221-2.1ubuntu1_amd64",
-			"name": "libgcc-s1",
-			"sha256": "ffc195df7e897aaec468e8f62b08660cc711c7449113102491fdd6baa6901f6d",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gcc-14/libgcc-s1_14-20240221-2.1ubuntu1_amd64.deb",
-			"version": "14-20240221-2.1ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "gcc-14-base_14-20240221-2.1ubuntu1_amd64",
-			"name": "gcc-14-base",
-			"sha256": "2e1ae2c2ccf2d1b6d09c657af1492a8b7a348e899f9ad25d4925b170571a0887",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gcc-14/gcc-14-base_14-20240221-2.1ubuntu1_amd64.deb",
-			"version": "14-20240221-2.1ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libtinfo6_6.4-p-20240113-1ubuntu1_amd64",
-			"name": "libtinfo6",
-			"sha256": "80378382ba4f672f8d5579cb953fc43edfe246eb96ee4d453af1ac3d7768c8aa",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/ncurses/libtinfo6_6.4+20240113-1ubuntu1_amd64.deb",
-			"version": "6.4+20240113-1ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [
-				{
-					"key": "debconf_1.5.86_amd64",
-					"name": "debconf",
-					"version": "1.5.86"
-				}
-			],
-			"key": "tzdata_2024a-1ubuntu1_amd64",
-			"name": "tzdata",
-			"sha256": "26cdb43f541d5b7d089d2c1cf7d50b4c5e630c79a6d4d6ce34e20dcace4f0d29",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/t/tzdata/tzdata_2024a-1ubuntu1_all.deb",
-			"version": "2024a-1ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "debconf_1.5.86_amd64",
-			"name": "debconf",
-			"sha256": "725da1e474ff8ce916e7954ed262273a02e4f74ee1f6cd342b19ff283617d91b",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/d/debconf/debconf_1.5.86_all.deb",
-			"version": "1.5.86"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [
-				{
-					"key": "debianutils_5.16_amd64",
-					"name": "debianutils",
-					"version": "5.16"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_amd64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_amd64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_amd64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "base-files_13ubuntu7_amd64",
-					"name": "base-files",
-					"version": "13ubuntu7"
-				},
-				{
-					"key": "libcrypt1_1-4.4.36-4_amd64",
-					"name": "libcrypt1",
-					"version": "1:4.4.36-4"
-				},
-				{
-					"key": "libtinfo6_6.4-p-20240113-1ubuntu1_amd64",
-					"name": "libtinfo6",
-					"version": "6.4+20240113-1ubuntu1"
-				}
-			],
-			"key": "bash_5.2.21-2ubuntu2_amd64",
-			"name": "bash",
-			"sha256": "ad21b2dbc6991a08c62e519d920a326f23f3ee2a0ac91c6c448978595d5ae685",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/b/bash/bash_5.2.21-2ubuntu2_amd64.deb",
-			"version": "5.2.21-2ubuntu2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "debianutils_5.16_amd64",
-			"name": "debianutils",
-			"sha256": "b1c3597e81831cf3d37cf84f06afaf05d90a55d717f643cead55fe4b223cc04a",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/d/debianutils/debianutils_5.16_amd64.deb",
-			"version": "5.16"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "base-files_13ubuntu7_amd64",
-			"name": "base-files",
-			"sha256": "d2fe9680dea0b8f6d6d675eceaf2bf00da8d1b3da1604f0e3b47ee26866feadd",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/b/base-files/base-files_13ubuntu7_amd64.deb",
-			"version": "13ubuntu7"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libcrypt1_1-4.4.36-4_amd64",
-			"name": "libcrypt1",
-			"sha256": "51ad101808e6a9d6b9c21bcf0b6f27c8ab34f6af53184fc6305f96770cc3a8d9",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libx/libxcrypt/libcrypt1_4.4.36-4_amd64.deb",
-			"version": "1:4.4.36-4"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [
-				{
-					"key": "libssl3_3.0.10-1ubuntu4_amd64",
-					"name": "libssl3",
-					"version": "3.0.10-1ubuntu4"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_amd64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_amd64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_amd64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libselinux1_3.5-2build1_amd64",
-					"name": "libselinux1",
-					"version": "3.5-2build1"
-				},
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_amd64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libgmp10_2-6.3.0-p-dfsg-2ubuntu4_amd64",
-					"name": "libgmp10",
-					"version": "2:6.3.0+dfsg-2ubuntu4"
-				},
-				{
-					"key": "libattr1_1-2.5.2-1_amd64",
-					"name": "libattr1",
-					"version": "1:2.5.2-1"
-				},
-				{
-					"key": "libacl1_2.3.2-1_amd64",
-					"name": "libacl1",
-					"version": "2.3.2-1"
-				}
-			],
-			"key": "coreutils_9.4-2ubuntu4_amd64",
-			"name": "coreutils",
-			"sha256": "12f958744332b290cb5d577cb5304c09f5fceddc776a2ea29329c1cca2628567",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/c/coreutils/coreutils_9.4-2ubuntu4_amd64.deb",
-			"version": "9.4-2ubuntu4"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libssl3_3.0.10-1ubuntu4_amd64",
-			"name": "libssl3",
-			"sha256": "8228c52b80fc7c39619b4d2246a0fd9beb838272c848fc9718062af7102324a6",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/o/openssl/libssl3_3.0.10-1ubuntu4_amd64.deb",
-			"version": "3.0.10-1ubuntu4"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libselinux1_3.5-2build1_amd64",
-			"name": "libselinux1",
-			"sha256": "139f29430e3d265fc8d9b9da7dd3f704ee3f1838c37a5d512cf265ec0b4eba28",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libselinux/libselinux1_3.5-2build1_amd64.deb",
-			"version": "3.5-2build1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libpcre2-8-0_10.42-4ubuntu1_amd64",
-			"name": "libpcre2-8-0",
-			"sha256": "3fbf30adf862c4e510a9260c7666a1a5326bc5fed8021090bc75a4ecbaa52fa4",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/pcre2/libpcre2-8-0_10.42-4ubuntu1_amd64.deb",
-			"version": "10.42-4ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libgmp10_2-6.3.0-p-dfsg-2ubuntu4_amd64",
-			"name": "libgmp10",
-			"sha256": "b0ede0faa0154c946ad5602e0d613b3266ff6ade089b0e939f23ad6e43964872",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gmp/libgmp10_6.3.0+dfsg-2ubuntu4_amd64.deb",
-			"version": "2:6.3.0+dfsg-2ubuntu4"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libattr1_1-2.5.2-1_amd64",
-			"name": "libattr1",
-			"sha256": "38dbd3d90e88529f6f6e97f5564f333e38db8d20a704c7e8f484ed8705767382",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/attr/libattr1_2.5.2-1_amd64.deb",
-			"version": "1:2.5.2-1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libacl1_2.3.2-1_amd64",
-			"name": "libacl1",
-			"sha256": "275cc58e50e49b8226f1ca705ac79bea3997b6e15b59e76cd2ade7d753a9298f",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/acl/libacl1_2.3.2-1_amd64.deb",
-			"version": "2.3.2-1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_amd64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_amd64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_amd64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_amd64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				}
-			],
-			"key": "grep_3.11-4_amd64",
-			"name": "grep",
-			"sha256": "300247caf38c19f88f8ddf27abb2111cbd39a7364e9706fa0d53b15dc7dae866",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/grep/grep_3.11-4_amd64.deb",
-			"version": "3.11-4"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [
-				{
-					"key": "tar_1.35-p-dfsg-3_amd64",
-					"name": "tar",
-					"version": "1.35+dfsg-3"
-				},
-				{
-					"key": "libselinux1_3.5-2build1_amd64",
-					"name": "libselinux1",
-					"version": "3.5-2build1"
-				},
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_amd64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_amd64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_amd64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_amd64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libacl1_2.3.2-1_amd64",
-					"name": "libacl1",
-					"version": "2.3.2-1"
-				},
-				{
-					"key": "zlib1g_1-1.3.dfsg-3ubuntu1_amd64",
-					"name": "zlib1g",
-					"version": "1:1.3.dfsg-3ubuntu1"
-				},
-				{
-					"key": "libzstd1_1.5.5-p-dfsg2-2_amd64",
-					"name": "libzstd1",
-					"version": "1.5.5+dfsg2-2"
-				},
-				{
-					"key": "libmd0_1.1.0-2_amd64",
-					"name": "libmd0",
-					"version": "1.1.0-2"
-				},
-				{
-					"key": "liblzma5_5.4.5-0.3_amd64",
-					"name": "liblzma5",
-					"version": "5.4.5-0.3"
-				},
-				{
-					"key": "libbz2-1.0_1.0.8-5ubuntu1_amd64",
-					"name": "libbz2-1.0",
-					"version": "1.0.8-5ubuntu1"
-				}
-			],
-			"key": "dpkg_1.22.4ubuntu5_amd64",
-			"name": "dpkg",
-			"sha256": "15b3fa045cb0ab82682aa581219d24a6dd7e74dd0dd5c03b35a5278eab1ec2fa",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/d/dpkg/dpkg_1.22.4ubuntu5_amd64.deb",
-			"version": "1.22.4ubuntu5"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "tar_1.35-p-dfsg-3_amd64",
-			"name": "tar",
-			"sha256": "2fa676173c0076f59e423bd82d2ac00eba7c51fa1ae8903f09b88270b1c560ba",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/t/tar/tar_1.35+dfsg-3_amd64.deb",
-			"version": "1.35+dfsg-3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "zlib1g_1-1.3.dfsg-3ubuntu1_amd64",
-			"name": "zlib1g",
-			"sha256": "35cfe44912765862374112e83c178c095448f247785772147c42c0c843b67c97",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/z/zlib/zlib1g_1.3.dfsg-3ubuntu1_amd64.deb",
-			"version": "1:1.3.dfsg-3ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libzstd1_1.5.5-p-dfsg2-2_amd64",
-			"name": "libzstd1",
-			"sha256": "7926bb8267652dd7df2c78c5e7541df6e62dbc10ed2efd4c2b869c75538b2ff1",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libz/libzstd/libzstd1_1.5.5+dfsg2-2_amd64.deb",
-			"version": "1.5.5+dfsg2-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libmd0_1.1.0-2_amd64",
-			"name": "libmd0",
-			"sha256": "128be9909c4ce8f2126e5f3d1a04fc11510c519409d64d324d724aae8347cd13",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libm/libmd/libmd0_1.1.0-2_amd64.deb",
-			"version": "1.1.0-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "liblzma5_5.4.5-0.3_amd64",
-			"name": "liblzma5",
-			"sha256": "02bb3148ccfa7408b3f12833aa483c2dd4e3a6ee647fe8bbc3bc60ef50761ead",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/x/xz-utils/liblzma5_5.4.5-0.3_amd64.deb",
-			"version": "5.4.5-0.3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libbz2-1.0_1.0.8-5ubuntu1_amd64",
-			"name": "libbz2-1.0",
-			"sha256": "8925b88fac7e8162a5c9dfcb078bb33932cb8aee51bb33db209ca97840f65369",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/b/bzip2/libbz2-1.0_1.0.8-5ubuntu1_amd64.deb",
-			"version": "1.0.8-5ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [
-				{
-					"key": "libsystemd0_255.2-3ubuntu2_amd64",
-					"name": "libsystemd0",
-					"version": "255.2-3ubuntu2"
-				},
-				{
-					"key": "libzstd1_1.5.5-p-dfsg2-2_amd64",
-					"name": "libzstd1",
-					"version": "1.5.5+dfsg2-2"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_amd64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_amd64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_amd64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "liblzma5_5.4.5-0.3_amd64",
-					"name": "liblzma5",
-					"version": "5.4.5-0.3"
-				},
-				{
-					"key": "liblz4-1_1.9.4-1_amd64",
-					"name": "liblz4-1",
-					"version": "1.9.4-1"
-				},
-				{
-					"key": "libgcrypt20_1.10.3-2_amd64",
-					"name": "libgcrypt20",
-					"version": "1.10.3-2"
-				},
-				{
-					"key": "libgpg-error0_1.47-3build1_amd64",
-					"name": "libgpg-error0",
-					"version": "1.47-3build1"
-				},
-				{
-					"key": "libcap2_1-2.66-5ubuntu1_amd64",
-					"name": "libcap2",
-					"version": "1:2.66-5ubuntu1"
-				},
-				{
-					"key": "libstdc-p--p-6_14-20240221-2.1ubuntu1_amd64",
-					"name": "libstdc++6",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libseccomp2_2.5.5-1ubuntu1_amd64",
-					"name": "libseccomp2",
-					"version": "2.5.5-1ubuntu1"
-				},
-				{
-					"key": "libgnutls30_3.8.3-1ubuntu1_amd64",
-					"name": "libgnutls30",
-					"version": "3.8.3-1ubuntu1"
-				},
-				{
-					"key": "libunistring5_1.1-2_amd64",
-					"name": "libunistring5",
-					"version": "1.1-2"
-				},
-				{
-					"key": "libtasn1-6_4.19.0-3_amd64",
-					"name": "libtasn1-6",
-					"version": "4.19.0-3"
-				},
-				{
-					"key": "libp11-kit0_0.25.3-4ubuntu1_amd64",
-					"name": "libp11-kit0",
-					"version": "0.25.3-4ubuntu1"
-				},
-				{
-					"key": "libffi8_3.4.6-1_amd64",
-					"name": "libffi8",
-					"version": "3.4.6-1"
-				},
-				{
-					"key": "libnettle8_3.9.1-2_amd64",
-					"name": "libnettle8",
-					"version": "3.9.1-2"
-				},
-				{
-					"key": "libidn2-0_2.3.7-2_amd64",
-					"name": "libidn2-0",
-					"version": "2.3.7-2"
-				},
-				{
-					"key": "libhogweed6_3.9.1-2_amd64",
-					"name": "libhogweed6",
-					"version": "3.9.1-2"
-				},
-				{
-					"key": "libgmp10_2-6.3.0-p-dfsg-2ubuntu4_amd64",
-					"name": "libgmp10",
-					"version": "2:6.3.0+dfsg-2ubuntu4"
-				},
-				{
-					"key": "ubuntu-keyring_2023.11.28.1_amd64",
-					"name": "ubuntu-keyring",
-					"version": "2023.11.28.1"
-				},
-				{
-					"key": "libapt-pkg6.0_2.7.12_amd64",
-					"name": "libapt-pkg6.0",
-					"version": "2.7.12"
-				},
-				{
-					"key": "zlib1g_1-1.3.dfsg-3ubuntu1_amd64",
-					"name": "zlib1g",
-					"version": "1:1.3.dfsg-3ubuntu1"
-				},
-				{
-					"key": "libxxhash0_0.8.2-2_amd64",
-					"name": "libxxhash0",
-					"version": "0.8.2-2"
-				},
-				{
-					"key": "libudev1_255.2-3ubuntu2_amd64",
-					"name": "libudev1",
-					"version": "255.2-3ubuntu2"
-				},
-				{
-					"key": "libbz2-1.0_1.0.8-5ubuntu1_amd64",
-					"name": "libbz2-1.0",
-					"version": "1.0.8-5ubuntu1"
-				},
-				{
-					"key": "gpgv_2.4.4-2ubuntu7_amd64",
-					"name": "gpgv",
-					"version": "2.4.4-2ubuntu7"
-				},
-				{
-					"key": "libnpth0_1.6-3build2_amd64",
-					"name": "libnpth0",
-					"version": "1.6-3build2"
-				},
-				{
-					"key": "libassuan0_2.5.6-1_amd64",
-					"name": "libassuan0",
-					"version": "2.5.6-1"
-				},
-				{
-					"key": "adduser_3.137ubuntu1_amd64",
-					"name": "adduser",
-					"version": "3.137ubuntu1"
-				},
-				{
-					"key": "passwd_1-4.13-p-dfsg1-4ubuntu1_amd64",
-					"name": "passwd",
-					"version": "1:4.13+dfsg1-4ubuntu1"
-				},
-				{
-					"key": "libpam-modules_1.5.2-9.1ubuntu3_amd64",
-					"name": "libpam-modules",
-					"version": "1.5.2-9.1ubuntu3"
-				},
-				{
-					"key": "libpam-modules-bin_1.5.2-9.1ubuntu3_amd64",
-					"name": "libpam-modules-bin",
-					"version": "1.5.2-9.1ubuntu3"
-				},
-				{
-					"key": "libselinux1_3.5-2build1_amd64",
-					"name": "libselinux1",
-					"version": "3.5-2build1"
-				},
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_amd64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libpam0g_1.5.2-9.1ubuntu3_amd64",
-					"name": "libpam0g",
-					"version": "1.5.2-9.1ubuntu3"
-				},
-				{
-					"key": "debconf_1.5.86_amd64",
-					"name": "debconf",
-					"version": "1.5.86"
-				},
-				{
-					"key": "libaudit1_1-3.1.2-2_amd64",
-					"name": "libaudit1",
-					"version": "1:3.1.2-2"
-				},
-				{
-					"key": "libcap-ng0_0.8.4-2_amd64",
-					"name": "libcap-ng0",
-					"version": "0.8.4-2"
-				},
-				{
-					"key": "libaudit-common_1-3.1.2-2_amd64",
-					"name": "libaudit-common",
-					"version": "1:3.1.2-2"
-				},
-				{
-					"key": "libcrypt1_1-4.4.36-4_amd64",
-					"name": "libcrypt1",
-					"version": "1:4.4.36-4"
-				},
-				{
-					"key": "libdb5.3_5.3.28-p-dfsg2-4_amd64",
-					"name": "libdb5.3",
-					"version": "5.3.28+dfsg2-4"
-				},
-				{
-					"key": "libsemanage2_3.5-1build2_amd64",
-					"name": "libsemanage2",
-					"version": "3.5-1build2"
-				},
-				{
-					"key": "libsepol2_3.5-2_amd64",
-					"name": "libsepol2",
-					"version": "3.5-2"
-				},
-				{
-					"key": "libsemanage-common_3.5-1build2_amd64",
-					"name": "libsemanage-common",
-					"version": "3.5-1build2"
-				}
-			],
-			"key": "apt_2.7.12_amd64",
-			"name": "apt",
-			"sha256": "ffde38ea5a2d42045732a83633737741259cc517a8c52e3c2776b0b4ea75843d",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/apt/apt_2.7.12_amd64.deb",
-			"version": "2.7.12"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libsystemd0_255.2-3ubuntu2_amd64",
-			"name": "libsystemd0",
-			"sha256": "2b795ada9003c3d43fea41ede816fe9ffeac9e283c2cdc627ea41a123b110f4f",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/s/systemd/libsystemd0_255.2-3ubuntu2_amd64.deb",
-			"version": "255.2-3ubuntu2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "liblz4-1_1.9.4-1_amd64",
-			"name": "liblz4-1",
-			"sha256": "8c2ac2844f58875ebd1c78cc397ef3889d58050b40299f5dc267d7a77957dc48",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/l/lz4/liblz4-1_1.9.4-1_amd64.deb",
-			"version": "1.9.4-1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libgcrypt20_1.10.3-2_amd64",
-			"name": "libgcrypt20",
-			"sha256": "ad2547e30a16c475e1eb4ac6ba77d06a261fdeb5af4407c4b1655ce1ad38dff4",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libg/libgcrypt20/libgcrypt20_1.10.3-2_amd64.deb",
-			"version": "1.10.3-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libgpg-error0_1.47-3build1_amd64",
-			"name": "libgpg-error0",
-			"sha256": "2d033b832a3b537538c9bd13c35ecafc7b78aa8c4d7b28859e65d1a6528e2d92",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libg/libgpg-error/libgpg-error0_1.47-3build1_amd64.deb",
-			"version": "1.47-3build1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libcap2_1-2.66-5ubuntu1_amd64",
-			"name": "libcap2",
-			"sha256": "ac02d261cf8fe7be4cef3e43ff67906da85de4e359ed5c4199b707bdeff0ab62",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libc/libcap2/libcap2_2.66-5ubuntu1_amd64.deb",
-			"version": "1:2.66-5ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libstdc-p--p-6_14-20240221-2.1ubuntu1_amd64",
-			"name": "libstdc++6",
-			"sha256": "3311c13f2e26c20369e937051c78f07c495f6112a0d6c32d3285b47021457ec2",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gcc-14/libstdc++6_14-20240221-2.1ubuntu1_amd64.deb",
-			"version": "14-20240221-2.1ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libseccomp2_2.5.5-1ubuntu1_amd64",
-			"name": "libseccomp2",
-			"sha256": "23b58d5dbae7f6875955a61afd782aade21869015a2a710bf3deef6894a691fb",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libseccomp/libseccomp2_2.5.5-1ubuntu1_amd64.deb",
-			"version": "2.5.5-1ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libgnutls30_3.8.3-1ubuntu1_amd64",
-			"name": "libgnutls30",
-			"sha256": "9638b9847ba94bbf3a81ddd491911aa29e6c8eb2cd9f998b38f4599fbbf76c99",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gnutls28/libgnutls30_3.8.3-1ubuntu1_amd64.deb",
-			"version": "3.8.3-1ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libunistring5_1.1-2_amd64",
-			"name": "libunistring5",
-			"sha256": "cbdbbbf7552e953e3b58c512eb99891fa3ea8b2847a1a8194c5fb9abdb7066b5",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libu/libunistring/libunistring5_1.1-2_amd64.deb",
-			"version": "1.1-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libtasn1-6_4.19.0-3_amd64",
-			"name": "libtasn1-6",
-			"sha256": "84f16110976e40a7aaa11eb0a291bd85f4002fb8b87f6355ff2f8340d9cf4a62",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libt/libtasn1-6/libtasn1-6_4.19.0-3_amd64.deb",
-			"version": "4.19.0-3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libp11-kit0_0.25.3-4ubuntu1_amd64",
-			"name": "libp11-kit0",
-			"sha256": "55e257759c223816b23af975d792519c738db9b0e0687c071429db74e1912aa3",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/p11-kit/libp11-kit0_0.25.3-4ubuntu1_amd64.deb",
-			"version": "0.25.3-4ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libffi8_3.4.6-1_amd64",
-			"name": "libffi8",
-			"sha256": "bd30f638a82381979c4c07b3acabb7fccaeed7f9b094e27c9a676d2e94572b14",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libf/libffi/libffi8_3.4.6-1_amd64.deb",
-			"version": "3.4.6-1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libnettle8_3.9.1-2_amd64",
-			"name": "libnettle8",
-			"sha256": "c38dd77f817639a2d524956a391393f7d3cdca38724e92ed6d04768fa0a282e9",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/nettle/libnettle8_3.9.1-2_amd64.deb",
-			"version": "3.9.1-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libidn2-0_2.3.7-2_amd64",
-			"name": "libidn2-0",
-			"sha256": "6a00f2cbdfd1e628556bcbc4c1edab07066f6c47f4e75657d8e8b6900704312c",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libi/libidn2/libidn2-0_2.3.7-2_amd64.deb",
-			"version": "2.3.7-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libhogweed6_3.9.1-2_amd64",
-			"name": "libhogweed6",
-			"sha256": "9644344e343eea3d82f35c4d70e33cfc9b36e139f109a78aaf7a6feb9a3126f2",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/nettle/libhogweed6_3.9.1-2_amd64.deb",
-			"version": "3.9.1-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "ubuntu-keyring_2023.11.28.1_amd64",
-			"name": "ubuntu-keyring",
-			"sha256": "36de43b15853ccae0028e9a767613770c704833f82586f28eb262f0311adb8a8",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/u/ubuntu-keyring/ubuntu-keyring_2023.11.28.1_all.deb",
-			"version": "2023.11.28.1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libapt-pkg6.0_2.7.12_amd64",
-			"name": "libapt-pkg6.0",
-			"sha256": "6eafb79a865ba21b3e33fc9e49e6c3d09e336dd403d87647bcbe0cd3a614871a",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/apt/libapt-pkg6.0_2.7.12_amd64.deb",
-			"version": "2.7.12"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libxxhash0_0.8.2-2_amd64",
-			"name": "libxxhash0",
-			"sha256": "fbee58694f740de786455ceb5b34550c3ceb067df59fddf0e9d7d713528eb9cb",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/x/xxhash/libxxhash0_0.8.2-2_amd64.deb",
-			"version": "0.8.2-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libudev1_255.2-3ubuntu2_amd64",
-			"name": "libudev1",
-			"sha256": "c84b059e2c070796cd0a92f5645801a12be726860b4f52153bede2819bbaa980",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/s/systemd/libudev1_255.2-3ubuntu2_amd64.deb",
-			"version": "255.2-3ubuntu2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "gpgv_2.4.4-2ubuntu7_amd64",
-			"name": "gpgv",
-			"sha256": "5e34a3132f9ecff5276e2d443f85f1fbfc8fe8aa3964dc6bd089123b137676e0",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gnupg2/gpgv_2.4.4-2ubuntu7_amd64.deb",
-			"version": "2.4.4-2ubuntu7"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libnpth0_1.6-3build2_amd64",
-			"name": "libnpth0",
-			"sha256": "e6e05ed1c4ccfbdc4ca3af2696dadbd0313b5287221ecafa306911da6fbbf89a",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/npth/libnpth0_1.6-3build2_amd64.deb",
-			"version": "1.6-3build2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libassuan0_2.5.6-1_amd64",
-			"name": "libassuan0",
-			"sha256": "c976b785f81b23888bc39a16f9f3cfaf031536ff23f0b6fb24d4812019f20138",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/liba/libassuan/libassuan0_2.5.6-1_amd64.deb",
-			"version": "2.5.6-1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "adduser_3.137ubuntu1_amd64",
-			"name": "adduser",
-			"sha256": "542aff2395eb912a56833e11a78076342779689d8fede7adcf08d1d6b0d0cd8b",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/adduser/adduser_3.137ubuntu1_all.deb",
-			"version": "3.137ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "passwd_1-4.13-p-dfsg1-4ubuntu1_amd64",
-			"name": "passwd",
-			"sha256": "e8c7650e3c410102e8c6f0f306e14d10a7dec78ef8c84cf6c3c84a5aec5dead6",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/s/shadow/passwd_4.13+dfsg1-4ubuntu1_amd64.deb",
-			"version": "1:4.13+dfsg1-4ubuntu1"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libpam-modules_1.5.2-9.1ubuntu3_amd64",
-			"name": "libpam-modules",
-			"sha256": "ee8f5cea447827ce65b5e4d62ba55139496ddbbb0b075b43a8888ac4e17e1ff4",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/pam/libpam-modules_1.5.2-9.1ubuntu3_amd64.deb",
-			"version": "1.5.2-9.1ubuntu3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libpam-modules-bin_1.5.2-9.1ubuntu3_amd64",
-			"name": "libpam-modules-bin",
-			"sha256": "edc639f73eb1479fcd7776c2d5b077895ee5b0ae4a502aa35a7efc0b900dd0be",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/pam/libpam-modules-bin_1.5.2-9.1ubuntu3_amd64.deb",
-			"version": "1.5.2-9.1ubuntu3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libpam0g_1.5.2-9.1ubuntu3_amd64",
-			"name": "libpam0g",
-			"sha256": "d5010f67db9121c0b0f673caeacbbcae39f1b3b103296196eda1a445ad60d5e1",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/pam/libpam0g_1.5.2-9.1ubuntu3_amd64.deb",
-			"version": "1.5.2-9.1ubuntu3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libaudit1_1-3.1.2-2_amd64",
-			"name": "libaudit1",
-			"sha256": "508671000fc0b536f394e026d5c4695362fa91b5cb2bf943b03136093124a0c0",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/audit/libaudit1_3.1.2-2_amd64.deb",
-			"version": "1:3.1.2-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libcap-ng0_0.8.4-2_amd64",
-			"name": "libcap-ng0",
-			"sha256": "199a43ea519896fb5c08662876f3c03af6fb373099e57eaaae292c9cd1f1a7d3",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libc/libcap-ng/libcap-ng0_0.8.4-2_amd64.deb",
-			"version": "0.8.4-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libaudit-common_1-3.1.2-2_amd64",
-			"name": "libaudit-common",
-			"sha256": "7e9d54ab2042d4fa348a144726b575db6ec43d6e86589c656e859f8a105dbffb",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/audit/libaudit-common_3.1.2-2_all.deb",
-			"version": "1:3.1.2-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libdb5.3_5.3.28-p-dfsg2-4_amd64",
-			"name": "libdb5.3",
-			"sha256": "439d822a4d19edb3ea466b3ad085d1783d2319611061090df4bef2c562bc625e",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/d/db5.3/libdb5.3_5.3.28+dfsg2-4_amd64.deb",
-			"version": "5.3.28+dfsg2-4"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libsemanage2_3.5-1build2_amd64",
-			"name": "libsemanage2",
-			"sha256": "19afa3045bd49df29d7ebb65da1724d4a1f3b881a6e4c8a055ebf44791c5d6db",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libsemanage/libsemanage2_3.5-1build2_amd64.deb",
-			"version": "3.5-1build2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libsepol2_3.5-2_amd64",
-			"name": "libsepol2",
-			"sha256": "17a1b2ec75189f0ca3d25aa1955d69c12d7517fe4a17f58b851ce56745ff3dbe",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libsepol/libsepol2_3.5-2_amd64.deb",
-			"version": "3.5-2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libsemanage-common_3.5-1build2_amd64",
-			"name": "libsemanage-common",
-			"sha256": "da42f15ddad6390e9dcb0e4864dabca48971ac3e3d0bedcecfcc1ba37ec6d298",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libsemanage/libsemanage-common_3.5-1build2_all.deb",
-			"version": "3.5-1build2"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [
-				{
-					"key": "libperl5.38_5.38.2-3_amd64",
-					"name": "libperl5.38",
-					"version": "5.38.2-3"
-				},
-				{
-					"key": "perl-modules-5.38_5.38.2-3_amd64",
-					"name": "perl-modules-5.38",
-					"version": "5.38.2-3"
-				},
-				{
-					"key": "perl-base_5.38.2-3_amd64",
-					"name": "perl-base",
-					"version": "5.38.2-3"
-				},
-				{
-					"key": "dpkg_1.22.4ubuntu5_amd64",
-					"name": "dpkg",
-					"version": "1.22.4ubuntu5"
-				},
-				{
-					"key": "tar_1.35-p-dfsg-3_amd64",
-					"name": "tar",
-					"version": "1.35+dfsg-3"
-				},
-				{
-					"key": "libselinux1_3.5-2build1_amd64",
-					"name": "libselinux1",
-					"version": "3.5-2build1"
-				},
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_amd64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_amd64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_amd64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_amd64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libacl1_2.3.2-1_amd64",
-					"name": "libacl1",
-					"version": "2.3.2-1"
-				},
-				{
-					"key": "zlib1g_1-1.3.dfsg-3ubuntu1_amd64",
-					"name": "zlib1g",
-					"version": "1:1.3.dfsg-3ubuntu1"
-				},
-				{
-					"key": "libzstd1_1.5.5-p-dfsg2-2_amd64",
-					"name": "libzstd1",
-					"version": "1.5.5+dfsg2-2"
-				},
-				{
-					"key": "libmd0_1.1.0-2_amd64",
-					"name": "libmd0",
-					"version": "1.1.0-2"
-				},
-				{
-					"key": "liblzma5_5.4.5-0.3_amd64",
-					"name": "liblzma5",
-					"version": "5.4.5-0.3"
-				},
-				{
-					"key": "libbz2-1.0_1.0.8-5ubuntu1_amd64",
-					"name": "libbz2-1.0",
-					"version": "1.0.8-5ubuntu1"
-				},
-				{
-					"key": "libcrypt1_1-4.4.36-4_amd64",
-					"name": "libcrypt1",
-					"version": "1:4.4.36-4"
-				},
-				{
-					"key": "libgdbm6_1.23-5_amd64",
-					"name": "libgdbm6",
-					"version": "1.23-5"
-				},
-				{
-					"key": "libgdbm-compat4_1.23-5_amd64",
-					"name": "libgdbm-compat4",
-					"version": "1.23-5"
-				},
-				{
-					"key": "libdb5.3_5.3.28-p-dfsg2-4_amd64",
-					"name": "libdb5.3",
-					"version": "5.3.28+dfsg2-4"
-				}
-			],
-			"key": "perl_5.38.2-3_amd64",
-			"name": "perl",
-			"sha256": "af6657fcbd23694120410423ad59bdf8d0ad5139e5e80cc10599b1a44706fdf6",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/perl/perl_5.38.2-3_amd64.deb",
-			"version": "5.38.2-3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libperl5.38_5.38.2-3_amd64",
-			"name": "libperl5.38",
-			"sha256": "62a161cb99621bb3e69b51bd1ff00ff4ad77cbd357d525182830571d52656cf3",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/perl/libperl5.38_5.38.2-3_amd64.deb",
-			"version": "5.38.2-3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "perl-modules-5.38_5.38.2-3_amd64",
-			"name": "perl-modules-5.38",
-			"sha256": "127dd76635d1d3d135caa5bbc4d5ae96a1c88a36c21313602c4c416270040849",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/perl/perl-modules-5.38_5.38.2-3_all.deb",
-			"version": "5.38.2-3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "perl-base_5.38.2-3_amd64",
-			"name": "perl-base",
-			"sha256": "bd0c5e1b72bdc400005330094101d83628604af5b132df4ea4132eb58e349aa0",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/perl/perl-base_5.38.2-3_amd64.deb",
-			"version": "5.38.2-3"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libgdbm6_1.23-5_amd64",
-			"name": "libgdbm6",
-			"sha256": "c3f20aaeeb16d33907b08bd5ca8d179e3d03cfd90d48a631954011179e19225a",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gdbm/libgdbm6_1.23-5_amd64.deb",
-			"version": "1.23-5"
-		},
-		{
-			"arch": "amd64",
-			"dependencies": [],
-			"key": "libgdbm-compat4_1.23-5_amd64",
-			"name": "libgdbm-compat4",
-			"sha256": "788b045f2ed29aad67e3e4dec448c71ec12c1e5f653a1b36422b3fb2082409dc",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gdbm/libgdbm-compat4_1.23-5_amd64.deb",
-			"version": "1.23-5"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "ncurses-base_6.4-p-20240113-1ubuntu1_arm64",
-			"name": "ncurses-base",
-			"sha256": "1ea2be0cadf1299e5ed2967269c01e1935ddf5a733a496893b4334994aea2755",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/ncurses/ncurses-base_6.4+20240113-1ubuntu1_all.deb",
-			"version": "6.4+20240113-1ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [
-				{
-					"key": "libc6_2.39-0ubuntu2_arm64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_arm64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_arm64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libtinfo6_6.4-p-20240113-1ubuntu1_arm64",
-					"name": "libtinfo6",
-					"version": "6.4+20240113-1ubuntu1"
-				}
-			],
-			"key": "libncurses6_6.4-p-20240113-1ubuntu1_arm64",
-			"name": "libncurses6",
-			"sha256": "5cb643f9a938f783a72b85c2c102b977e7e2d137c0d3564ff1df6652de89296f",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/ncurses/libncurses6_6.4+20240113-1ubuntu1_arm64.deb",
-			"version": "6.4+20240113-1ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libc6_2.39-0ubuntu2_arm64",
-			"name": "libc6",
-			"sha256": "522238223618b52aae530256dfaea19e746649c382983d99c9e79d1f7e6afeef",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/glibc/libc6_2.39-0ubuntu2_arm64.deb",
-			"version": "2.39-0ubuntu2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libgcc-s1_14-20240221-2.1ubuntu1_arm64",
-			"name": "libgcc-s1",
-			"sha256": "d3aec36dbcea7dcf910f7ece43d3e31260bb0cd0a2b58808efaa999af1798511",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gcc-14/libgcc-s1_14-20240221-2.1ubuntu1_arm64.deb",
-			"version": "14-20240221-2.1ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "gcc-14-base_14-20240221-2.1ubuntu1_arm64",
-			"name": "gcc-14-base",
-			"sha256": "9886cc5eec6df002429338e26ce1670ada931f9b91fe147eee483ae11cc9cdda",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gcc-14/gcc-14-base_14-20240221-2.1ubuntu1_arm64.deb",
-			"version": "14-20240221-2.1ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libtinfo6_6.4-p-20240113-1ubuntu1_arm64",
-			"name": "libtinfo6",
-			"sha256": "4a190c05ea7e919e4e796e1321f7923158048e1bdc58c71c11692628f6064bcb",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/ncurses/libtinfo6_6.4+20240113-1ubuntu1_arm64.deb",
-			"version": "6.4+20240113-1ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [
-				{
-					"key": "debconf_1.5.86_arm64",
-					"name": "debconf",
-					"version": "1.5.86"
-				}
-			],
-			"key": "tzdata_2024a-1ubuntu1_arm64",
-			"name": "tzdata",
-			"sha256": "26cdb43f541d5b7d089d2c1cf7d50b4c5e630c79a6d4d6ce34e20dcace4f0d29",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/t/tzdata/tzdata_2024a-1ubuntu1_all.deb",
-			"version": "2024a-1ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "debconf_1.5.86_arm64",
-			"name": "debconf",
-			"sha256": "725da1e474ff8ce916e7954ed262273a02e4f74ee1f6cd342b19ff283617d91b",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/d/debconf/debconf_1.5.86_all.deb",
-			"version": "1.5.86"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [
-				{
-					"key": "debianutils_5.16_arm64",
-					"name": "debianutils",
-					"version": "5.16"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_arm64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_arm64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_arm64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "base-files_13ubuntu7_arm64",
-					"name": "base-files",
-					"version": "13ubuntu7"
-				},
-				{
-					"key": "libcrypt1_1-4.4.36-4_arm64",
-					"name": "libcrypt1",
-					"version": "1:4.4.36-4"
-				},
-				{
-					"key": "libtinfo6_6.4-p-20240113-1ubuntu1_arm64",
-					"name": "libtinfo6",
-					"version": "6.4+20240113-1ubuntu1"
-				}
-			],
-			"key": "bash_5.2.21-2ubuntu2_arm64",
-			"name": "bash",
-			"sha256": "f6e49a0e27e9f73a10a95cfce04f5449834cf5c2f0f12caffa273297385a0f46",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/b/bash/bash_5.2.21-2ubuntu2_arm64.deb",
-			"version": "5.2.21-2ubuntu2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "debianutils_5.16_arm64",
-			"name": "debianutils",
-			"sha256": "59efa8456b8f2dd76860ba306dbc397673170d9dfa969f58fba8891329a7d5b5",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/d/debianutils/debianutils_5.16_arm64.deb",
-			"version": "5.16"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "base-files_13ubuntu7_arm64",
-			"name": "base-files",
-			"sha256": "fca1f68e39dca654190f4a3bd4879659f90781d3d509c3882db0e75c1ce2ebc6",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/b/base-files/base-files_13ubuntu7_arm64.deb",
-			"version": "13ubuntu7"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libcrypt1_1-4.4.36-4_arm64",
-			"name": "libcrypt1",
-			"sha256": "3dd680dd15a31e7a023f47008b99b1aceed3104a01afacb775fa888a8fdb9f90",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libx/libxcrypt/libcrypt1_4.4.36-4_arm64.deb",
-			"version": "1:4.4.36-4"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [
-				{
-					"key": "libselinux1_3.5-2build1_arm64",
-					"name": "libselinux1",
-					"version": "3.5-2build1"
-				},
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_arm64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_arm64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_arm64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_arm64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libgmp10_2-6.3.0-p-dfsg-2ubuntu4_arm64",
-					"name": "libgmp10",
-					"version": "2:6.3.0+dfsg-2ubuntu4"
-				},
-				{
-					"key": "libattr1_1-2.5.2-1_arm64",
-					"name": "libattr1",
-					"version": "1:2.5.2-1"
-				},
-				{
-					"key": "libacl1_2.3.2-1_arm64",
-					"name": "libacl1",
-					"version": "2.3.2-1"
-				}
-			],
-			"key": "coreutils_9.4-2ubuntu4_arm64",
-			"name": "coreutils",
-			"sha256": "a73b6f3b14c2578c12ba8ed8c7e55df8b94aa60088713b85ecaa56149f704788",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/c/coreutils/coreutils_9.4-2ubuntu4_arm64.deb",
-			"version": "9.4-2ubuntu4"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libselinux1_3.5-2build1_arm64",
-			"name": "libselinux1",
-			"sha256": "9d22b9775025031775c8cf77568b427e7f7bff49d097b5c9885657edfaf71193",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libselinux/libselinux1_3.5-2build1_arm64.deb",
-			"version": "3.5-2build1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libpcre2-8-0_10.42-4ubuntu1_arm64",
-			"name": "libpcre2-8-0",
-			"sha256": "14214893ef06c573ad2e6d99ab6cebbaf26c204818cf898ea7abc8b0339f1791",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/pcre2/libpcre2-8-0_10.42-4ubuntu1_arm64.deb",
-			"version": "10.42-4ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libgmp10_2-6.3.0-p-dfsg-2ubuntu4_arm64",
-			"name": "libgmp10",
-			"sha256": "8f35d6d5564801218d19c864361726bf9ba8a171896e1c183dd7ecb70973592b",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gmp/libgmp10_6.3.0+dfsg-2ubuntu4_arm64.deb",
-			"version": "2:6.3.0+dfsg-2ubuntu4"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libattr1_1-2.5.2-1_arm64",
-			"name": "libattr1",
-			"sha256": "0cfd6967c0ca25b16db868d819f47ffcca5d43aa22e3227c7be08626dc73d7cb",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/attr/libattr1_2.5.2-1_arm64.deb",
-			"version": "1:2.5.2-1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libacl1_2.3.2-1_arm64",
-			"name": "libacl1",
-			"sha256": "1e683ce20074199ed9dd9c4ffdbb5bf30f5e494d9c9452512f8709a9fbe76562",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/acl/libacl1_2.3.2-1_arm64.deb",
-			"version": "2.3.2-1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_arm64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_arm64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_arm64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_arm64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				}
-			],
-			"key": "grep_3.11-4_arm64",
-			"name": "grep",
-			"sha256": "52060ea1c0776bf7ccf5e23650ba7a0990e4ba675b03d3129c690759c6a7d6d0",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/grep/grep_3.11-4_arm64.deb",
-			"version": "3.11-4"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [
-				{
-					"key": "tar_1.35-p-dfsg-3_arm64",
-					"name": "tar",
-					"version": "1.35+dfsg-3"
-				},
-				{
-					"key": "libselinux1_3.5-2build1_arm64",
-					"name": "libselinux1",
-					"version": "3.5-2build1"
-				},
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_arm64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_arm64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_arm64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_arm64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libacl1_2.3.2-1_arm64",
-					"name": "libacl1",
-					"version": "2.3.2-1"
-				},
-				{
-					"key": "zlib1g_1-1.3.dfsg-3ubuntu1_arm64",
-					"name": "zlib1g",
-					"version": "1:1.3.dfsg-3ubuntu1"
-				},
-				{
-					"key": "libzstd1_1.5.5-p-dfsg2-2_arm64",
-					"name": "libzstd1",
-					"version": "1.5.5+dfsg2-2"
-				},
-				{
-					"key": "libmd0_1.1.0-2_arm64",
-					"name": "libmd0",
-					"version": "1.1.0-2"
-				},
-				{
-					"key": "liblzma5_5.4.5-0.3_arm64",
-					"name": "liblzma5",
-					"version": "5.4.5-0.3"
-				},
-				{
-					"key": "libbz2-1.0_1.0.8-5ubuntu1_arm64",
-					"name": "libbz2-1.0",
-					"version": "1.0.8-5ubuntu1"
-				}
-			],
-			"key": "dpkg_1.22.4ubuntu5_arm64",
-			"name": "dpkg",
-			"sha256": "352d489b2b457728a2cfd253172080729ce3ac635bc8cf9809acb9c92e2dd149",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/d/dpkg/dpkg_1.22.4ubuntu5_arm64.deb",
-			"version": "1.22.4ubuntu5"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "tar_1.35-p-dfsg-3_arm64",
-			"name": "tar",
-			"sha256": "15ed5677151c6f224799e82f90515c77e744a68d99d2ea3d8bf2877e9effd575",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/t/tar/tar_1.35+dfsg-3_arm64.deb",
-			"version": "1.35+dfsg-3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "zlib1g_1-1.3.dfsg-3ubuntu1_arm64",
-			"name": "zlib1g",
-			"sha256": "bb947ff78e0aee7477aeea1bc82a5db2e80f5b1322f460ecc06710200a16326f",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/z/zlib/zlib1g_1.3.dfsg-3ubuntu1_arm64.deb",
-			"version": "1:1.3.dfsg-3ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libzstd1_1.5.5-p-dfsg2-2_arm64",
-			"name": "libzstd1",
-			"sha256": "a6c2bcacff770685b3ef262943bbb3ce2060b9de83e1698590f5b576d5e7827e",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libz/libzstd/libzstd1_1.5.5+dfsg2-2_arm64.deb",
-			"version": "1.5.5+dfsg2-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libmd0_1.1.0-2_arm64",
-			"name": "libmd0",
-			"sha256": "884597eb942118b246a79e68aa619e3b6d22125e5cd7948557b542b6e70bdb54",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libm/libmd/libmd0_1.1.0-2_arm64.deb",
-			"version": "1.1.0-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "liblzma5_5.4.5-0.3_arm64",
-			"name": "liblzma5",
-			"sha256": "d0e936978175a45bb317a5ca17c29f0d610126e21f5ce6900f107244a6e333b6",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/x/xz-utils/liblzma5_5.4.5-0.3_arm64.deb",
-			"version": "5.4.5-0.3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libbz2-1.0_1.0.8-5ubuntu1_arm64",
-			"name": "libbz2-1.0",
-			"sha256": "0c479f94c97d2ab5641bf7b967d37daad61c5e8c4ea998ebd710d2125d4eb027",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/b/bzip2/libbz2-1.0_1.0.8-5ubuntu1_arm64.deb",
-			"version": "1.0.8-5ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [
-				{
-					"key": "libsystemd0_255.2-3ubuntu2_arm64",
-					"name": "libsystemd0",
-					"version": "255.2-3ubuntu2"
-				},
-				{
-					"key": "libzstd1_1.5.5-p-dfsg2-2_arm64",
-					"name": "libzstd1",
-					"version": "1.5.5+dfsg2-2"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_arm64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_arm64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_arm64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "liblzma5_5.4.5-0.3_arm64",
-					"name": "liblzma5",
-					"version": "5.4.5-0.3"
-				},
-				{
-					"key": "liblz4-1_1.9.4-1_arm64",
-					"name": "liblz4-1",
-					"version": "1.9.4-1"
-				},
-				{
-					"key": "libgcrypt20_1.10.3-2_arm64",
-					"name": "libgcrypt20",
-					"version": "1.10.3-2"
-				},
-				{
-					"key": "libgpg-error0_1.47-3build1_arm64",
-					"name": "libgpg-error0",
-					"version": "1.47-3build1"
-				},
-				{
-					"key": "libcap2_1-2.66-5ubuntu1_arm64",
-					"name": "libcap2",
-					"version": "1:2.66-5ubuntu1"
-				},
-				{
-					"key": "libstdc-p--p-6_14-20240221-2.1ubuntu1_arm64",
-					"name": "libstdc++6",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libseccomp2_2.5.5-1ubuntu1_arm64",
-					"name": "libseccomp2",
-					"version": "2.5.5-1ubuntu1"
-				},
-				{
-					"key": "libgnutls30_3.8.3-1ubuntu1_arm64",
-					"name": "libgnutls30",
-					"version": "3.8.3-1ubuntu1"
-				},
-				{
-					"key": "libunistring5_1.1-2_arm64",
-					"name": "libunistring5",
-					"version": "1.1-2"
-				},
-				{
-					"key": "libtasn1-6_4.19.0-3_arm64",
-					"name": "libtasn1-6",
-					"version": "4.19.0-3"
-				},
-				{
-					"key": "libp11-kit0_0.25.3-4ubuntu1_arm64",
-					"name": "libp11-kit0",
-					"version": "0.25.3-4ubuntu1"
-				},
-				{
-					"key": "libffi8_3.4.6-1_arm64",
-					"name": "libffi8",
-					"version": "3.4.6-1"
-				},
-				{
-					"key": "libnettle8_3.9.1-2_arm64",
-					"name": "libnettle8",
-					"version": "3.9.1-2"
-				},
-				{
-					"key": "libidn2-0_2.3.7-2_arm64",
-					"name": "libidn2-0",
-					"version": "2.3.7-2"
-				},
-				{
-					"key": "libhogweed6_3.9.1-2_arm64",
-					"name": "libhogweed6",
-					"version": "3.9.1-2"
-				},
-				{
-					"key": "libgmp10_2-6.3.0-p-dfsg-2ubuntu4_arm64",
-					"name": "libgmp10",
-					"version": "2:6.3.0+dfsg-2ubuntu4"
-				},
-				{
-					"key": "ubuntu-keyring_2023.11.28.1_arm64",
-					"name": "ubuntu-keyring",
-					"version": "2023.11.28.1"
-				},
-				{
-					"key": "libapt-pkg6.0_2.7.12_arm64",
-					"name": "libapt-pkg6.0",
-					"version": "2.7.12"
-				},
-				{
-					"key": "zlib1g_1-1.3.dfsg-3ubuntu1_arm64",
-					"name": "zlib1g",
-					"version": "1:1.3.dfsg-3ubuntu1"
-				},
-				{
-					"key": "libxxhash0_0.8.2-2_arm64",
-					"name": "libxxhash0",
-					"version": "0.8.2-2"
-				},
-				{
-					"key": "libudev1_255.2-3ubuntu2_arm64",
-					"name": "libudev1",
-					"version": "255.2-3ubuntu2"
-				},
-				{
-					"key": "libbz2-1.0_1.0.8-5ubuntu1_arm64",
-					"name": "libbz2-1.0",
-					"version": "1.0.8-5ubuntu1"
-				},
-				{
-					"key": "gpgv_2.4.4-2ubuntu7_arm64",
-					"name": "gpgv",
-					"version": "2.4.4-2ubuntu7"
-				},
-				{
-					"key": "libnpth0_1.6-3build2_arm64",
-					"name": "libnpth0",
-					"version": "1.6-3build2"
-				},
-				{
-					"key": "libassuan0_2.5.6-1_arm64",
-					"name": "libassuan0",
-					"version": "2.5.6-1"
-				},
-				{
-					"key": "adduser_3.137ubuntu1_arm64",
-					"name": "adduser",
-					"version": "3.137ubuntu1"
-				},
-				{
-					"key": "passwd_1-4.13-p-dfsg1-4ubuntu1_arm64",
-					"name": "passwd",
-					"version": "1:4.13+dfsg1-4ubuntu1"
-				},
-				{
-					"key": "libpam-modules_1.5.2-9.1ubuntu3_arm64",
-					"name": "libpam-modules",
-					"version": "1.5.2-9.1ubuntu3"
-				},
-				{
-					"key": "libpam-modules-bin_1.5.2-9.1ubuntu3_arm64",
-					"name": "libpam-modules-bin",
-					"version": "1.5.2-9.1ubuntu3"
-				},
-				{
-					"key": "libselinux1_3.5-2build1_arm64",
-					"name": "libselinux1",
-					"version": "3.5-2build1"
-				},
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_arm64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libpam0g_1.5.2-9.1ubuntu3_arm64",
-					"name": "libpam0g",
-					"version": "1.5.2-9.1ubuntu3"
-				},
-				{
-					"key": "debconf_1.5.86_arm64",
-					"name": "debconf",
-					"version": "1.5.86"
-				},
-				{
-					"key": "libaudit1_1-3.1.2-2_arm64",
-					"name": "libaudit1",
-					"version": "1:3.1.2-2"
-				},
-				{
-					"key": "libcap-ng0_0.8.4-2_arm64",
-					"name": "libcap-ng0",
-					"version": "0.8.4-2"
-				},
-				{
-					"key": "libaudit-common_1-3.1.2-2_arm64",
-					"name": "libaudit-common",
-					"version": "1:3.1.2-2"
-				},
-				{
-					"key": "libcrypt1_1-4.4.36-4_arm64",
-					"name": "libcrypt1",
-					"version": "1:4.4.36-4"
-				},
-				{
-					"key": "libdb5.3_5.3.28-p-dfsg2-4_arm64",
-					"name": "libdb5.3",
-					"version": "5.3.28+dfsg2-4"
-				},
-				{
-					"key": "libsemanage2_3.5-1build2_arm64",
-					"name": "libsemanage2",
-					"version": "3.5-1build2"
-				},
-				{
-					"key": "libsepol2_3.5-2_arm64",
-					"name": "libsepol2",
-					"version": "3.5-2"
-				},
-				{
-					"key": "libsemanage-common_3.5-1build2_arm64",
-					"name": "libsemanage-common",
-					"version": "3.5-1build2"
-				}
-			],
-			"key": "apt_2.7.12_arm64",
-			"name": "apt",
-			"sha256": "a0f922f9133bff9b87f5887757434ab94c04efe9fb3f96ecb0a9acca845f5b28",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/apt/apt_2.7.12_arm64.deb",
-			"version": "2.7.12"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libsystemd0_255.2-3ubuntu2_arm64",
-			"name": "libsystemd0",
-			"sha256": "7cccc1271839ac53030490b84de797239db5bf53bb623a87e8762385b17136a1",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/s/systemd/libsystemd0_255.2-3ubuntu2_arm64.deb",
-			"version": "255.2-3ubuntu2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "liblz4-1_1.9.4-1_arm64",
-			"name": "liblz4-1",
-			"sha256": "3ca249f3f32308f8465b9c7447517b1e860539609e590d98b45c1878fad83c55",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/l/lz4/liblz4-1_1.9.4-1_arm64.deb",
-			"version": "1.9.4-1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libgcrypt20_1.10.3-2_arm64",
-			"name": "libgcrypt20",
-			"sha256": "fc9bf9dc690198d52aab5cbd325ce9b7f6ff2060cea320e35e5be741bcdbd863",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libg/libgcrypt20/libgcrypt20_1.10.3-2_arm64.deb",
-			"version": "1.10.3-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libgpg-error0_1.47-3build1_arm64",
-			"name": "libgpg-error0",
-			"sha256": "431841c82321886700592874b5042f64908e53bb9560eff351664a9c38a22eaf",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libg/libgpg-error/libgpg-error0_1.47-3build1_arm64.deb",
-			"version": "1.47-3build1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libcap2_1-2.66-5ubuntu1_arm64",
-			"name": "libcap2",
-			"sha256": "f9e54bda3c9b38cdd95dccfaca37ba2a46220414116506f256e235307d5b7209",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libc/libcap2/libcap2_2.66-5ubuntu1_arm64.deb",
-			"version": "1:2.66-5ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libstdc-p--p-6_14-20240221-2.1ubuntu1_arm64",
-			"name": "libstdc++6",
-			"sha256": "538f5a9f9b7bfdff1e0317b6d1e21a7b6fdef8d82d07036c89716e35266a4cbf",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gcc-14/libstdc++6_14-20240221-2.1ubuntu1_arm64.deb",
-			"version": "14-20240221-2.1ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libseccomp2_2.5.5-1ubuntu1_arm64",
-			"name": "libseccomp2",
-			"sha256": "b11084b3907453470014cc95d30e3217c0c655b2c4a29891a3ab27ebfeaa9674",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libseccomp/libseccomp2_2.5.5-1ubuntu1_arm64.deb",
-			"version": "2.5.5-1ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libgnutls30_3.8.3-1ubuntu1_arm64",
-			"name": "libgnutls30",
-			"sha256": "5cd70f6fa56513bb91144bb3877d20315cd01ab57d1ff862762983b4dae3e9ed",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gnutls28/libgnutls30_3.8.3-1ubuntu1_arm64.deb",
-			"version": "3.8.3-1ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libunistring5_1.1-2_arm64",
-			"name": "libunistring5",
-			"sha256": "caf4c2c543f9204ff05308966440030d0878ab639ffbbbd667d160b64e1ee645",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libu/libunistring/libunistring5_1.1-2_arm64.deb",
-			"version": "1.1-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libtasn1-6_4.19.0-3_arm64",
-			"name": "libtasn1-6",
-			"sha256": "6ee67d52a802f55d419b52125796407d36a6e731f21f8f5d29101a2086d521bd",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libt/libtasn1-6/libtasn1-6_4.19.0-3_arm64.deb",
-			"version": "4.19.0-3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libp11-kit0_0.25.3-4ubuntu1_arm64",
-			"name": "libp11-kit0",
-			"sha256": "1d2e7b8b7755f3a0fccec3d5ef0248a98f17cef0e352f2ff4a2f00a8fe30561e",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/p11-kit/libp11-kit0_0.25.3-4ubuntu1_arm64.deb",
-			"version": "0.25.3-4ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libffi8_3.4.6-1_arm64",
-			"name": "libffi8",
-			"sha256": "420c53c1715064d8dd8c04805d43e9ed422455d09185aecc77ec45295d326bcc",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libf/libffi/libffi8_3.4.6-1_arm64.deb",
-			"version": "3.4.6-1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libnettle8_3.9.1-2_arm64",
-			"name": "libnettle8",
-			"sha256": "0d8860e05b6d440b34edbf46e88db2bfc6298063285b3f9eab567f8aa1af7983",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/nettle/libnettle8_3.9.1-2_arm64.deb",
-			"version": "3.9.1-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libidn2-0_2.3.7-2_arm64",
-			"name": "libidn2-0",
-			"sha256": "68e9d51078a345540829cd4ae4d95912f1c3ec3aaf454984e3393081d8d92e6f",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libi/libidn2/libidn2-0_2.3.7-2_arm64.deb",
-			"version": "2.3.7-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libhogweed6_3.9.1-2_arm64",
-			"name": "libhogweed6",
-			"sha256": "6b378b847a96dd187789c02a314ea6aa02a9894f53fcbcf166b1f4a7383d596a",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/nettle/libhogweed6_3.9.1-2_arm64.deb",
-			"version": "3.9.1-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "ubuntu-keyring_2023.11.28.1_arm64",
-			"name": "ubuntu-keyring",
-			"sha256": "36de43b15853ccae0028e9a767613770c704833f82586f28eb262f0311adb8a8",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/u/ubuntu-keyring/ubuntu-keyring_2023.11.28.1_all.deb",
-			"version": "2023.11.28.1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libapt-pkg6.0_2.7.12_arm64",
-			"name": "libapt-pkg6.0",
-			"sha256": "74a6337693c313bb4b563fcf829b06b5e209827bf91ed202e5407490e0ec5d26",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/apt/libapt-pkg6.0_2.7.12_arm64.deb",
-			"version": "2.7.12"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libxxhash0_0.8.2-2_arm64",
-			"name": "libxxhash0",
-			"sha256": "24c2da6d81871201d5a1e0bf5e718314438cad697d5f445bf579c37120331896",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/x/xxhash/libxxhash0_0.8.2-2_arm64.deb",
-			"version": "0.8.2-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libudev1_255.2-3ubuntu2_arm64",
-			"name": "libudev1",
-			"sha256": "db9af267ca5e6148c9b6328dcb98643e0e7729f208e95916042aa87f363c2078",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/s/systemd/libudev1_255.2-3ubuntu2_arm64.deb",
-			"version": "255.2-3ubuntu2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "gpgv_2.4.4-2ubuntu7_arm64",
-			"name": "gpgv",
-			"sha256": "0b536711c2b86f7f793626df517eae887c9ac4c0582f3f50966ac5fa3ac62fb5",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gnupg2/gpgv_2.4.4-2ubuntu7_arm64.deb",
-			"version": "2.4.4-2ubuntu7"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libnpth0_1.6-3build2_arm64",
-			"name": "libnpth0",
-			"sha256": "433259a1f7ef32e9dcc83c5e2c596cae5571eefd0131e3c44c52fb58f81d6b7c",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/n/npth/libnpth0_1.6-3build2_arm64.deb",
-			"version": "1.6-3build2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libassuan0_2.5.6-1_arm64",
-			"name": "libassuan0",
-			"sha256": "b93a9d3e3351269fb4e612e5a4b42b14f068514be40897e484170ac82bb6d7b7",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/liba/libassuan/libassuan0_2.5.6-1_arm64.deb",
-			"version": "2.5.6-1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "adduser_3.137ubuntu1_arm64",
-			"name": "adduser",
-			"sha256": "542aff2395eb912a56833e11a78076342779689d8fede7adcf08d1d6b0d0cd8b",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/adduser/adduser_3.137ubuntu1_all.deb",
-			"version": "3.137ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "passwd_1-4.13-p-dfsg1-4ubuntu1_arm64",
-			"name": "passwd",
-			"sha256": "c03a2cc10779e0701cade58b024dab7625ce7906d9107bc0ccf3015b3e6cc555",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/s/shadow/passwd_4.13+dfsg1-4ubuntu1_arm64.deb",
-			"version": "1:4.13+dfsg1-4ubuntu1"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libpam-modules_1.5.2-9.1ubuntu3_arm64",
-			"name": "libpam-modules",
-			"sha256": "87b205503f65f75d60da24fdc2a83516508ec95ae401f5828ed86027315e8b54",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/pam/libpam-modules_1.5.2-9.1ubuntu3_arm64.deb",
-			"version": "1.5.2-9.1ubuntu3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libpam-modules-bin_1.5.2-9.1ubuntu3_arm64",
-			"name": "libpam-modules-bin",
-			"sha256": "4c5c8d85942db7306f338f7922d7461c9de334d40a2076370dabf872ff7b9ecd",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/pam/libpam-modules-bin_1.5.2-9.1ubuntu3_arm64.deb",
-			"version": "1.5.2-9.1ubuntu3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libpam0g_1.5.2-9.1ubuntu3_arm64",
-			"name": "libpam0g",
-			"sha256": "ad87f73f38dae94bad7dcb592deeabb26be5a0ce19b1a593c219000497537f0a",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/pam/libpam0g_1.5.2-9.1ubuntu3_arm64.deb",
-			"version": "1.5.2-9.1ubuntu3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libaudit1_1-3.1.2-2_arm64",
-			"name": "libaudit1",
-			"sha256": "49ba782e4faff111b6f97e79e1476569d59f686ba36df62876f9da3ba184cef0",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/audit/libaudit1_3.1.2-2_arm64.deb",
-			"version": "1:3.1.2-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libcap-ng0_0.8.4-2_arm64",
-			"name": "libcap-ng0",
-			"sha256": "cca7c575f2dc7b133ea909ca8d1208248ddf8228cefb521f1ad5efcf9aea455e",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libc/libcap-ng/libcap-ng0_0.8.4-2_arm64.deb",
-			"version": "0.8.4-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libaudit-common_1-3.1.2-2_arm64",
-			"name": "libaudit-common",
-			"sha256": "7e9d54ab2042d4fa348a144726b575db6ec43d6e86589c656e859f8a105dbffb",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/a/audit/libaudit-common_3.1.2-2_all.deb",
-			"version": "1:3.1.2-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libdb5.3_5.3.28-p-dfsg2-4_arm64",
-			"name": "libdb5.3",
-			"sha256": "522c7f6719d3e950eb6e7809af4c072a137c2c29927a0167745a997582ea7cde",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/d/db5.3/libdb5.3_5.3.28+dfsg2-4_arm64.deb",
-			"version": "5.3.28+dfsg2-4"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libsemanage2_3.5-1build2_arm64",
-			"name": "libsemanage2",
-			"sha256": "2eba7014d5f46fd35e50a52e3e6317a349df6e9975b7a051c7aac03fff03bce4",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libsemanage/libsemanage2_3.5-1build2_arm64.deb",
-			"version": "3.5-1build2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libsepol2_3.5-2_arm64",
-			"name": "libsepol2",
-			"sha256": "b2197a98e2c4bb2c83baad78a98c592d70c2ed8df9c2411436e0507e140d96ae",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libsepol/libsepol2_3.5-2_arm64.deb",
-			"version": "3.5-2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libsemanage-common_3.5-1build2_arm64",
-			"name": "libsemanage-common",
-			"sha256": "da42f15ddad6390e9dcb0e4864dabca48971ac3e3d0bedcecfcc1ba37ec6d298",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/libs/libsemanage/libsemanage-common_3.5-1build2_all.deb",
-			"version": "3.5-1build2"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [
-				{
-					"key": "libperl5.38_5.38.2-3_arm64",
-					"name": "libperl5.38",
-					"version": "5.38.2-3"
-				},
-				{
-					"key": "perl-modules-5.38_5.38.2-3_arm64",
-					"name": "perl-modules-5.38",
-					"version": "5.38.2-3"
-				},
-				{
-					"key": "perl-base_5.38.2-3_arm64",
-					"name": "perl-base",
-					"version": "5.38.2-3"
-				},
-				{
-					"key": "dpkg_1.22.4ubuntu5_arm64",
-					"name": "dpkg",
-					"version": "1.22.4ubuntu5"
-				},
-				{
-					"key": "tar_1.35-p-dfsg-3_arm64",
-					"name": "tar",
-					"version": "1.35+dfsg-3"
-				},
-				{
-					"key": "libselinux1_3.5-2build1_arm64",
-					"name": "libselinux1",
-					"version": "3.5-2build1"
-				},
-				{
-					"key": "libpcre2-8-0_10.42-4ubuntu1_arm64",
-					"name": "libpcre2-8-0",
-					"version": "10.42-4ubuntu1"
-				},
-				{
-					"key": "libc6_2.39-0ubuntu2_arm64",
-					"name": "libc6",
-					"version": "2.39-0ubuntu2"
-				},
-				{
-					"key": "libgcc-s1_14-20240221-2.1ubuntu1_arm64",
-					"name": "libgcc-s1",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "gcc-14-base_14-20240221-2.1ubuntu1_arm64",
-					"name": "gcc-14-base",
-					"version": "14-20240221-2.1ubuntu1"
-				},
-				{
-					"key": "libacl1_2.3.2-1_arm64",
-					"name": "libacl1",
-					"version": "2.3.2-1"
-				},
-				{
-					"key": "zlib1g_1-1.3.dfsg-3ubuntu1_arm64",
-					"name": "zlib1g",
-					"version": "1:1.3.dfsg-3ubuntu1"
-				},
-				{
-					"key": "libzstd1_1.5.5-p-dfsg2-2_arm64",
-					"name": "libzstd1",
-					"version": "1.5.5+dfsg2-2"
-				},
-				{
-					"key": "libmd0_1.1.0-2_arm64",
-					"name": "libmd0",
-					"version": "1.1.0-2"
-				},
-				{
-					"key": "liblzma5_5.4.5-0.3_arm64",
-					"name": "liblzma5",
-					"version": "5.4.5-0.3"
-				},
-				{
-					"key": "libbz2-1.0_1.0.8-5ubuntu1_arm64",
-					"name": "libbz2-1.0",
-					"version": "1.0.8-5ubuntu1"
-				},
-				{
-					"key": "libcrypt1_1-4.4.36-4_arm64",
-					"name": "libcrypt1",
-					"version": "1:4.4.36-4"
-				},
-				{
-					"key": "libgdbm6_1.23-5_arm64",
-					"name": "libgdbm6",
-					"version": "1.23-5"
-				},
-				{
-					"key": "libgdbm-compat4_1.23-5_arm64",
-					"name": "libgdbm-compat4",
-					"version": "1.23-5"
-				},
-				{
-					"key": "libdb5.3_5.3.28-p-dfsg2-4_arm64",
-					"name": "libdb5.3",
-					"version": "5.3.28+dfsg2-4"
-				}
-			],
-			"key": "perl_5.38.2-3_arm64",
-			"name": "perl",
-			"sha256": "649812e92fd35d1cd3d8b71233a7fda8e56fb7da761376904607d8233a37cbac",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/perl/perl_5.38.2-3_arm64.deb",
-			"version": "5.38.2-3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libperl5.38_5.38.2-3_arm64",
-			"name": "libperl5.38",
-			"sha256": "c6256802c884974ed62e3e11bbee7c36cc0075679c5f7b6289692a7ed036476a",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/perl/libperl5.38_5.38.2-3_arm64.deb",
-			"version": "5.38.2-3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "perl-modules-5.38_5.38.2-3_arm64",
-			"name": "perl-modules-5.38",
-			"sha256": "127dd76635d1d3d135caa5bbc4d5ae96a1c88a36c21313602c4c416270040849",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/perl/perl-modules-5.38_5.38.2-3_all.deb",
-			"version": "5.38.2-3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "perl-base_5.38.2-3_arm64",
-			"name": "perl-base",
-			"sha256": "b502331d6d9198caec0df1230980cbb2a0ee8b08edbf1a73f776d87f2377c293",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/p/perl/perl-base_5.38.2-3_arm64.deb",
-			"version": "5.38.2-3"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libgdbm6_1.23-5_arm64",
-			"name": "libgdbm6",
-			"sha256": "ef9cecd3ce774b709a226f234eaf11b66a9a1aeae96f5d14600882192aab304a",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gdbm/libgdbm6_1.23-5_arm64.deb",
-			"version": "1.23-5"
-		},
-		{
-			"arch": "arm64",
-			"dependencies": [],
-			"key": "libgdbm-compat4_1.23-5_arm64",
-			"name": "libgdbm-compat4",
-			"sha256": "eb0ada72e019ce958cc01c09419a61215f6c9ffb468eed59944dce21060f6354",
-			"url": "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z/pool/main/g/gdbm/libgdbm-compat4_1.23-5_arm64.deb",
-			"version": "1.23-5"
-		}
-	],
-	"version": 1
+  "version": 2,
+  "kind": "distroless-lock",
+  "manifest_sha256": "0f780b519a431a7fa01e445650b90e94416d1bcbe6d33735e91fea09aaf4aaec",
+  "mergedusr": true,
+  "sources": [
+    {
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z"
+      ],
+      "suite": "noble",
+      "components": [
+        "main"
+      ],
+      "architectures": [
+        "amd64",
+        "arm64"
+      ],
+      "indices": [
+        {
+          "path": "dists/noble/main/binary-amd64/Packages.xz",
+          "sha256": "2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451",
+          "size": 1401160
+        },
+        {
+          "path": "dists/noble/main/binary-arm64/Packages.xz",
+          "sha256": "4a1901e6124fb0a111f5dffc8f5c14474f449e2ecfa71f2eaf0b29917edb53f9",
+          "size": 1376632
+        }
+      ]
+    },
+    {
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z"
+      ],
+      "suite": "noble-security",
+      "components": [
+        "main"
+      ],
+      "architectures": [
+        "amd64",
+        "arm64"
+      ],
+      "indices": [
+        {
+          "path": "dists/noble-security/main/binary-amd64/Packages.xz",
+          "sha256": "81bbe0947317786224472678223f11a417f34b3687a87ef488d305d4dd77ddfc",
+          "size": 571760
+        },
+        {
+          "path": "dists/noble-security/main/binary-arm64/Packages.xz",
+          "sha256": "1c0bafbc9e51a4ab963b68e5240fbeccfb3570807467e4adcd8a02084e10b92b",
+          "size": 562268
+        }
+      ]
+    },
+    {
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z"
+      ],
+      "suite": "noble-updates",
+      "components": [
+        "main"
+      ],
+      "architectures": [
+        "amd64",
+        "arm64"
+      ],
+      "indices": [
+        {
+          "path": "dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "7f0cc46885683e86cf2f5609f8212d51564eb1d8ae42d7473b393ec4d786bca6",
+          "size": 761288
+        },
+        {
+          "path": "dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "23f28029460fd7e1ccfd845582b7db5e77242bcc839e6f60a62d564eef53ee37",
+          "size": 751256
+        }
+      ]
+    }
+  ],
+  "requested": {
+    "amd64": [
+      "noble-security/dpkg:amd64=1.22.6ubuntu6.1",
+      "noble-updates/tzdata:amd64=2024a-3ubuntu1.1",
+      "noble/bash:amd64=5.2.21-2ubuntu4",
+      "noble/coreutils:amd64=9.4-3ubuntu6",
+      "noble/libncurses6:amd64=6.4+20240113-1ubuntu2",
+      "noble/ncurses-base:amd64=6.4+20240113-1ubuntu2"
+    ],
+    "arm64": [
+      "noble-security/dpkg:arm64=1.22.6ubuntu6.1",
+      "noble-updates/tzdata:arm64=2024a-3ubuntu1.1",
+      "noble/bash:arm64=5.2.21-2ubuntu4",
+      "noble/coreutils:arm64=9.4-3ubuntu6",
+      "noble/libncurses6:arm64=6.4+20240113-1ubuntu2",
+      "noble/ncurses-base:arm64=6.4+20240113-1ubuntu2"
+    ]
+  },
+  "packages": {
+    "noble-security/dpkg:amd64=1.22.6ubuntu6.1": {
+      "name": "dpkg",
+      "version": "1.22.6ubuntu6.1",
+      "suite": "noble-security",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/d/dpkg/dpkg_1.22.6ubuntu6.1_amd64.deb"
+      ],
+      "sha256": "77d50443e904c1d9509668194fc5fd1cbd475853727c991a0dd7f88e8b273223",
+      "size": 1283236,
+      "control": "Package: dpkg\nArchitecture: amd64\nVersion: 1.22.6ubuntu6.1\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: admin\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Dpkg Developers <debian-dpkg@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 6237\nPre-Depends: libbz2-1.0, libc6 (>= 2.38), liblzma5 (>= 5.4.0), libmd0 (>= 0.0.0), libselinux1 (>= 3.1~), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)\nDepends: tar (>= 1.28-1)\nSuggests: apt, debsig-verify\nBreaks: libapt-pkg5.0 (<< 1.7~b), lsb-base (<< 10.2019031300)\nHomepage: https://wiki.debian.org/Teams/Dpkg\nDescription: Debian package management system\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3",
+        "noble-updates/libbz2-1.0:amd64=1.0.8-5.1build0.1",
+        "noble-updates/liblzma5:amd64=5.6.1+really5.4.5-1build0.1",
+        "noble-updates/libzstd1:amd64=1.5.5+dfsg2-2build1.1",
+        "noble-updates/zlib1g:amd64=1:1.3.dfsg-3.1ubuntu2.1",
+        "noble/libmd0:amd64=1.1.0-2build1",
+        "noble/libselinux1:amd64=3.5-2ubuntu2",
+        "noble/tar:amd64=1.35+dfsg-3build1"
+      ]
+    },
+    "noble-security/dpkg:arm64=1.22.6ubuntu6.1": {
+      "name": "dpkg",
+      "version": "1.22.6ubuntu6.1",
+      "suite": "noble-security",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/d/dpkg/dpkg_1.22.6ubuntu6.1_arm64.deb"
+      ],
+      "sha256": "14e422fde3ec43cc8c0b247bc1ee2ea391e899e7471a6ffc6668cbd428a67d4e",
+      "size": 1264684,
+      "control": "Package: dpkg\nArchitecture: arm64\nVersion: 1.22.6ubuntu6.1\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: admin\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Dpkg Developers <debian-dpkg@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 6473\nPre-Depends: libbz2-1.0, libc6 (>= 2.38), liblzma5 (>= 5.4.0), libmd0 (>= 0.0.0), libselinux1 (>= 3.1~), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)\nDepends: tar (>= 1.28-1)\nSuggests: apt, debsig-verify\nBreaks: libapt-pkg5.0 (<< 1.7~b), lsb-base (<< 10.2019031300)\nHomepage: https://wiki.debian.org/Teams/Dpkg\nDescription: Debian package management system\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3",
+        "noble-updates/libbz2-1.0:arm64=1.0.8-5.1build0.1",
+        "noble-updates/liblzma5:arm64=5.6.1+really5.4.5-1build0.1",
+        "noble-updates/libzstd1:arm64=1.5.5+dfsg2-2build1.1",
+        "noble-updates/zlib1g:arm64=1:1.3.dfsg-3.1ubuntu2.1",
+        "noble/libmd0:arm64=1.1.0-2build1",
+        "noble/libselinux1:arm64=3.5-2ubuntu2",
+        "noble/tar:arm64=1.35+dfsg-3build1"
+      ]
+    },
+    "noble-security/gcc-14-base:amd64=14.2.0-4ubuntu2~24.04": {
+      "name": "gcc-14-base",
+      "version": "14.2.0-4ubuntu2~24.04",
+      "suite": "noble-security",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/g/gcc-14/gcc-14-base_14.2.0-4ubuntu2~24.04_amd64.deb"
+      ],
+      "sha256": "81d02f705535faac0330bbceb07952ca790f9bf24bc9f19e651c35d543f4c598",
+      "size": 50826,
+      "control": "Package: gcc-14-base\nArchitecture: amd64\nVersion: 14.2.0-4ubuntu2~24.04\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: gcc-14\nOrigin: Ubuntu\nMaintainer: Ubuntu Core developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 112\nBreaks: gnat (<< 7)\nHomepage: http://gcc.gnu.org/\nDescription: GCC, the GNU Compiler Collection (base package)\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": []
+    },
+    "noble-security/gcc-14-base:arm64=14.2.0-4ubuntu2~24.04": {
+      "name": "gcc-14-base",
+      "version": "14.2.0-4ubuntu2~24.04",
+      "suite": "noble-security",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/g/gcc-14/gcc-14-base_14.2.0-4ubuntu2~24.04_arm64.deb"
+      ],
+      "sha256": "e3fc99593cd68e333e84c446cffde7e71ba62066cee665b061d231204bfd72e7",
+      "size": 50836,
+      "control": "Package: gcc-14-base\nArchitecture: arm64\nVersion: 14.2.0-4ubuntu2~24.04\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: gcc-14\nOrigin: Ubuntu\nMaintainer: Ubuntu Core developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 112\nBreaks: gnat (<< 7)\nHomepage: http://gcc.gnu.org/\nDescription: GCC, the GNU Compiler Collection (base package)\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": []
+    },
+    "noble-security/libc6:amd64=2.39-0ubuntu8.3": {
+      "name": "libc6",
+      "version": "2.39-0ubuntu8.3",
+      "suite": "noble-security",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/g/glibc/libc6_2.39-0ubuntu8.3_amd64.deb"
+      ],
+      "sha256": "84cd7925cb7773471f09810cbebcd796f2fd33a07cb761a64116eeb7b9096a2f",
+      "size": 3265056,
+      "control": "Package: libc6\nArchitecture: amd64\nVersion: 2.39-0ubuntu8.3\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: glibc\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 13431\nDepends: libgcc-s1\nRecommends: libidn2-0 (>= 2.0.5~)\nSuggests: glibc-doc, debconf | debconf-2.0, locales, libnss-nis, libnss-nisplus\nBreaks: chrony (<< 4.2-3~), cyrus-imapd (<< 3.6.1-2ubuntu1), fakechroot (<< 2.19-3.5), firefox (<< 91~), firefox-esr (<< 91~), gnumach-image-1.8-486 (<< 2:1.8+git20210923~), gnumach-image-1.8-486-dbg (<< 2:1.8+git20210923~), gnumach-image-1.8-xen-486 (<< 2:1.8+git20210923~), gnumach-image-1.8-xen-486-dbg (<< 2:1.8+git20210923~), hurd (<< 1:0.9.git20220301-2), locales (<< 2.39), locales-all (<< 2.39), nscd (<< 2.39), python3-iptables (<< 1.0.0-2), scipy (<< 1.10.1-10build1), tinydns (<< 1:1.05-14), valgrind (<< 1:3.19.0-1~)\nReplaces: libc6-amd64\nHomepage: https://www.gnu.org/software/libc/libc.html\nDescription: GNU C Library: Shared libraries\nTask: cloud-minimal, minimal, server-minimal\nOriginal-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc\nOriginal-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git\n",
+      "depends_on": [
+        "noble-security/libgcc-s1:amd64=14.2.0-4ubuntu2~24.04"
+      ]
+    },
+    "noble-security/libc6:arm64=2.39-0ubuntu8.3": {
+      "name": "libc6",
+      "version": "2.39-0ubuntu8.3",
+      "suite": "noble-security",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/g/glibc/libc6_2.39-0ubuntu8.3_arm64.deb"
+      ],
+      "sha256": "d43cc7556a5e005e341475462ad5a257d095729c52a1c99341c27235895da8a6",
+      "size": 2776314,
+      "control": "Package: libc6\nArchitecture: arm64\nVersion: 2.39-0ubuntu8.3\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: glibc\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 23351\nProvides: libc6-lse\nDepends: libgcc-s1\nRecommends: libidn2-0 (>= 2.0.5~)\nSuggests: glibc-doc, debconf | debconf-2.0, locales, libnss-nis, libnss-nisplus\nConflicts: libc6-lse\nBreaks: chrony (<< 4.2-3~), cyrus-imapd (<< 3.6.1-2ubuntu1), fakechroot (<< 2.19-3.5), firefox (<< 91~), firefox-esr (<< 91~), gnumach-image-1.8-486 (<< 2:1.8+git20210923~), gnumach-image-1.8-486-dbg (<< 2:1.8+git20210923~), gnumach-image-1.8-xen-486 (<< 2:1.8+git20210923~), gnumach-image-1.8-xen-486-dbg (<< 2:1.8+git20210923~), hurd (<< 1:0.9.git20220301-2), locales (<< 2.39), locales-all (<< 2.39), nscd (<< 2.39), python3-iptables (<< 1.0.0-2), scipy (<< 1.10.1-10build1), tinydns (<< 1:1.05-14), valgrind (<< 1:3.19.0-1~)\nReplaces: libc6-lse\nHomepage: https://www.gnu.org/software/libc/libc.html\nDescription: GNU C Library: Shared libraries\nTask: cloud-minimal, minimal, server-minimal\nOriginal-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc\nOriginal-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git\n",
+      "depends_on": [
+        "noble-security/libgcc-s1:arm64=14.2.0-4ubuntu2~24.04"
+      ]
+    },
+    "noble-security/libgcc-s1:amd64=14.2.0-4ubuntu2~24.04": {
+      "name": "libgcc-s1",
+      "version": "14.2.0-4ubuntu2~24.04",
+      "suite": "noble-security",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04_amd64.deb"
+      ],
+      "sha256": "569fda5c9419b14ff5fa03ea7fba36e2bd0e54c62c4e7fd6b4a917e38c422a8d",
+      "size": 78552,
+      "control": "Package: libgcc-s1\nArchitecture: amd64\nVersion: 14.2.0-4ubuntu2~24.04\nMulti-Arch: same\nPriority: required\nProtected: yes\nSection: libs\nSource: gcc-14\nOrigin: Ubuntu\nMaintainer: Ubuntu Core developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 197\nProvides: libgcc1 (= 1:14.2.0-4ubuntu2~24.04)\nDepends: gcc-14-base (= 14.2.0-4ubuntu2~24.04), libc6 (>= 2.35)\nReplaces: libgcc1 (<< 1:10)\nHomepage: http://gcc.gnu.org/\nDescription: GCC support library\nTask: cloud-minimal, minimal, server-minimal\nImportant: yes\n",
+      "depends_on": [
+        "noble-security/gcc-14-base:amd64=14.2.0-4ubuntu2~24.04",
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-security/libgcc-s1:arm64=14.2.0-4ubuntu2~24.04": {
+      "name": "libgcc-s1",
+      "version": "14.2.0-4ubuntu2~24.04",
+      "suite": "noble-security",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04_arm64.deb"
+      ],
+      "sha256": "c9737e14642052d6eefb55bd52b2276e3b0eb3f41b8c97c6c370d0e5841fce9d",
+      "size": 61874,
+      "control": "Package: libgcc-s1\nArchitecture: arm64\nVersion: 14.2.0-4ubuntu2~24.04\nMulti-Arch: same\nPriority: required\nProtected: yes\nSection: libs\nSource: gcc-14\nOrigin: Ubuntu\nMaintainer: Ubuntu Core developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 148\nProvides: libgcc1 (= 1:14.2.0-4ubuntu2~24.04)\nDepends: gcc-14-base (= 14.2.0-4ubuntu2~24.04), libc6 (>= 2.35)\nBreaks: libgcc-7-dev (<< 7.5.0-4), libgcc-8-dev (<< 8.3.0-27), libgcc-9-dev (<< 9.2.1-26)\nReplaces: libgcc1 (<< 1:10)\nHomepage: http://gcc.gnu.org/\nDescription: GCC support library\nTask: cloud-minimal, minimal, server-minimal\nImportant: yes\n",
+      "depends_on": [
+        "noble-security/gcc-14-base:arm64=14.2.0-4ubuntu2~24.04",
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-security/libssl3t64:amd64=3.0.13-0ubuntu3.4": {
+      "name": "libssl3t64",
+      "version": "3.0.13-0ubuntu3.4",
+      "suite": "noble-security",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/o/openssl/libssl3t64_3.0.13-0ubuntu3.4_amd64.deb"
+      ],
+      "sha256": "460131a068304561137c0447b6710438a80945202336f86f28ffab6891b1d1f1",
+      "size": 1940128,
+      "control": "Package: libssl3t64\nArchitecture: amd64\nVersion: 3.0.13-0ubuntu3.4\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: openssl\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian OpenSSL Team <pkg-openssl-devel@alioth-lists.debian.net>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 6608\nProvides: libssl3 (= 3.0.13-0ubuntu3.4)\nDepends: libc6 (>= 2.38)\nBreaks: libssl3 (<< 3.0.13-0ubuntu3.4)\nReplaces: libssl3\nHomepage: https://www.openssl.org/\nDescription: Secure Sockets Layer toolkit - shared libraries\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-security/libssl3t64:arm64=3.0.13-0ubuntu3.4": {
+      "name": "libssl3t64",
+      "version": "3.0.13-0ubuntu3.4",
+      "suite": "noble-security",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/o/openssl/libssl3t64_3.0.13-0ubuntu3.4_arm64.deb"
+      ],
+      "sha256": "bbcb1aeab835c2bd644d0aba2c7b7995fe7bebbdafdc0f084b0070c3c2bfa71b",
+      "size": 1796342,
+      "control": "Package: libssl3t64\nArchitecture: arm64\nVersion: 3.0.13-0ubuntu3.4\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: openssl\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian OpenSSL Team <pkg-openssl-devel@alioth-lists.debian.net>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 6056\nProvides: libssl3 (= 3.0.13-0ubuntu3.4)\nDepends: libc6 (>= 2.38)\nBreaks: libssl3 (<< 3.0.13-0ubuntu3.4)\nReplaces: libssl3\nHomepage: https://www.openssl.org/\nDescription: Secure Sockets Layer toolkit - shared libraries\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/base-files:amd64=13ubuntu10.1": {
+      "name": "base-files",
+      "version": "13ubuntu10.1",
+      "suite": "noble-updates",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/b/base-files/base-files_13ubuntu10.1_amd64.deb"
+      ],
+      "sha256": "436e9c5b675487852d577fde1eacda19025c14fc13e0f268ec7c2d837d939447",
+      "size": 73188,
+      "control": "Package: base-files\nArchitecture: amd64\nVersion: 13ubuntu10.1\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: admin\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Santiago Vila <sanvila@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 426\nProvides: base, usr-is-merged\nPre-Depends: awk\nDepends: libc6 (>= 2.34), libcrypt1 (>= 1:4.4.10-10ubuntu3)\nBreaks: debian-security-support (<< 2019.04.25), initscripts (<< 2.88dsf-13.3), sendfile (<< 2.1b.20080616-5.2~), ubuntu-server (<< 1.453)\nReplaces: base, dpkg (<= 1.15.0), miscutils\nDescription: Debian base system miscellaneous files\nTask: minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3",
+        "noble/libcrypt1:amd64=1:4.4.36-4build1",
+        "noble/mawk:amd64=1.3.4.20240123-1build1"
+      ]
+    },
+    "noble-updates/base-files:arm64=13ubuntu10.1": {
+      "name": "base-files",
+      "version": "13ubuntu10.1",
+      "suite": "noble-updates",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/b/base-files/base-files_13ubuntu10.1_arm64.deb"
+      ],
+      "sha256": "736e4aff26d71c9f4dce7a9fed88144797211f8f18ff4210b9da977d91ee3b32",
+      "size": 73298,
+      "control": "Package: base-files\nArchitecture: arm64\nVersion: 13ubuntu10.1\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: admin\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Santiago Vila <sanvila@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 475\nProvides: base, usr-is-merged\nPre-Depends: awk\nDepends: libc6 (>= 2.34), libcrypt1 (>= 1:4.4.10-10ubuntu3)\nBreaks: debian-security-support (<< 2019.04.25), initscripts (<< 2.88dsf-13.3), sendfile (<< 2.1b.20080616-5.2~), ubuntu-server (<< 1.453)\nReplaces: base, dpkg (<= 1.15.0), miscutils\nDescription: Debian base system miscellaneous files\nTask: minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3",
+        "noble/libcrypt1:arm64=1:4.4.36-4build1",
+        "noble/mawk:arm64=1.3.4.20240123-1build1"
+      ]
+    },
+    "noble-updates/libacl1:amd64=2.3.2-1build1.1": {
+      "name": "libacl1",
+      "version": "2.3.2-1build1.1",
+      "suite": "noble-updates",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/a/acl/libacl1_2.3.2-1build1.1_amd64.deb"
+      ],
+      "sha256": "f2bfd3f8f00413d5f1f04fc723063803c56ac0f1e0efae3bc41f2d7276972ec3",
+      "size": 16792,
+      "control": "Package: libacl1\nArchitecture: amd64\nVersion: 2.3.2-1build1.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: acl\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Guillem Jover <guillem@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 74\nDepends: libc6 (>= 2.38)\nHomepage: https://savannah.nongnu.org/projects/acl/\nDescription: access control list - shared library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/libacl1:arm64=2.3.2-1build1.1": {
+      "name": "libacl1",
+      "version": "2.3.2-1build1.1",
+      "suite": "noble-updates",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/a/acl/libacl1_2.3.2-1build1.1_arm64.deb"
+      ],
+      "sha256": "ebc53ded654fcf4449df250cb563ff05f10d851e904e638f698dc7e921ffa47b",
+      "size": 17050,
+      "control": "Package: libacl1\nArchitecture: arm64\nVersion: 2.3.2-1build1.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: acl\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Guillem Jover <guillem@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 101\nDepends: libc6 (>= 2.38)\nHomepage: https://savannah.nongnu.org/projects/acl/\nDescription: access control list - shared library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/libbz2-1.0:amd64=1.0.8-5.1build0.1": {
+      "name": "libbz2-1.0",
+      "version": "1.0.8-5.1build0.1",
+      "suite": "noble-updates",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/b/bzip2/libbz2-1.0_1.0.8-5.1build0.1_amd64.deb"
+      ],
+      "sha256": "d557ab12b42ab370249142099fae3cbb979948934e4dfa58c2ab59bf5bbbda73",
+      "size": 34370,
+      "control": "Package: libbz2-1.0\nArchitecture: amd64\nVersion: 1.0.8-5.1build0.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: bzip2\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Anibal Monsalve Salazar <anibal@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 95\nDepends: libc6 (>= 2.4)\nHomepage: https://sourceware.org/bzip2/\nDescription: high-quality block-sorting file compressor library - runtime\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/libbz2-1.0:arm64=1.0.8-5.1build0.1": {
+      "name": "libbz2-1.0",
+      "version": "1.0.8-5.1build0.1",
+      "suite": "noble-updates",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/b/bzip2/libbz2-1.0_1.0.8-5.1build0.1_arm64.deb"
+      ],
+      "sha256": "889ffccfe565e1011f215581a81a2770a04b021313157e75066a3613b1569041",
+      "size": 35764,
+      "control": "Package: libbz2-1.0\nArchitecture: arm64\nVersion: 1.0.8-5.1build0.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: bzip2\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Anibal Monsalve Salazar <anibal@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 86\nDepends: libc6 (>= 2.17)\nHomepage: https://sourceware.org/bzip2/\nDescription: high-quality block-sorting file compressor library - runtime\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/liblzma5:amd64=5.6.1+really5.4.5-1build0.1": {
+      "name": "liblzma5",
+      "version": "5.6.1+really5.4.5-1build0.1",
+      "suite": "noble-updates",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/x/xz-utils/liblzma5_5.6.1+really5.4.5-1build0.1_amd64.deb"
+      ],
+      "sha256": "8b4fc33023de9a7b82621d6078ecf7e97cb40c204b5a6161039f8e077a03be58",
+      "size": 127048,
+      "control": "Package: liblzma5\nArchitecture: amd64\nVersion: 5.6.1+really5.4.5-1build0.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: xz-utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Jonathan Nieder <jrnieder@gmail.com>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 379\nDepends: libc6 (>= 2.34)\nBreaks: liblzma2 (<< 5.1.1alpha+20110809-3~)\nHomepage: https://tukaani.org/xz/\nDescription: XZ-format compression library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/liblzma5:arm64=5.6.1+really5.4.5-1build0.1": {
+      "name": "liblzma5",
+      "version": "5.6.1+really5.4.5-1build0.1",
+      "suite": "noble-updates",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/x/xz-utils/liblzma5_5.6.1+really5.4.5-1build0.1_arm64.deb"
+      ],
+      "sha256": "6cff1736f7b26d35a7a356b0752135faf8a41ee0c76c3e539eaef17d2861dc55",
+      "size": 125472,
+      "control": "Package: liblzma5\nArchitecture: arm64\nVersion: 5.6.1+really5.4.5-1build0.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: xz-utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Jonathan Nieder <jrnieder@gmail.com>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 374\nDepends: libc6 (>= 2.34)\nBreaks: liblzma2 (<< 5.1.1alpha+20110809-3~)\nHomepage: https://tukaani.org/xz/\nDescription: XZ-format compression library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/libzstd1:amd64=1.5.5+dfsg2-2build1.1": {
+      "name": "libzstd1",
+      "version": "1.5.5+dfsg2-2build1.1",
+      "suite": "noble-updates",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/libz/libzstd/libzstd1_1.5.5+dfsg2-2build1.1_amd64.deb"
+      ],
+      "sha256": "dfcf25061e07aad7efd3f4f880ba5ad4d4d09ebe7fc8cc77ab6b8a161d6d4727",
+      "size": 299472,
+      "control": "Package: libzstd1\nArchitecture: amd64\nVersion: 1.5.5+dfsg2-2build1.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: libzstd\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: RPM packaging team <team+pkg-rpm@tracker.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 761\nDepends: libc6 (>= 2.34)\nHomepage: https://github.com/facebook/zstd\nDescription: fast lossless compression algorithm\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/libzstd1:arm64=1.5.5+dfsg2-2build1.1": {
+      "name": "libzstd1",
+      "version": "1.5.5+dfsg2-2build1.1",
+      "suite": "noble-updates",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/libz/libzstd/libzstd1_1.5.5+dfsg2-2build1.1_arm64.deb"
+      ],
+      "sha256": "ea7d6e9fde577ea14dbf07fdfb74d6287eb09c6cba4a9d63abdcb87b0ec54bcc",
+      "size": 271278,
+      "control": "Package: libzstd1\nArchitecture: arm64\nVersion: 1.5.5+dfsg2-2build1.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: libzstd\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: RPM packaging team <team+pkg-rpm@tracker.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 665\nDepends: libc6 (>= 2.34)\nHomepage: https://github.com/facebook/zstd\nDescription: fast lossless compression algorithm\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/tzdata:amd64=2024a-3ubuntu1.1": {
+      "name": "tzdata",
+      "version": "2024a-3ubuntu1.1",
+      "suite": "noble-updates",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/t/tzdata/tzdata_2024a-3ubuntu1.1_all.deb"
+      ],
+      "sha256": "8b39de44bcfccb7069405e7cee3598678d65f42eb015e4eca254f684975ddaa1",
+      "size": 273458,
+      "control": "Package: tzdata\nArchitecture: all\nVersion: 2024a-3ubuntu1.1\nMulti-Arch: foreign\nPriority: important\nSection: libs\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 1381\nProvides: tzdata-trixie\nDepends: debconf (>= 0.5) | debconf-2.0\nBreaks: tzdata-legacy (= 2023c-8ubuntu1)\nReplaces: tzdata-legacy (= 2023c-8ubuntu1)\nHomepage: https://www.iana.org/time-zones\nDescription: time zone and daylight-saving time data\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble/debconf:amd64=1.5.86ubuntu1"
+      ]
+    },
+    "noble-updates/tzdata:arm64=2024a-3ubuntu1.1": {
+      "name": "tzdata",
+      "version": "2024a-3ubuntu1.1",
+      "suite": "noble-updates",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/t/tzdata/tzdata_2024a-3ubuntu1.1_all.deb"
+      ],
+      "sha256": "8b39de44bcfccb7069405e7cee3598678d65f42eb015e4eca254f684975ddaa1",
+      "size": 273458,
+      "control": "Package: tzdata\nArchitecture: all\nVersion: 2024a-3ubuntu1.1\nMulti-Arch: foreign\nPriority: important\nSection: libs\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 1381\nProvides: tzdata-trixie\nDepends: debconf (>= 0.5) | debconf-2.0\nBreaks: tzdata-legacy (= 2023c-8ubuntu1)\nReplaces: tzdata-legacy (= 2023c-8ubuntu1)\nHomepage: https://www.iana.org/time-zones\nDescription: time zone and daylight-saving time data\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble/debconf:arm64=1.5.86ubuntu1"
+      ]
+    },
+    "noble-updates/zlib1g:amd64=1:1.3.dfsg-3.1ubuntu2.1": {
+      "name": "zlib1g",
+      "version": "1:1.3.dfsg-3.1ubuntu2.1",
+      "suite": "noble-updates",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/z/zlib/zlib1g_1.3.dfsg-3.1ubuntu2.1_amd64.deb"
+      ],
+      "sha256": "7074b6a2f6367a10d280c00a1cb02e74277709180bab4f2491a2f355ab2d6c20",
+      "size": 62850,
+      "control": "Package: zlib1g\nArchitecture: amd64\nVersion: 1:1.3.dfsg-3.1ubuntu2.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: zlib\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Mark Brown <broonie@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 163\nProvides: libz1\nDepends: libc6 (>= 2.14)\nConflicts: zlib1 (<= 1:1.0.4-7)\nBreaks: libxml2 (<< 2.7.6.dfsg-2), texlive-binaries (<< 2023.20230311.66589-8)\nHomepage: http://zlib.net/\nDescription: compression library - runtime\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble-updates/zlib1g:arm64=1:1.3.dfsg-3.1ubuntu2.1": {
+      "name": "zlib1g",
+      "version": "1:1.3.dfsg-3.1ubuntu2.1",
+      "suite": "noble-updates",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/z/zlib/zlib1g_1.3.dfsg-3.1ubuntu2.1_arm64.deb"
+      ],
+      "sha256": "cbe3d39ec32d3cc27c021ae4af11e7c67bdf9d700d573207e0941d4038056278",
+      "size": 61736,
+      "control": "Package: zlib1g\nArchitecture: arm64\nVersion: 1:1.3.dfsg-3.1ubuntu2.1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: zlib\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Mark Brown <broonie@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 183\nProvides: libz1\nDepends: libc6 (>= 2.17)\nConflicts: zlib1 (<= 1:1.0.4-7)\nBreaks: libxml2 (<< 2.7.6.dfsg-2), texlive-binaries (<< 2023.20230311.66589-8)\nHomepage: http://zlib.net/\nDescription: compression library - runtime\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/bash:amd64=5.2.21-2ubuntu4": {
+      "name": "bash",
+      "version": "5.2.21-2ubuntu4",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/b/bash/bash_5.2.21-2ubuntu4_amd64.deb"
+      ],
+      "sha256": "73de311a21e094e29ac01527d2b52226cc87fde0a5b57032902251b426d92c66",
+      "size": 794086,
+      "control": "Package: bash\nArchitecture: amd64\nVersion: 5.2.21-2ubuntu4\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: shells\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Matthias Klose <doko@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 1900\nPre-Depends: libc6 (>= 2.38), libtinfo6 (>= 6)\nDepends: base-files (>= 2.1.12), debianutils (>= 5.6-0.1)\nRecommends: bash-completion\nSuggests: bash-doc\nHomepage: http://tiswww.case.edu/php/chet/bash/bashtop.html\nDescription: GNU Bourne Again SHell\nTask: minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3",
+        "noble-updates/base-files:amd64=13ubuntu10.1",
+        "noble/debianutils:amd64=5.17build1",
+        "noble/libtinfo6:amd64=6.4+20240113-1ubuntu2"
+      ]
+    },
+    "noble/bash:arm64=5.2.21-2ubuntu4": {
+      "name": "bash",
+      "version": "5.2.21-2ubuntu4",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/b/bash/bash_5.2.21-2ubuntu4_arm64.deb"
+      ],
+      "sha256": "1cb8aa182b8124a5304b5d5cf24300e295c9f6ff22a2565fcecae686c0492f09",
+      "size": 780262,
+      "control": "Package: bash\nArchitecture: arm64\nVersion: 5.2.21-2ubuntu4\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: shells\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Matthias Klose <doko@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 2044\nPre-Depends: libc6 (>= 2.38), libtinfo6 (>= 6)\nDepends: base-files (>= 2.1.12), debianutils (>= 5.6-0.1)\nRecommends: bash-completion\nSuggests: bash-doc\nHomepage: http://tiswww.case.edu/php/chet/bash/bashtop.html\nDescription: GNU Bourne Again SHell\nTask: minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3",
+        "noble-updates/base-files:arm64=13ubuntu10.1",
+        "noble/debianutils:arm64=5.17build1",
+        "noble/libtinfo6:arm64=6.4+20240113-1ubuntu2"
+      ]
+    },
+    "noble/coreutils:amd64=9.4-3ubuntu6": {
+      "name": "coreutils",
+      "version": "9.4-3ubuntu6",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/c/coreutils/coreutils_9.4-3ubuntu6_amd64.deb"
+      ],
+      "sha256": "0d19c3e94f04ff1aafde46701fe1783da0a068a4904adc3794c30140f1aaeb8f",
+      "size": 1412418,
+      "control": "Package: coreutils\nArchitecture: amd64\nVersion: 9.4-3ubuntu6\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Michael Stone <mstone@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 6944\nPre-Depends: libacl1 (>= 2.2.23), libattr1 (>= 1:2.4.48), libc6 (>= 2.38), libgmp10 (>= 2:6.3.0+dfsg), libselinux1 (>= 3.1~), libssl3t64 (>= 3.0.0)\nBreaks: usrmerge (<< 39)\nHomepage: http://gnu.org/software/coreutils\nDescription: GNU core utilities\nTask: minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3",
+        "noble-security/libssl3t64:amd64=3.0.13-0ubuntu3.4",
+        "noble-updates/libacl1:amd64=2.3.2-1build1.1",
+        "noble/libattr1:amd64=1:2.5.2-1build1",
+        "noble/libgmp10:amd64=2:6.3.0+dfsg-2ubuntu6",
+        "noble/libselinux1:amd64=3.5-2ubuntu2"
+      ]
+    },
+    "noble/coreutils:arm64=9.4-3ubuntu6": {
+      "name": "coreutils",
+      "version": "9.4-3ubuntu6",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/c/coreutils/coreutils_9.4-3ubuntu6_arm64.deb"
+      ],
+      "sha256": "6a49cb31be2c0d5403da0c675a5b3af9e7b2461b2d4c6a0e243f1627bed9cc81",
+      "size": 1362772,
+      "control": "Package: coreutils\nArchitecture: arm64\nVersion: 9.4-3ubuntu6\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Michael Stone <mstone@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 9464\nPre-Depends: libacl1 (>= 2.2.23), libattr1 (>= 1:2.4.48), libc6 (>= 2.38), libgmp10 (>= 2:6.3.0+dfsg), libselinux1 (>= 3.1~), libssl3t64 (>= 3.0.0)\nBreaks: usrmerge (<< 39)\nHomepage: http://gnu.org/software/coreutils\nDescription: GNU core utilities\nTask: minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3",
+        "noble-security/libssl3t64:arm64=3.0.13-0ubuntu3.4",
+        "noble-updates/libacl1:arm64=2.3.2-1build1.1",
+        "noble/libattr1:arm64=1:2.5.2-1build1",
+        "noble/libgmp10:arm64=2:6.3.0+dfsg-2ubuntu6",
+        "noble/libselinux1:arm64=3.5-2ubuntu2"
+      ]
+    },
+    "noble/debconf:amd64=1.5.86ubuntu1": {
+      "name": "debconf",
+      "version": "1.5.86ubuntu1",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/d/debconf/debconf_1.5.86ubuntu1_all.deb"
+      ],
+      "sha256": "bb390da466a7461bfc87aa3e6b7cd145dae84af3e26bf437f2c0c218ba226294",
+      "size": 124096,
+      "control": "Package: debconf\nArchitecture: all\nVersion: 1.5.86ubuntu1\nMulti-Arch: foreign\nPriority: required\nSection: admin\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debconf Developers <debconf-devel@lists.alioth.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 493\nProvides: debconf-2.0\nRecommends: apt-utils, debconf-i18n\nSuggests: debconf-doc, debconf-kde-helper, debconf-utils, libgtk3-perl, libnet-ldap-perl, libterm-readline-gnu-perl, perl, whiptail | dialog\nConflicts: debconf-tiny, whiptail-utf8 (<= 0.50.17-13)\nReplaces: debconf-tiny\nDescription: Debian configuration management system\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": []
+    },
+    "noble/debconf:arm64=1.5.86ubuntu1": {
+      "name": "debconf",
+      "version": "1.5.86ubuntu1",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/d/debconf/debconf_1.5.86ubuntu1_all.deb"
+      ],
+      "sha256": "bb390da466a7461bfc87aa3e6b7cd145dae84af3e26bf437f2c0c218ba226294",
+      "size": 124096,
+      "control": "Package: debconf\nArchitecture: all\nVersion: 1.5.86ubuntu1\nMulti-Arch: foreign\nPriority: required\nSection: admin\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debconf Developers <debconf-devel@lists.alioth.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 493\nProvides: debconf-2.0\nRecommends: apt-utils, debconf-i18n\nSuggests: debconf-doc, debconf-kde-helper, debconf-utils, libgtk3-perl, libnet-ldap-perl, libterm-readline-gnu-perl, perl, whiptail | dialog\nConflicts: debconf-tiny, whiptail-utf8 (<= 0.50.17-13)\nReplaces: debconf-tiny\nDescription: Debian configuration management system\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": []
+    },
+    "noble/debianutils:amd64=5.17build1": {
+      "name": "debianutils",
+      "version": "5.17build1",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/d/debianutils/debianutils_5.17build1_amd64.deb"
+      ],
+      "sha256": "1047a9a57018e18531f76e5b00e226a68554b6f1d147f2a5c1b32518c7b20636",
+      "size": 89890,
+      "control": "Package: debianutils\nArchitecture: amd64\nVersion: 5.17build1\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Ileana Dumitrescu <ileanadumitrescu95@gmail.com>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 224\nPre-Depends: libc6 (>= 2.38)\nBreaks: ifupdown (<< 0.8.36+nmu1), printer-driver-pnm2ppa (<< 1.13-12), x11-common (<< 1:7.7+23~)\nDescription: Miscellaneous utilities specific to Debian\nTask: minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/debianutils:arm64=5.17build1": {
+      "name": "debianutils",
+      "version": "5.17build1",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/d/debianutils/debianutils_5.17build1_arm64.deb"
+      ],
+      "sha256": "7419da04f9c467986b2176e799f3683b9403c643966084d0f6054f2a5b8919e9",
+      "size": 90236,
+      "control": "Package: debianutils\nArchitecture: arm64\nVersion: 5.17build1\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Ileana Dumitrescu <ileanadumitrescu95@gmail.com>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 368\nPre-Depends: libc6 (>= 2.38)\nBreaks: ifupdown (<< 0.8.36+nmu1), printer-driver-pnm2ppa (<< 1.13-12), x11-common (<< 1:7.7+23~)\nDescription: Miscellaneous utilities specific to Debian\nTask: minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libattr1:amd64=1:2.5.2-1build1": {
+      "name": "libattr1",
+      "version": "1:2.5.2-1build1",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/a/attr/libattr1_2.5.2-1build1_amd64.deb"
+      ],
+      "sha256": "204e45dde86d1cf762114bd91fdab9d820de08e3da8216c7b25382924a96aa9f",
+      "size": 11326,
+      "control": "Package: libattr1\nArchitecture: amd64\nVersion: 1:2.5.2-1build1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: attr\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Guillem Jover <guillem@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 60\nDepends: libc6 (>= 2.4)\nHomepage: https://savannah.nongnu.org/projects/attr/\nDescription: extended attribute handling - shared library\nTask: minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libattr1:arm64=1:2.5.2-1build1": {
+      "name": "libattr1",
+      "version": "1:2.5.2-1build1",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/a/attr/libattr1_2.5.2-1build1_arm64.deb"
+      ],
+      "sha256": "a1258f17a222fef2125baec48cef37946cdcbf51a92ce02cfbc51088ec680d3d",
+      "size": 11010,
+      "control": "Package: libattr1\nArchitecture: arm64\nVersion: 1:2.5.2-1build1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: attr\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Guillem Jover <guillem@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 99\nDepends: libc6 (>= 2.17)\nHomepage: https://savannah.nongnu.org/projects/attr/\nDescription: extended attribute handling - shared library\nTask: minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libcrypt1:amd64=1:4.4.36-4build1": {
+      "name": "libcrypt1",
+      "version": "1:4.4.36-4build1",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/libx/libxcrypt/libcrypt1_4.4.36-4build1_amd64.deb"
+      ],
+      "sha256": "9474785cd6f398512bf8c305c3901dbb111569dccb6f5832002373c0a8ac5832",
+      "size": 82302,
+      "control": "Package: libcrypt1\nArchitecture: amd64\nVersion: 1:4.4.36-4build1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: libxcrypt\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Marco d'Itri <md@linux.it>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 226\nDepends: libc6 (>= 2.38)\nConflicts: libpam0g (<< 1.4.0-10)\nReplaces: libc6 (<< 2.29-4)\nDescription: libcrypt shared library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libcrypt1:arm64=1:4.4.36-4build1": {
+      "name": "libcrypt1",
+      "version": "1:4.4.36-4build1",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/libx/libxcrypt/libcrypt1_4.4.36-4build1_arm64.deb"
+      ],
+      "sha256": "5cd73ba112507dabd8e43b528ca9f530719a370e014b8e3e797770e6e940cccf",
+      "size": 85888,
+      "control": "Package: libcrypt1\nArchitecture: arm64\nVersion: 1:4.4.36-4build1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: libxcrypt\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Marco d'Itri <md@linux.it>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 225\nDepends: libc6 (>= 2.38)\nConflicts: libpam0g (<< 1.4.0-10)\nReplaces: libc6 (<< 2.29-4)\nDescription: libcrypt shared library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libgmp10:amd64=2:6.3.0+dfsg-2ubuntu6": {
+      "name": "libgmp10",
+      "version": "2:6.3.0+dfsg-2ubuntu6",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/g/gmp/libgmp10_6.3.0+dfsg-2ubuntu6_amd64.deb"
+      ],
+      "sha256": "649a5ee5f74f0aa1e1b9c4f169eabbae56a79aa5aac51ef733eb9e18700bd8fc",
+      "size": 253448,
+      "control": "Package: libgmp10\nArchitecture: amd64\nVersion: 2:6.3.0+dfsg-2ubuntu6\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: gmp\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 543\nDepends: libc6 (>= 2.38)\nBreaks: postgresql-pgmp (<< 1.0.3-1)\nHomepage: https://gmplib.org/\nDescription: Multiprecision arithmetic library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libgmp10:arm64=2:6.3.0+dfsg-2ubuntu6": {
+      "name": "libgmp10",
+      "version": "2:6.3.0+dfsg-2ubuntu6",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/g/gmp/libgmp10_6.3.0+dfsg-2ubuntu6_arm64.deb"
+      ],
+      "sha256": "8b09803a6318428836ed522f8891edb2a7cf3197433d6aa1bbdedcd07d4124db",
+      "size": 243082,
+      "control": "Package: libgmp10\nArchitecture: arm64\nVersion: 2:6.3.0+dfsg-2ubuntu6\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: gmp\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 535\nDepends: libc6 (>= 2.38)\nBreaks: postgresql-pgmp (<< 1.0.3-1)\nHomepage: https://gmplib.org/\nDescription: Multiprecision arithmetic library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libmd0:amd64=1.1.0-2build1": {
+      "name": "libmd0",
+      "version": "1.1.0-2build1",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/libm/libmd/libmd0_1.1.0-2build1_amd64.deb"
+      ],
+      "sha256": "77f8cdbf03a43656bbf6604e18bd16834fc8bf2c949d4fbdf24ac297869b667a",
+      "size": 27002,
+      "control": "Package: libmd0\nArchitecture: amd64\nVersion: 1.1.0-2build1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: libmd\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Guillem Jover <guillem@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 79\nDepends: libc6 (>= 2.33)\nHomepage: https://www.hadrons.org/software/libmd/\nDescription: message digest functions from BSD systems - shared library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libmd0:arm64=1.1.0-2build1": {
+      "name": "libmd0",
+      "version": "1.1.0-2build1",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/libm/libmd/libmd0_1.1.0-2build1_arm64.deb"
+      ],
+      "sha256": "9d957330c83693dfd870a56794317395b9519b385a69933828ff8e8e14829aa0",
+      "size": 24590,
+      "control": "Package: libmd0\nArchitecture: arm64\nVersion: 1.1.0-2build1\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: libmd\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Guillem Jover <guillem@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 90\nDepends: libc6 (>= 2.33)\nHomepage: https://www.hadrons.org/software/libmd/\nDescription: message digest functions from BSD systems - shared library\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libncurses6:amd64=6.4+20240113-1ubuntu2": {
+      "name": "libncurses6",
+      "version": "6.4+20240113-1ubuntu2",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/n/ncurses/libncurses6_6.4+20240113-1ubuntu2_amd64.deb"
+      ],
+      "sha256": "f2b8efe3a3e2f622c5266d5a1301048306441885d2bbebc02685cb8c2d097537",
+      "size": 111902,
+      "control": "Package: libncurses6\nArchitecture: amd64\nVersion: 6.4+20240113-1ubuntu2\nMulti-Arch: same\nPriority: standard\nSection: libs\nSource: ncurses\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Ncurses Maintainers <ncurses@packages.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 336\nDepends: libtinfo6 (= 6.4+20240113-1ubuntu2), libc6 (>= 2.34)\nRecommends: libgpm2\nBreaks: cowdancer (<< 0.89~)\nHomepage: https://invisible-island.net/ncurses/\nDescription: shared libraries for terminal handling\nTask: standard\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3",
+        "noble/libtinfo6:amd64=6.4+20240113-1ubuntu2"
+      ]
+    },
+    "noble/libncurses6:arm64=6.4+20240113-1ubuntu2": {
+      "name": "libncurses6",
+      "version": "6.4+20240113-1ubuntu2",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/n/ncurses/libncurses6_6.4+20240113-1ubuntu2_arm64.deb"
+      ],
+      "sha256": "28bd1bd3d9a647d15da1a9c3d397eed873e0d03df2dc427c62bf6411d5049615",
+      "size": 109668,
+      "control": "Package: libncurses6\nArchitecture: arm64\nVersion: 6.4+20240113-1ubuntu2\nMulti-Arch: same\nPriority: standard\nSection: libs\nSource: ncurses\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Ncurses Maintainers <ncurses@packages.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 499\nDepends: libtinfo6 (= 6.4+20240113-1ubuntu2), libc6 (>= 2.34)\nRecommends: libgpm2\nBreaks: cowdancer (<< 0.89~)\nHomepage: https://invisible-island.net/ncurses/\nDescription: shared libraries for terminal handling\nTask: standard\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3",
+        "noble/libtinfo6:arm64=6.4+20240113-1ubuntu2"
+      ]
+    },
+    "noble/libpcre2-8-0:amd64=10.42-4ubuntu2": {
+      "name": "libpcre2-8-0",
+      "version": "10.42-4ubuntu2",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/p/pcre2/libpcre2-8-0_10.42-4ubuntu2_amd64.deb"
+      ],
+      "sha256": "bb38c38adb4ef548f2851b5cf7f70bbdbcb27d582c17550aa053edb9e4098d84",
+      "size": 226574,
+      "control": "Package: libpcre2-8-0\nArchitecture: amd64\nVersion: 10.42-4ubuntu2\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: pcre2\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Matthew Vernon <matthew@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 635\nDepends: libc6 (>= 2.34)\nHomepage: https://pcre.org/\nDescription: New Perl Compatible Regular Expression Library- 8 bit runtime files\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libpcre2-8-0:arm64=10.42-4ubuntu2": {
+      "name": "libpcre2-8-0",
+      "version": "10.42-4ubuntu2",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/p/pcre2/libpcre2-8-0_10.42-4ubuntu2_arm64.deb"
+      ],
+      "sha256": "9ebb6ce8788d75beeb127ee13ebd28746511cf6f2d0499cab5f8f031858152ee",
+      "size": 211682,
+      "control": "Package: libpcre2-8-0\nArchitecture: arm64\nVersion: 10.42-4ubuntu2\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: pcre2\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Matthew Vernon <matthew@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 603\nDepends: libc6 (>= 2.34)\nHomepage: https://pcre.org/\nDescription: New Perl Compatible Regular Expression Library- 8 bit runtime files\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libselinux1:amd64=3.5-2ubuntu2": {
+      "name": "libselinux1",
+      "version": "3.5-2ubuntu2",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/libs/libselinux/libselinux1_3.5-2ubuntu2_amd64.deb"
+      ],
+      "sha256": "c0fe6dfac61d458f3e65c4a2bf6a920030a97d2429e33d0b405a8c4a63ef2864",
+      "size": 79578,
+      "control": "Package: libselinux1\nArchitecture: amd64\nVersion: 3.5-2ubuntu2\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: libselinux\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian SELinux maintainers <selinux-devel@lists.alioth.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 200\nDepends: libc6 (>= 2.38), libpcre2-8-0 (>= 10.22)\nHomepage: https://selinuxproject.org\nDescription: SELinux runtime shared libraries\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3",
+        "noble/libpcre2-8-0:amd64=10.42-4ubuntu2"
+      ]
+    },
+    "noble/libselinux1:arm64=3.5-2ubuntu2": {
+      "name": "libselinux1",
+      "version": "3.5-2ubuntu2",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/libs/libselinux/libselinux1_3.5-2ubuntu2_arm64.deb"
+      ],
+      "sha256": "07a4937bc8eb5a30373a6dcbd54f72761981d4dc342cd62b2e5fb5efe7f0b9b7",
+      "size": 79892,
+      "control": "Package: libselinux1\nArchitecture: arm64\nVersion: 3.5-2ubuntu2\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: libselinux\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Debian SELinux maintainers <selinux-devel@lists.alioth.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 224\nDepends: libc6 (>= 2.38), libpcre2-8-0 (>= 10.22)\nHomepage: https://selinuxproject.org\nDescription: SELinux runtime shared libraries\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3",
+        "noble/libpcre2-8-0:arm64=10.42-4ubuntu2"
+      ]
+    },
+    "noble/libtinfo6:amd64=6.4+20240113-1ubuntu2": {
+      "name": "libtinfo6",
+      "version": "6.4+20240113-1ubuntu2",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/n/ncurses/libtinfo6_6.4+20240113-1ubuntu2_amd64.deb"
+      ],
+      "sha256": "53e1e1753729d04cf65b05e6e58abe06e2bb76cc07eff0e1b2a638a638ca209b",
+      "size": 107794,
+      "control": "Package: libtinfo6\nArchitecture: amd64\nVersion: 6.4+20240113-1ubuntu2\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: ncurses\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Ncurses Maintainers <ncurses@packages.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 556\nDepends: libc6 (>= 2.34)\nBreaks: tmux (<< 3.3a-4)\nHomepage: https://invisible-island.net/ncurses/\nDescription: shared low-level terminfo library for terminal handling\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/libtinfo6:arm64=6.4+20240113-1ubuntu2": {
+      "name": "libtinfo6",
+      "version": "6.4+20240113-1ubuntu2",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/n/ncurses/libtinfo6_6.4+20240113-1ubuntu2_arm64.deb"
+      ],
+      "sha256": "e8d06277be81d0f6e7d49ce796a477a9fc88e755bf3048e0afe44fc14a310b72",
+      "size": 104360,
+      "control": "Package: libtinfo6\nArchitecture: arm64\nVersion: 6.4+20240113-1ubuntu2\nMulti-Arch: same\nPriority: required\nSection: libs\nSource: ncurses\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Ncurses Maintainers <ncurses@packages.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 604\nDepends: libc6 (>= 2.34)\nBreaks: tmux (<< 3.3a-4)\nHomepage: https://invisible-island.net/ncurses/\nDescription: shared low-level terminfo library for terminal handling\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/mawk:amd64=1.3.4.20240123-1build1": {
+      "name": "mawk",
+      "version": "1.3.4.20240123-1build1",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/m/mawk/mawk_1.3.4.20240123-1build1_amd64.deb"
+      ],
+      "sha256": "dc7f7f4dad4b48f6012ea65de3198d8376604afef39f06d65ec6167740e203c9",
+      "size": 127222,
+      "control": "Package: mawk\nArchitecture: amd64\nVersion: 1.3.4.20240123-1build1\nMulti-Arch: foreign\nPriority: required\nSection: utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Boyuan Yang <byang@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 273\nProvides: awk\nDepends: libc6 (>= 2.38)\nHomepage: https://invisible-island.net/mawk/\nDescription: Pattern scanning and text processing language\nTask: minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/mawk:arm64=1.3.4.20240123-1build1": {
+      "name": "mawk",
+      "version": "1.3.4.20240123-1build1",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/m/mawk/mawk_1.3.4.20240123-1build1_arm64.deb"
+      ],
+      "sha256": "a6fa75e49de6327ccdbf664e905cde229df77116a966c310e81c778eba756dca",
+      "size": 123594,
+      "control": "Package: mawk\nArchitecture: arm64\nVersion: 1.3.4.20240123-1build1\nMulti-Arch: foreign\nPriority: required\nSection: utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Boyuan Yang <byang@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 301\nProvides: awk\nDepends: libc6 (>= 2.38)\nHomepage: https://invisible-island.net/mawk/\nDescription: Pattern scanning and text processing language\nTask: minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3"
+      ]
+    },
+    "noble/ncurses-base:amd64=6.4+20240113-1ubuntu2": {
+      "name": "ncurses-base",
+      "version": "6.4+20240113-1ubuntu2",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/n/ncurses/ncurses-base_6.4+20240113-1ubuntu2_all.deb"
+      ],
+      "sha256": "56dbac135d58e580c2c9e33d5fd7c215b48091a54e1d9fa3d41f538f4acbac5f",
+      "size": 25516,
+      "control": "Package: ncurses-base\nArchitecture: all\nVersion: 6.4+20240113-1ubuntu2\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: utils\nSource: ncurses\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Ncurses Maintainers <ncurses@packages.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 384\nProvides: ncurses-runtime\nBreaks: cryptsetup-initramfs (<< 2:2.6.1), ncurses-term (<< 6.4+20230625), neovim (<< 0.6.0), vim-common (<< 2:9.0.1000-2)\nReplaces: ncurses-term (<< 6.4+20230603)\nHomepage: https://invisible-island.net/ncurses/\nDescription: basic terminal type definitions\nTask: minimal\n",
+      "depends_on": []
+    },
+    "noble/ncurses-base:arm64=6.4+20240113-1ubuntu2": {
+      "name": "ncurses-base",
+      "version": "6.4+20240113-1ubuntu2",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/n/ncurses/ncurses-base_6.4+20240113-1ubuntu2_all.deb"
+      ],
+      "sha256": "56dbac135d58e580c2c9e33d5fd7c215b48091a54e1d9fa3d41f538f4acbac5f",
+      "size": 25516,
+      "control": "Package: ncurses-base\nArchitecture: all\nVersion: 6.4+20240113-1ubuntu2\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: utils\nSource: ncurses\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Ncurses Maintainers <ncurses@packages.debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 384\nProvides: ncurses-runtime\nBreaks: cryptsetup-initramfs (<< 2:2.6.1), ncurses-term (<< 6.4+20230625), neovim (<< 0.6.0), vim-common (<< 2:9.0.1000-2)\nReplaces: ncurses-term (<< 6.4+20230603)\nHomepage: https://invisible-island.net/ncurses/\nDescription: basic terminal type definitions\nTask: minimal\n",
+      "depends_on": []
+    },
+    "noble/tar:amd64=1.35+dfsg-3build1": {
+      "name": "tar",
+      "version": "1.35+dfsg-3build1",
+      "suite": "noble",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/t/tar/tar_1.35+dfsg-3build1_amd64.deb"
+      ],
+      "sha256": "015b65ef176021c1846ec8b6152167d5d266c1949ec30ee3367e95fa2b2ead27",
+      "size": 253398,
+      "control": "Package: tar\nArchitecture: amd64\nVersion: 1.35+dfsg-3build1\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Janos Lenart <ocsi@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 708\nPre-Depends: libacl1 (>= 2.2.23), libc6 (>= 2.38), libselinux1 (>= 3.1~)\nSuggests: bzip2, ncompress, xz-utils, tar-scripts, tar-doc\nConflicts: cpio (<= 2.4.2-38)\nBreaks: dpkg-dev (<< 1.14.26)\nReplaces: cpio (<< 2.4.2-39)\nHomepage: https://www.gnu.org/software/tar/\nDescription: GNU version of the tar archiving utility\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:amd64=2.39-0ubuntu8.3",
+        "noble-updates/libacl1:amd64=2.3.2-1build1.1",
+        "noble/libselinux1:amd64=3.5-2ubuntu2"
+      ]
+    },
+    "noble/tar:arm64=1.35+dfsg-3build1": {
+      "name": "tar",
+      "version": "1.35+dfsg-3build1",
+      "suite": "noble",
+      "architecture": "arm64",
+      "urls": [
+        "https://snapshot.ubuntu.com/ubuntu/20250101T000000Z/pool/main/t/tar/tar_1.35+dfsg-3build1_arm64.deb"
+      ],
+      "sha256": "2df76253d79fd27b8e10b4b1426e2a229c1f374406a80607878eb66bdc1edcf6",
+      "size": 247906,
+      "control": "Package: tar\nArchitecture: arm64\nVersion: 1.35+dfsg-3build1\nMulti-Arch: foreign\nPriority: required\nEssential: yes\nSection: utils\nOrigin: Ubuntu\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nOriginal-Maintainer: Janos Lenart <ocsi@debian.org>\nBugs: https://bugs.launchpad.net/ubuntu/+filebug\nInstalled-Size: 760\nPre-Depends: libacl1 (>= 2.2.23), libc6 (>= 2.38), libselinux1 (>= 3.1~)\nSuggests: bzip2, ncompress, xz-utils, tar-scripts, tar-doc\nConflicts: cpio (<= 2.4.2-38)\nBreaks: dpkg-dev (<< 1.14.26)\nReplaces: cpio (<< 2.4.2-39)\nHomepage: https://www.gnu.org/software/tar/\nDescription: GNU version of the tar archiving utility\nTask: cloud-minimal, minimal, server-minimal\n",
+      "depends_on": [
+        "noble-security/libc6:arm64=2.39-0ubuntu8.3",
+        "noble-updates/libacl1:arm64=2.3.2-1build1.1",
+        "noble/libselinux1:arm64=3.5-2ubuntu2"
+      ]
+    }
+  },
+  "layers": [
+    {
+      "name": "default",
+      "packages": {
+        "amd64": [
+          "noble-security/dpkg:amd64=1.22.6ubuntu6.1",
+          "noble-security/gcc-14-base:amd64=14.2.0-4ubuntu2~24.04",
+          "noble-security/libc6:amd64=2.39-0ubuntu8.3",
+          "noble-security/libgcc-s1:amd64=14.2.0-4ubuntu2~24.04",
+          "noble-security/libssl3t64:amd64=3.0.13-0ubuntu3.4",
+          "noble-updates/base-files:amd64=13ubuntu10.1",
+          "noble-updates/libacl1:amd64=2.3.2-1build1.1",
+          "noble-updates/libbz2-1.0:amd64=1.0.8-5.1build0.1",
+          "noble-updates/liblzma5:amd64=5.6.1+really5.4.5-1build0.1",
+          "noble-updates/libzstd1:amd64=1.5.5+dfsg2-2build1.1",
+          "noble-updates/tzdata:amd64=2024a-3ubuntu1.1",
+          "noble-updates/zlib1g:amd64=1:1.3.dfsg-3.1ubuntu2.1",
+          "noble/bash:amd64=5.2.21-2ubuntu4",
+          "noble/coreutils:amd64=9.4-3ubuntu6",
+          "noble/debconf:amd64=1.5.86ubuntu1",
+          "noble/debianutils:amd64=5.17build1",
+          "noble/libattr1:amd64=1:2.5.2-1build1",
+          "noble/libcrypt1:amd64=1:4.4.36-4build1",
+          "noble/libgmp10:amd64=2:6.3.0+dfsg-2ubuntu6",
+          "noble/libmd0:amd64=1.1.0-2build1",
+          "noble/libncurses6:amd64=6.4+20240113-1ubuntu2",
+          "noble/libpcre2-8-0:amd64=10.42-4ubuntu2",
+          "noble/libselinux1:amd64=3.5-2ubuntu2",
+          "noble/libtinfo6:amd64=6.4+20240113-1ubuntu2",
+          "noble/mawk:amd64=1.3.4.20240123-1build1",
+          "noble/ncurses-base:amd64=6.4+20240113-1ubuntu2",
+          "noble/tar:amd64=1.35+dfsg-3build1"
+        ],
+        "arm64": [
+          "noble-security/dpkg:arm64=1.22.6ubuntu6.1",
+          "noble-security/gcc-14-base:arm64=14.2.0-4ubuntu2~24.04",
+          "noble-security/libc6:arm64=2.39-0ubuntu8.3",
+          "noble-security/libgcc-s1:arm64=14.2.0-4ubuntu2~24.04",
+          "noble-security/libssl3t64:arm64=3.0.13-0ubuntu3.4",
+          "noble-updates/base-files:arm64=13ubuntu10.1",
+          "noble-updates/libacl1:arm64=2.3.2-1build1.1",
+          "noble-updates/libbz2-1.0:arm64=1.0.8-5.1build0.1",
+          "noble-updates/liblzma5:arm64=5.6.1+really5.4.5-1build0.1",
+          "noble-updates/libzstd1:arm64=1.5.5+dfsg2-2build1.1",
+          "noble-updates/tzdata:arm64=2024a-3ubuntu1.1",
+          "noble-updates/zlib1g:arm64=1:1.3.dfsg-3.1ubuntu2.1",
+          "noble/bash:arm64=5.2.21-2ubuntu4",
+          "noble/coreutils:arm64=9.4-3ubuntu6",
+          "noble/debconf:arm64=1.5.86ubuntu1",
+          "noble/debianutils:arm64=5.17build1",
+          "noble/libattr1:arm64=1:2.5.2-1build1",
+          "noble/libcrypt1:arm64=1:4.4.36-4build1",
+          "noble/libgmp10:arm64=2:6.3.0+dfsg-2ubuntu6",
+          "noble/libmd0:arm64=1.1.0-2build1",
+          "noble/libncurses6:arm64=6.4+20240113-1ubuntu2",
+          "noble/libpcre2-8-0:arm64=10.42-4ubuntu2",
+          "noble/libselinux1:arm64=3.5-2ubuntu2",
+          "noble/libtinfo6:arm64=6.4+20240113-1ubuntu2",
+          "noble/mawk:arm64=1.3.4.20240123-1build1",
+          "noble/ncurses-base:arm64=6.4+20240113-1ubuntu2",
+          "noble/tar:arm64=1.35+dfsg-3build1"
+        ]
+      }
+    }
+  ]
 }

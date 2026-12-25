@@ -33,20 +33,18 @@ jobs:
             name: examples
           - dir: e2e/smoke
             name: e2e-smoke
-          - dir: e2e/custom_awk
-            name: e2e-custom-awk
-            # Repositories that must not exist after the build, as a regular expression.
-            unfetched_repos: "goawk|[~+]ape"
-          - dir: e2e/custom_extension
-            name: e2e-custom-extension
-            # The platform for remote execution is in `@rules_distroless`, which has another name there.
-            no_rbe: true
+            # A repository that must not exist after the build on Linux, which is for amd64.
+            unfetched_repos: "[+~]bullseye_arm64$"
+            unfetched_repos_os: Linux
+          - dir: e2e/custom_toolchain
+            name: e2e-custom-toolchain
+            unfetched_repos: "distroless_tool_"
           - dir: e2e/invalid_key
             name: e2e-invalid-key
-            expect_failure_log: "GPG verification failed"
+            lock_failure: "GPG verification failed"
           - dir: e2e/no_gpg_keys
             name: e2e-no-gpg-keys
-            expect_failure_log: "signature verification is required by default"
+            lock_failure: "signature verification is required by default"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -64,7 +62,7 @@ jobs:
       - name: Configure BuildBuddy
         env:
           BB_KEY: ${{ env.CACHE_WRITER == 'true' && secrets.BB_RW_KEY || vars.BB_RO_KEY }}
-          BB_CONFIG: ${{ runner.os == 'Linux' && !matrix.workspace.no_rbe && 'rbe' || 'buildbuddy' }}
+          BB_CONFIG: ${{ runner.os == 'Linux' && 'rbe' || 'buildbuddy' }}
         run: |
           if [[ -z "$BB_KEY" ]]; then
             echo "::notice::No BuildBuddy key, running without BuildBuddy"
@@ -78,20 +76,27 @@ jobs:
           build --remote_upload_local_results=$CACHE_WRITER
           build --build_metadata=COMMIT_SHA=$GITHUB_SHA
           EOF
-      - if: ${{ !matrix.workspace.expect_failure_log }}
+      - if: ${{ !matrix.workspace.lock_failure }}
         run: bazel test --test_output=errors //...
         working-directory: ${{ matrix.workspace.dir }}
-      - if: ${{ matrix.workspace.expect_failure_log }}
+      - name: Check that the lock target fails
+        if: ${{ matrix.workspace.lock_failure }}
+        env:
+          LOCK_FAILURE: ${{ matrix.workspace.lock_failure }}
         run: |
-          if bazel build //... > stderr.log 2>&1; then
-            echo "Expected build to fail, but it succeeded!"
+          # Without a lockfile, a build must still work.
+          bazel build //...
+          if bazel run @bullseye//:lock > stderr.log 2>&1; then
+            cat stderr.log
+            echo "Expected the lock target to fail, but it succeeded!"
             exit 1
           fi
           cat stderr.log
-          grep -q "${{ matrix.workspace.expect_failure_log }}" stderr.log
+          grep -qF "$LOCK_FAILURE" stderr.log
+          test ! -e bullseye.lock.json
         working-directory: ${{ matrix.workspace.dir }}
-      - name: Check that the build did not fetch the default awk
-        if: ${{ matrix.workspace.unfetched_repos }}
+      - name: Check which repositories the build did not fetch
+        if: ${{ matrix.workspace.unfetched_repos && (!matrix.workspace.unfetched_repos_os || matrix.workspace.unfetched_repos_os == runner.os) }}
         env:
           UNFETCHED_REPOS: ${{ matrix.workspace.unfetched_repos }}
         run: |

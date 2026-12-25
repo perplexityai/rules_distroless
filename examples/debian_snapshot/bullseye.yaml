@@ -1,41 +1,33 @@
-# Packages for examples/debian_snapshot.
-#
-#  Anytime this file is changed, the lockfile needs to be regenerated.
-#
-#  To generate the bullseye.lock.json run the following command
-#
-#     bazel run @bullseye//:lock
-#
-# See debian_package_index at WORKSPACE.bazel
-version: 1
-
+# The packages of the image. After a change, run: bazel run @bullseye//:lock
 sources:
-  - channel: bullseye main contrib
-    urls:
-      - https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z
-      - https://snapshot.debian.org/archive/debian/20240210T223313Z
-  - channel: bullseye-security main
-    url: https://snapshot-cloudflare.debian.org/archive/debian-security/20240210T223313Z
-  - channel: bullseye-updates main
-    url: https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z/
-  - channel: cloud-sdk main
-    url: https://packages.cloud.google.com/apt
-
-archs:
-  - "amd64"
-  - "arm64"
+  - urls: [https://snapshot.debian.org/archive/debian/20240901T024950Z]
+    suites: [bullseye, bullseye-updates]
+    components: [main, contrib]
+    architectures: [amd64, arm64]
+    gpg_keys: [../keys/debian-test-keys.asc]
+    reproducible: true
+  - urls: [https://snapshot.debian.org/archive/debian-security/20240901T024950Z]
+    suites: [bullseye-security]
+    components: [main]
+    architectures: [amd64, arm64]
+    gpg_keys: [../keys/debian-test-keys.asc]
+    reproducible: true
 
 packages:
-  - "ncurses-base"
-  - "libncurses6"
-  - "tzdata"
-  - "coreutils"
-  - "dpkg"
-  - "apt"
-  - "perl"
-  - "ca-certificates"
-  - "nvidia-kernel-common"
-  - "bash"
-  - "nginx-full"
-  - "nginx-core"
-  - "google-cloud-cli"
+  - apt
+  - bash
+  - ca-certificates
+  - coreutils
+  - dpkg
+  - libncurses6
+  - ncurses-base
+  - nvidia-kernel-common
+  - perl
+  - tzdata
+
+# Layers that change less often come first. All other packages are in the layer `default`.
+layers:
+  - name: base
+    packages: [bash, coreutils, tzdata]
+  - name: perl
+    packages: [perl]

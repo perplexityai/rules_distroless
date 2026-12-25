@@ -1,6 +1,5 @@
-load("@aspect_bazel_lib//lib:diff_test.bzl", "diff_test")
 load("@rules_distroless//distroless:defs.bzl", "passwd")
-load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
+load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_file", "assert_tar_mtree")
 
 passwd(
     name = "passwd",
@@ -16,10 +15,13 @@ passwd(
     ],
 )
 
-diff_test(
+assert_tar_file(
     name = "test_passwd_content",
-    file1 = "passwd_content",
-    file2 = "passwd.expected.txt",
+    actual = "passwd",
+    expected = """\
+root:!:0:0:root:/root:/usr/bin/bash
+""",
+    path = "./etc/passwd",
 )
 
 assert_tar_mtree(

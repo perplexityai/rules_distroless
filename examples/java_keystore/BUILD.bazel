@@ -1,5 +1,6 @@
 load("@rules_distroless//distroless:defs.bzl", "java_keystore")
-load("@rules_distroless//distroless/tests:asserts.bzl", "assert_jks_listing", "assert_tar_mtree")
+load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
+load(":keytool.bzl", "assert_keystore_listing")
 
 java_keystore(
     name = "java_keystore",
@@ -12,14 +13,14 @@ java_keystore(
 )
 
 filegroup(
-    name = "java_keystore_jks",
+    name = "java_keystore_file",
     srcs = [":java_keystore"],
-    output_group = "jks",
+    output_group = "keystore",
 )
 
-assert_jks_listing(
-    name = "test_java_keystore_jks",
-    actual = "java_keystore_jks",
+assert_keystore_listing(
+    name = "test_java_keystore_file",
+    actual = "java_keystore_file",
     expected = "expected.jks.output",
 )
 

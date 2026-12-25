@@ -11,19 +11,17 @@ local_path_override(
     path = "..",
 )
 
-bazel_dep(name = "aspect_bazel_lib", version = "2.19.3")
 bazel_dep(name = "bazel_lib", version = "3.0.0")
 bazel_dep(name = "bazel_skylib", version = "1.8.2")
-bazel_dep(name = "rules_oci", version = "2.0.0")
+bazel_dep(name = "rules_oci", version = "2.3.0")
 bazel_dep(name = "rules_java", version = "9.1.0")
 bazel_dep(name = "container_structure_test", version = "1.19.1")
 bazel_dep(name = "platforms", version = "1.0.0")
 bazel_dep(name = "tar.bzl", version = "0.10.7")
 
-# Toolchains from aspect_bazel_lib
-bazel_lib_toolchains = use_extension("@aspect_bazel_lib//lib:extensions.bzl", "toolchains")
-use_repo(bazel_lib_toolchains, "bsd_tar_toolchains")
-use_repo(bazel_lib_toolchains, "zstd_toolchains")
+# For the tests, and to make some inputs.
+tar_toolchains = use_extension("@tar.bzl//tar:extensions.bzl", "toolchains")
+use_repo(tar_toolchains, "bsd_tar_toolchains")
 
 # Test fixture packages
 http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
@@ -49,97 +47,16 @@ http_archive(
     urls = ["https://snapshot.debian.org/archive/debian-security/20231106T230332Z/pool/updates/main/g/glibc/libc-bin_2.36-9+deb12u3_armhf.deb"],
 )
 
-# APT extension for Debian/Ubuntu packages
+# Packages, each with a manifest and a lockfile
 apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
-
-# Debian Bullseye sources (for debian_snapshot example)
-# Using September 2024 snapshot with OpenPGP signature verification
-apt.sources_list(
-    architectures = [
-        "amd64",
-        "arm64",
-    ],
-    components = [
-        "main",
-        "contrib",
-    ],
-    gpg_keys = ["//keys:debian-test-keys.asc"],
-    suites = [
-        "bullseye",
-        "bullseye-updates",
-    ],
-    types = ["deb"],
-    uris = ["https://snapshot.debian.org/archive/debian/20240901T024950Z"],
+apt.from_lock(
+    name = "bullseye",
+    lock = "//debian_snapshot:bullseye.lock.json",
+    manifest = "//debian_snapshot:bullseye.yaml",
 )
-apt.sources_list(
-    architectures = [
-        "amd64",
-        "arm64",
-    ],
-    components = ["main"],
-    gpg_keys = ["//keys:debian-test-keys.asc"],
-    suites = ["bullseye-security"],
-    types = ["deb"],
-    uris = ["https://snapshot.debian.org/archive/debian-security/20240901T024950Z"],
+apt.from_lock(
+    name = "noble",
+    lock = "//ubuntu_snapshot:noble.lock.json",
+    manifest = "//ubuntu_snapshot:noble.yaml",
 )
-
-# Ubuntu Noble sources (for ubuntu_snapshot example)
-# NOTE: Commented out because snapshot URLs are returning 404
-# apt.sources_list(
-#     architectures = [
-#         "amd64",
-#         "arm64",
-#     ],
-#     components = ["main"],
-#     suites = [
-#         "noble",
-#         "noble-security",
-#         "noble-updates",
-#     ],
-#     types = ["deb"],
-#     uris = ["https://snapshot.ubuntu.com/ubuntu/20240301T030400Z"],
-# )
-
-# Install packages for Debian Bullseye example
-apt.install(
-    dependency_set = "bullseye",
-    packages = [
-        "apt",
-        "bash",
-        "ca-certificates",
-        "coreutils",
-        "dpkg",
-        "libbsd-dev",
-        "libncurses6",
-        "ncurses-base",
-        "nvidia-kernel-common",
-        "perl",
-        "tzdata",
-    ],
-    suites = [
-        "bullseye",
-        "bullseye-updates",
-        "bullseye-security",
-    ],
-)
-
-# Install packages for Ubuntu Noble example
-# NOTE: Commented out because snapshot URLs are returning 404
-# apt.install(
-#     dependency_set = "noble",
-#     packages = [
-#         "bash",
-#         "coreutils",
-#         "dpkg",
-#         "libncurses6",
-#         "ncurses-base",
-#         "tzdata",
-#     ],
-#     suites = [
-#         "noble",
-#         "noble-security",
-#         "noble-updates",
-#     ],
-# )
-
-use_repo(apt, "bullseye")
+use_repo(apt, "bullseye", "noble")
