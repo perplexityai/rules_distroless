@@ -1,129 +1,16 @@
-load("@bazel_lib//:bzl_library.bzl", "bzl_library")
-load("@rules_java//java:defs.bzl", "java_binary")
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 
-exports_files([
-    "cacerts.sh",
-    "locale.sh",
-    "flatten.sh",
-])
-
-java_binary(
-    name = "keystore_binary",
-    srcs = ["JavaKeyStore.java"],
-    javacopts = [
-        "-Xlint:-options",
+bzl_library(
+    name = "rules",
+    srcs = [
+        "cacerts.bzl",
+        "dpkg_status.bzl",
+        "etc.bzl",
+        "java_keystore.bzl",
+        "locale.bzl",
+        "rootfs.bzl",
+        "tool.bzl",
     ],
-    main_class = "JavaKeyStore",
-    visibility = ["//visibility:public"],
-)
-
-bzl_library(
-    name = "awk_toolchain",
-    srcs = ["awk_toolchain.bzl"],
-    visibility = [
-        "//apt:__subpackages__",
-        "//distroless:__subpackages__",
-    ],
-)
-
-bzl_library(
-    name = "cacerts",
-    srcs = ["cacerts.bzl"],
-    visibility = ["//distroless:__subpackages__"],
-    deps = [":tar"],
-)
-
-bzl_library(
-    name = "locale",
-    srcs = ["locale.bzl"],
-    visibility = ["//distroless:__subpackages__"],
-    deps = [
-        ":awk_toolchain",
-        ":tar",
-    ],
-)
-
-bzl_library(
-    name = "group",
-    srcs = ["group.bzl"],
-    visibility = ["//distroless:__subpackages__"],
-    deps = [
-        ":tar",
-        ":util",
-        "@bazel_lib//lib:expand_template",
-        "@bazel_lib//lib:utils",
-        "@bazel_skylib//rules:write_file",
-        "@tar.bzl//tar:tar",
-    ],
-)
-
-bzl_library(
-    name = "os_release",
-    srcs = ["os_release.bzl"],
-    visibility = ["//distroless:__subpackages__"],
-    deps = [
-        ":tar",
-        "@bazel_lib//lib:expand_template",
-        "@bazel_lib//lib:utils",
-        "@bazel_skylib//rules:write_file",
-        "@tar.bzl//tar:tar",
-    ],
-)
-
-bzl_library(
-    name = "passwd",
-    srcs = ["passwd.bzl"],
-    visibility = ["//distroless:__subpackages__"],
-    deps = [
-        ":tar",
-        ":util",
-        "@bazel_lib//lib:expand_template",
-        "@bazel_lib//lib:utils",
-        "@bazel_skylib//rules:write_file",
-        "@tar.bzl//tar:tar",
-    ],
-)
-
-bzl_library(
-    name = "java_keystore",
-    srcs = ["java_keystore.bzl"],
-    visibility = ["//distroless:__subpackages__"],
-    deps = [":tar"],
-)
-
-bzl_library(
-    name = "home",
-    srcs = ["home.bzl"],
-    visibility = ["//distroless:__subpackages__"],
-    deps = [
-        ":tar",
-        ":util",
-        "@tar.bzl//tar:tar",
-    ],
-)
-
-bzl_library(
-    name = "flatten",
-    srcs = ["flatten.bzl"],
-    visibility = ["//distroless:__subpackages__"],
-    deps = [
-        ":awk_toolchain",
-        ":tar",
-    ],
-)
-
-bzl_library(
-    name = "tar",
-    srcs = ["tar.bzl"],
-    visibility = [
-        "//apt:__subpackages__",
-        "//distroless:__subpackages__",
-    ],
-    deps = ["@tar.bzl//tar:tar"],
-)
-
-bzl_library(
-    name = "util",
-    srcs = ["util.bzl"],
-    visibility = ["//distroless:__subpackages__"],
+    visibility = ["//distroless:__pkg__"],
+    deps = ["//distroless/toolchain"],
 )

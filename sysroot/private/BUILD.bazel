@@ -1,0 +1,16 @@
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
+
+# Generated BUILD files load these.
+exports_files(glob(["*.bzl"]))
+
+bzl_library(
+    name = "rules",
+    srcs = glob(["*.bzl"]),
+    visibility = ["//sysroot:__subpackages__"],
+    deps = [
+        "//distroless/toolchain",
+        "//private:auth",
+        "@rules_cc//cc:find_cc_toolchain_bzl",
+        "@rules_cc//cc/common",
+    ],
+)

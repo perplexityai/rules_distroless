@@ -1,71 +1,51 @@
-"jks"
+"java_keystore"
 
-load(":tar.bzl", "tar_lib")
+load(":tool.bzl", "TOOLCHAINS", "layer_args", "layer_attrs", "mode_attr", "run_tool")
 
-_DOC = """Create a java keystore (database) of cryptographic keys, X.509 certificate chains, and trusted certificates.
+_DOC = """Make a layer with a Java keystore of trusted certificates.
 
-Currently only public  X.509 are supported as part of the PUBLIC API contract.
+It is in `/etc/ssl/certs/java/cacerts`, and has the password `changeit`. The output group
+`keystore` has the keystore itself.
 """
 
 def _java_keystore_impl(ctx):
-    jks = ctx.actions.declare_file(ctx.attr.name + ".jks")
-
-    args = ctx.actions.args()
-    args.add(jks)
+    output, args = layer_args(ctx)
+    keystore = ctx.actions.declare_file(ctx.label.name + (".jks" if ctx.attr.format == "jks" else ".p12"))
+    args.add(keystore, format = "--keystore-out=%s")
+    args.add(ctx.attr.format, format = "--format=%s")
+    args.add(ctx.attr.mode, format = "--mode=%s")
     args.add_all(ctx.files.certificates)
-
-    ctx.actions.run(
-        executable = ctx.executable._java_keystore,
+    run_tool(
+        ctx,
+        "java-keystore",
+        args,
         inputs = ctx.files.certificates,
-        outputs = [jks],
-        arguments = [args],
-        mnemonic = "JavaKeyStoreGenerate",
-        progress_message = "Creating Java keystore %{label}",
+        outputs = [output, keystore],
+        mnemonic = "DistrolessJavaKeystore",
+        progress_message = "Writing Java keystore %{label}",
     )
-
-    output = ctx.actions.declare_file(ctx.attr.name + ".tar.gz")
-    mtree = tar_lib.create_mtree(ctx)
-
-    # TODO: We should have a rule `rootfs` that creates the filesystem root.
-    # We'll add this for now to match distroless images.
-    mtree.add_dir("/etc", mode = ctx.attr.mode, time = ctx.attr.time)
-    mtree.add_parents("/etc/ssl/certs/java", mode = ctx.attr.mode, time = ctx.attr.time, skip = [1])
-
-    # TODO: remove??
-    mtree.add_file("/etc/ssl/certs/java/cacerts", jks, mode = "0644", time = ctx.attr.time)
-    mtree.build(output = output, mnemonic = "JavaKeyStore", inputs = [jks])
-
     return [
         DefaultInfo(files = depset([output])),
-        OutputGroupInfo(
-            jks = depset([jks]),
-        ),
+        OutputGroupInfo(keystore = depset([keystore])),
     ]
 
 java_keystore = rule(
     doc = _DOC,
-    attrs = {
-        "_java_keystore": attr.label(
-            executable = True,
-            cfg = "exec",
-            default = ":keystore_binary",
-        ),
-        "certificates": attr.label_list(
-            allow_files = True,
-            mandatory = True,
-            allow_empty = False,
-        ),
-        "mode": attr.string(
-            doc = "mode for the entries",
-            default = "0755",
-        ),
-        "time": attr.string(
-            doc = "time for the entries",
-            default = "0.0",
-        ),
-    },
     implementation = _java_keystore_impl,
-    toolchains = [
-        tar_lib.TOOLCHAIN_TYPE,
-    ],
+    attrs = dict(
+        layer_attrs(),
+        certificates = attr.label_list(
+            allow_empty = False,
+            allow_files = True,
+            doc = "PEM files with one or more X.509 certificates.",
+            mandatory = True,
+        ),
+        format = attr.string(
+            default = "jks",
+            doc = "`pkcs12` needs Java 8u301 or later.",
+            values = ["jks", "pkcs12"],
+        ),
+        mode = mode_attr(),
+    ),
+    toolchains = TOOLCHAINS,
 )

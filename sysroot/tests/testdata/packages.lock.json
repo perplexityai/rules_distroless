@@ -1,0 +1,74 @@
+{
+  "version": 2,
+  "kind": "distroless-lock",
+  "manifest_sha256": "195a87fd6783443d3d8752a4a053dd9ab5bf912b44eea91acde96721d6abb06a",
+  "mergedusr": false,
+  "sources": [
+    {
+      "urls": [
+        "https://snapshot.debian.org/archive/debian/20240901T024950Z"
+      ],
+      "suite": "bullseye",
+      "components": [
+        "main"
+      ],
+      "architectures": [
+        "amd64"
+      ],
+      "indices": [
+        {
+          "path": "dists/bullseye/main/binary-amd64/Packages.xz",
+          "sha256": "1c3405444297ead864711c18e64bce4810db63b48340a2f9d81182d9f235ad71",
+          "size": 8065948
+        }
+      ]
+    }
+  ],
+  "requested": {
+    "amd64": [
+      "bullseye/zlib1g-dev:amd64=1:1.2.11.dfsg-2+deb11u2",
+      "bullseye/zlib1g:amd64=1:1.2.11.dfsg-2+deb11u2"
+    ]
+  },
+  "packages": {
+    "bullseye/zlib1g-dev:amd64=1:1.2.11.dfsg-2+deb11u2": {
+      "name": "zlib1g-dev",
+      "version": "1:1.2.11.dfsg-2+deb11u2",
+      "suite": "bullseye",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.debian.org/archive/debian/20240901T024950Z/pool/main/z/zlib/zlib1g-dev_1.2.11.dfsg-2+deb11u2_amd64.deb"
+      ],
+      "sha256": "f49fc849870c4e64fed2794722841ee950c1788f7fe90b3a091e6a098a46cd33",
+      "size": 191260,
+      "control": "Package: zlib1g-dev\nSource: zlib\nVersion: 1:1.2.11.dfsg-2+deb11u2\nInstalled-Size: 578\nMaintainer: Mark Brown <broonie@debian.org>\nArchitecture: amd64\nProvides: libz-dev\nDepends: zlib1g (= 1:1.2.11.dfsg-2+deb11u2), libc6-dev | libc-dev\nConflicts: zlib1-dev\nDescription: compression library - development\nMulti-Arch: same\nHomepage: http://zlib.net/\nSection: libdevel\nPriority: optional\n",
+      "depends_on": [
+        "bullseye/zlib1g:amd64=1:1.2.11.dfsg-2+deb11u2"
+      ]
+    },
+    "bullseye/zlib1g:amd64=1:1.2.11.dfsg-2+deb11u2": {
+      "name": "zlib1g",
+      "version": "1:1.2.11.dfsg-2+deb11u2",
+      "suite": "bullseye",
+      "architecture": "amd64",
+      "urls": [
+        "https://snapshot.debian.org/archive/debian/20240901T024950Z/pool/main/z/zlib/zlib1g_1.2.11.dfsg-2+deb11u2_amd64.deb"
+      ],
+      "sha256": "03d2ab2174af76df6f517b854b77460fbdafc3dac0dca979317da67538159a3e",
+      "size": 91420,
+      "control": "Package: zlib1g\nSource: zlib\nVersion: 1:1.2.11.dfsg-2+deb11u2\nInstalled-Size: 167\nMaintainer: Mark Brown <broonie@debian.org>\nArchitecture: amd64\nProvides: libz1\nDepends: libc6 (>= 2.14)\nConflicts: zlib1 (<= 1:1.0.4-7)\nBreaks: libxml2 (<< 2.7.6.dfsg-2), texlive-binaries (<< 2009-12)\nDescription: compression library - runtime\nMulti-Arch: same\nHomepage: http://zlib.net/\nSection: libs\nPriority: optional\n",
+      "depends_on": []
+    }
+  },
+  "layers": [
+    {
+      "name": "default",
+      "packages": {
+        "amd64": [
+          "bullseye/zlib1g-dev:amd64=1:1.2.11.dfsg-2+deb11u2",
+          "bullseye/zlib1g:amd64=1:1.2.11.dfsg-2+deb11u2"
+        ]
+      }
+    }
+  ]
+}

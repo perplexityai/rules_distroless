@@ -1,0 +1,17 @@
+# After a change, run in this directory:
+#   bazel run //distroless/toolchain:distroless-tool -- apt-lock --manifest=$PWD/packages.yaml --out=$PWD/packages.lock.json
+sources:
+  - urls: [https://snapshot.debian.org/archive/debian/20240901T024950Z]
+    suites: [bullseye]
+    components: [main]
+    architectures: [amd64]
+    gpg_keys: [../../../apt/tests/testdata/debian-test-keys.asc]
+    reproducible: true
+
+# The C library comes from the C++ toolchain. Without its packages, `depends_on` of
+# zlib1g-dev is empty, so add the ID of zlib1g there by hand.
+packages:
+  - name: zlib1g
+    include_transitive: false
+  - name: zlib1g-dev
+    include_transitive: false

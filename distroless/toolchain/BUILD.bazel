@@ -1,0 +1,44 @@
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
+load("//distroless/toolchain/private:versions.bzl", "PLATFORMS")
+load(":toolchain.bzl", "distroless_tool_binary")
+
+exports_files([
+    "extensions.bzl",
+    "toolchain.bzl",
+])
+
+toolchain_type(
+    name = "type",
+    visibility = ["//visibility:public"],
+)
+
+# `toolchain` is only a reference, so Bazel does not fetch the repositories of the
+# toolchains that it does not select.
+[
+    toolchain(
+        name = platform,
+        exec_compatible_with = constraints,
+        toolchain = "@distroless_tool_{}//:toolchain".format(platform),
+        toolchain_type = ":type",
+    )
+    for (platform, constraints) in PLATFORMS.items()
+]
+
+# The tool of the selected toolchain, for `bazel run` and for genrules.
+distroless_tool_binary(
+    name = "distroless-tool",
+    visibility = ["//visibility:public"],
+)
+
+bzl_library(
+    name = "extensions",
+    srcs = ["extensions.bzl"],
+    visibility = ["//visibility:public"],
+    deps = ["//distroless/toolchain/private:versions"],
+)
+
+bzl_library(
+    name = "toolchain",
+    srcs = ["toolchain.bzl"],
+    visibility = ["//visibility:public"],
+)

@@ -1,104 +1,56 @@
 module(
     name = "rules_distroless",
-    # The lowest version that bazel_lib supports.
     bazel_compatibility = [">=7.4.0"],
-    compatibility_level = 1,
+    compatibility_level = 2,
 )
 
-bazel_dep(name = "bazel_lib", version = "3.0.0")
 bazel_dep(name = "bazel_skylib", version = "1.5.0")
 bazel_dep(name = "platforms", version = "0.0.10")
+
+# Only for `//sysroot`.
 bazel_dep(name = "rules_cc", version = "0.2.8")
-bazel_dep(name = "rules_java", version = "8.8.0")
-bazel_dep(name = "tar.bzl", version = "0.10.7")
 
-bazel_lib_toolchains = use_extension("@bazel_lib//lib:extensions.bzl", "toolchains")
+# The prebuilt tool. Bazel only fetches the one for the execution platform, and none
+# if another toolchain is selected.
+distroless_toolchains = use_extension("//distroless/toolchain:extensions.bzl", "distroless_toolchains")
 use_repo(
-    bazel_lib_toolchains,
-    "coreutils_darwin_amd64",
-    "coreutils_darwin_arm64",
-    "coreutils_linux_amd64",
-    "coreutils_linux_arm64",
-    "coreutils_toolchains",
-    "coreutils_windows_amd64",
-    "coreutils_windows_arm64",
-    "zstd_darwin_amd64",
-    "zstd_darwin_arm64",
-    "zstd_linux_amd64",
-    "zstd_linux_arm64",
-    "zstd_toolchains",
+    distroless_toolchains,
+    "distroless_tool_darwin_amd64",
+    "distroless_tool_darwin_arm64",
+    "distroless_tool_linux_amd64",
+    "distroless_tool_linux_arm64",
+    "distroless_tool_windows_amd64",
 )
 
-tar_toolchains = use_extension("@tar.bzl//tar:extensions.bzl", "toolchains")
-use_repo(
-    tar_toolchains,
-    "bsd_tar_toolchains",
-    "bsd_tar_toolchains_darwin_amd64",
-    "bsd_tar_toolchains_darwin_arm64",
-    "bsd_tar_toolchains_linux_amd64",
-    "bsd_tar_toolchains_linux_arm64",
-    "bsd_tar_toolchains_windows_amd64",
-    "bsd_tar_toolchains_windows_arm64",
-)
-
-register_toolchains("//distroless:default_awk_toolchain")
-
-# The default awk is GoAWK, a static binary that needs nothing from the host.
-# Bazel only fetches the archive for the execution platform, and only if no other
-# awk toolchain is selected.
-http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
-
-http_archive(
-    name = "goawk_darwin_amd64",
-    build_file_content = """exports_files(["goawk"])""",
-    sha256 = "3a55975e6c21e3c863f0c2a25d194b592c487d59865236a716ae68d8afb2ad7c",
-    urls = [
-        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_darwin_amd64.tar.gz",
-        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_darwin_amd64.tar.gz",
-    ],
-)
-
-http_archive(
-    name = "goawk_darwin_arm64",
-    build_file_content = """exports_files(["goawk"])""",
-    sha256 = "21ae23ad87652abe2f7e8ca4473570e4098f8e2906975a12db235f2e60a2dce9",
-    urls = [
-        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_darwin_arm64.tar.gz",
-        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_darwin_arm64.tar.gz",
-    ],
-)
-
-http_archive(
-    name = "goawk_linux_amd64",
-    build_file_content = """exports_files(["goawk"])""",
-    sha256 = "0b4a84798bb24479f2acd16dfb6e809046ca8d2572be52d621db59e3faba3bee",
-    urls = [
-        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_linux_amd64.tar.gz",
-        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_linux_amd64.tar.gz",
-    ],
-)
-
-http_archive(
-    name = "goawk_linux_arm64",
-    build_file_content = """exports_files(["goawk"])""",
-    sha256 = "e744a944e9dcdd1e4fd7c0f51f6aefcba201dd5cf2038a91540efa0d0236ec31",
-    urls = [
-        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_linux_arm64.tar.gz",
-        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_linux_arm64.tar.gz",
-    ],
-)
-
-http_archive(
-    name = "goawk_windows_amd64",
-    build_file_content = """exports_files(["goawk.exe"])""",
-    sha256 = "8c59523cf56d47621a9b84124a9fc15f580048103195caacf4f8964dfe632e78",
-    urls = [
-        "https://github.com/benhoyt/goawk/releases/download/v1.31.0/goawk_v1.31.0_windows_amd64.zip",
-        "https://downloads.sourceforge.net/project/goawk.mirror/v1.31.0/goawk_v1.31.0_windows_amd64.zip",
-    ],
-)
+register_toolchains("//distroless/toolchain:all")
 
 # Dev dependencies
 bazel_dep(name = "gazelle", version = "0.47.0", dev_dependency = True, repo_name = "bazel_gazelle")
 bazel_dep(name = "bazel_skylib_gazelle_plugin", version = "1.9.2", dev_dependency = True)
 bazel_dep(name = "buildifier_prebuilt", version = "8.0.1", dev_dependency = True)
+
+# The tests make their inputs, and check the outputs, with another implementation of tar.
+bazel_dep(name = "tar.bzl", version = "0.10.7", dev_dependency = True)
+
+tar_toolchains = use_extension("@tar.bzl//tar:extensions.bzl", "toolchains", dev_dependency = True)
+use_repo(tar_toolchains, "bsd_tar_toolchains")
+
+test_apt = use_extension("//apt:extensions.bzl", "apt", dev_dependency = True)
+test_apt.from_lock(
+    name = "apt_test",
+    lock = "//apt/tests:testdata/packages.lock.json",
+    manifest = "//apt/tests:testdata/packages.yaml",
+)
+test_apt.from_lock(
+    name = "apt_test_no_lock",
+    lock = "//apt/tests:testdata/does_not_exist.lock.json",
+    manifest = "//apt/tests:testdata/packages.yaml",
+)
+use_repo(test_apt, "apt_test", "apt_test_no_lock")
+
+test_sysroot = use_extension("//sysroot:extensions.bzl", "sysroot", dev_dependency = True)
+test_sysroot.from_lock(
+    name = "sysroot_test",
+    lock = "//sysroot/tests:testdata/packages.lock.json",
+)
+use_repo(test_sysroot, "sysroot_test")

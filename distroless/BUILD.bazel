@@ -1,84 +1,11 @@
-load("@bazel_lib//:bzl_library.bzl", "bzl_library")
-load(":toolchains.bzl", "awk_toolchain")
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 
 # For stardoc to reference the files
-exports_files([
-    "defs.bzl",
-    "toolchains.bzl",
-])
+exports_files(["defs.bzl"])
 
 bzl_library(
     name = "defs",
     srcs = ["defs.bzl"],
     visibility = ["//visibility:public"],
-    deps = [
-        "//distroless/private:cacerts",
-        "//distroless/private:flatten",
-        "//distroless/private:group",
-        "//distroless/private:home",
-        "//distroless/private:java_keystore",
-        "//distroless/private:locale",
-        "//distroless/private:os_release",
-        "//distroless/private:passwd",
-    ],
-)
-
-bzl_library(
-    name = "toolchains",
-    srcs = ["toolchains.bzl"],
-    visibility = ["//visibility:public"],
-    deps = ["//distroless/private:awk_toolchain"],
-)
-
-toolchain_type(
-    name = "awk_toolchain_type",
-    visibility = ["//visibility:public"],
-)
-
-# A prebuilt awk that runs everywhere. Building one needs a C++ toolchain, which
-# is a cycle if that toolchain gets its sysroot from Debian packages.
-awk_toolchain(
-    name = "default_awk",
-    awk = ":default_awk_binary",
-)
-
-# The toolchain has the configuration of the target platform. An alias gets that of
-# the execution platform, where awk has to run.
-alias(
-    name = "default_awk_binary",
-    actual = select(
-        {
-            ":darwin_amd64": "@goawk_darwin_amd64//:goawk",
-            ":darwin_arm64": "@goawk_darwin_arm64//:goawk",
-            ":linux_amd64": "@goawk_linux_amd64//:goawk",
-            ":linux_arm64": "@goawk_linux_arm64//:goawk",
-            # Windows can run it on arm64 too.
-            "@platforms//os:windows": "@goawk_windows_amd64//:goawk.exe",
-        },
-        no_match_error = "There is no default awk for this execution platform. Register an awk_toolchain, see @rules_distroless//distroless:toolchains.bzl.",
-    ),
-)
-
-[
-    config_setting(
-        name = "{}_{}".format(os, arch),
-        constraint_values = [
-            "@platforms//cpu:" + cpu,
-            "@platforms//os:" + constraint_os,
-        ],
-    )
-    for (os, constraint_os) in [
-        ("darwin", "macos"),
-        ("linux", "linux"),
-    ]
-    for (arch, cpu) in [
-        ("amd64", "x86_64"),
-        ("arm64", "arm64"),
-    ]
-]
-
-toolchain(
-    name = "default_awk_toolchain",
-    toolchain = ":default_awk",
-    toolchain_type = ":awk_toolchain_type",
+    deps = ["//distroless/private:rules"],
 )

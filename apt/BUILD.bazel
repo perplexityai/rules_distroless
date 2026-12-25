@@ -1,35 +1,13 @@
-load("@bazel_lib//:bzl_library.bzl", "bzl_library")
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 
-exports_files([
-    "extensions.bzl",
-])
-
-bzl_library(
-    name = "defs",
-    srcs = ["defs.bzl"],
-    visibility = ["//visibility:public"],
-    deps = [
-        "//apt/private:dpkg_status",
-        "//apt/private:dpkg_statusd",
-    ],
-)
+exports_files(["extensions.bzl"])
 
 bzl_library(
     name = "extensions",
     srcs = ["extensions.bzl"],
     visibility = ["//visibility:public"],
     deps = [
-        "//apt/private:apt_deb_repository",
-        "//apt/private:apt_dep_resolver",
-        "//apt/private:auth",
-        "//apt/private:deb_archive",
-        "//apt/private:deb_filemap",
-        "//apt/private:deb_import",
-        "//apt/private:install_resolver",
-        "//apt/private:lockfile",
-        "//apt/private:package_overrides",
-        "//apt/private:pgp",
-        "//apt/private:translate_dependency_set",
-        "//apt/private:util",
+        "//apt/private:repositories",
+        "//private:lockfile",
     ],
 )

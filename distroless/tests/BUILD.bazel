@@ -1,29 +1,22 @@
-load("@bazel_lib//:bzl_library.bzl", "bzl_library")
-load(":awk_toolchain_test.bzl", "awk_toolchain_tests")
-load(":cacerts_test.bzl", "cacerts_tests")
-load(":flatten_test.bzl", "flatten_tests")
-load(":locale_test.bzl", "locale_tests")
-load(":mtree_test.bzl", "mtree_tests")
-load(":passwd_test.bzl", "passwd_tests")
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
+load(":etc_test.bzl", "etc_tests")
+load(":package_files_test.bzl", "package_files_tests")
+load(":rootfs_test.bzl", "rootfs_tests")
+
+exports_files(["ca.crt"])
 
 bzl_library(
     name = "asserts",
     srcs = ["asserts.bzl"],
     visibility = ["//visibility:public"],
     deps = [
-        "@bazel_lib//lib:diff_test",
+        "@bazel_skylib//rules:diff_test",
         "@bazel_skylib//rules:write_file",
     ],
 )
 
-awk_toolchain_tests()
+etc_tests()
 
-cacerts_tests()
+package_files_tests()
 
-flatten_tests()
-
-locale_tests()
-
-mtree_tests()
-
-passwd_tests()
+rootfs_tests()

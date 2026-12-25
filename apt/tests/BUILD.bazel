@@ -1,57 +1,23 @@
-load(":deb_archive_test.bzl", "deb_archive_tests")
-load(":deb_import_test.bzl", "deb_import_tests")
-load(":deb_postfix_test.bzl", "deb_postfix_tests")
-load(":dpkg_status_test.bzl", "dpkg_status_tests")
-load(":dpkg_statusd_test.bzl", "dpkg_statusd_tests")
-load(":extensions_test.bzl", "extensions_tests")
-load(":facts_test.bzl", "facts_tests")
-load(":index_parser_test.bzl", "index_parser_tests")
-load(":install_resolver_test.bzl", "install_resolver_tests")
-load(":linker_script_test.bzl", "linker_script_tests")
+load(":hub_test.bzl", "hub_tests")
 load(":lockfile_test.bzl", "lockfile_tests")
-load(":package_overrides_test.bzl", "package_overrides_tests")
-load(":pinned_indices_test.bzl", "pinned_indices_tests")
-load(":pkgconfig_test.bzl", "pkgconfig_tests")
-load(":release_test.bzl", "release_tests")
-load(":resolution_test.bzl", "resolution_tests")
-load(":translate_dependency_set_test.bzl", "translate_dependency_set_tests")
-load(":util_test.bzl", "util_tests")
-load(":version_test.bzl", "version_tests")
 
-version_tests()
+# Target platforms for the tests.
+platform(
+    name = "linux_amd64",
+    constraint_values = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+)
 
-deb_archive_tests()
+platform(
+    name = "linux_arm64",
+    constraint_values = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:linux",
+    ],
+)
 
-deb_import_tests()
-
-deb_postfix_tests()
-
-dpkg_status_tests()
-
-dpkg_statusd_tests()
-
-resolution_tests()
-
-facts_tests()
-
-index_parser_tests()
-
-install_resolver_tests()
-
-linker_script_tests()
+hub_tests()
 
 lockfile_tests()
-
-package_overrides_tests()
-
-pinned_indices_tests()
-
-pkgconfig_tests()
-
-release_tests()
-
-translate_dependency_set_tests()
-
-extensions_tests()
-
-util_tests()

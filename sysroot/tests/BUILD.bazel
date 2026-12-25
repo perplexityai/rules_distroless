@@ -1,0 +1,34 @@
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load(":deb_archive_test.bzl", "deb_archive_tests")
+load(":deb_import_test.bzl", "deb_import_tests")
+load(":linker_script_test.bzl", "linker_script_tests")
+load(":pkgconfig_test.bzl", "pkgconfig_tests")
+
+deb_archive_tests()
+
+deb_import_tests()
+
+linker_script_tests()
+
+pkgconfig_tests()
+
+# Works on any platform, since it only extracts the files.
+build_test(
+    name = "directory_test",
+    targets = ["@sysroot_test//amd64:zlib1g-dev.directory"],
+)
+
+# Compiles with the headers, and links to a link to a library of another package.
+cc_test(
+    name = "zlib_test",
+    size = "small",
+    srcs = ["zlib_test.c"],
+    # The C++ toolchain is that of the host, which may not match the remote one.
+    tags = ["no-remote-exec"],
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+    deps = ["@sysroot_test//amd64:zlib1g-dev"],
+)

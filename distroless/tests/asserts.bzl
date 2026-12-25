@@ -1,114 +1,126 @@
-"Make shorter assertions"
+"""Compare layers with expected values
 
-load("@bazel_lib//lib:diff_test.bzl", "diff_test")
+These use bsdtar, to not check distroless-tool with itself. The module that uses them
+needs the `toolchains` extension of tar.bzl, with `use_repo` of `bsd_tar_toolchains`.
+"""
+
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
 
-def assert_tar_mtree(name, actual, expected):
-    """
-    Assert that an mtree representation of a tarball matches an expected value.
+# A string and not a `Label`, for the module that calls the macros.
+_TAR_TOOLCHAIN = "@bsd_tar_toolchains//:resolved_toolchain"
 
-    Args:
-        name: name of this assertion
-        actual: label for a tarball
-        expected: expected mtree
-    """
-    actual_mtree = "_{}_mtree".format(name)
-    expected_mtree = "_{}_expected".format(name)
-
+def _assert_output(name, cmd, actual, expected, toolchains = []):
     native.genrule(
-        name = actual_mtree,
+        name = name + "_actual",
+        testonly = True,
         srcs = [actual],
-        outs = ["_{}.mtree".format(name)],
-        cmd = "$(BSDTAR_BIN) -cf $@ --format=mtree --options '!nlink' @$(execpath {})".format(actual),
-        toolchains = [Label("@bsd_tar_toolchains//:resolved_toolchain")],
+        outs = ["_{}.actual".format(name)],
+        cmd = cmd + " > $@",
+        toolchains = toolchains,
     )
-
     write_file(
-        name = expected_mtree,
+        name = name + "_expected",
+        testonly = True,
         out = "_{}.expected".format(name),
         content = [expected],
         newline = "unix",
     )
-
     diff_test(
         name = name,
-        file1 = actual_mtree,
-        file2 = expected_mtree,
-        timeout = "short",
+        size = "small",
+        file1 = name + "_expected",
+        file2 = name + "_actual",
+    )
+
+def assert_tar_mtree(name, actual, expected):
+    """Assert that a tar archive has the expected entries in this order, with their metadata.
+
+    Args:
+        name: name of the test
+        actual: label of the archive
+        expected: expected output in the mtree format
+    """
+    _assert_output(
+        name = name,
+        cmd = "$(BSDTAR_BIN) -cf - --format=mtree --options '!nlink' @$(execpath {})".format(actual),
+        actual = actual,
+        expected = expected,
+        toolchains = [_TAR_TOOLCHAIN],
     )
 
 def assert_tar_listing(name, actual, expected):
-    """
-    Assert that the listed contents of a tarball match an expected value. This is useful when checking for duplicated paths.
+    """Assert that a tar archive has the expected paths in this order.
 
     Args:
-        name: name of this assertion
-        actual: label for a tarball
-        expected: expected listing
+        name: name of the test
+        actual: label of the archive
+        expected: expected paths, one per line
     """
-    actual_listing = "_{}_listing".format(name)
-    expected_listing_raw = "_{}_expected_raw".format(name)
-    expected_listing = "_{}_expected".format(name)
-
-    # The order in which bsdtar lists tar members reflects the underlying
-    # filesystem's directory-entry order, which is not guaranteed to be
-    # stable across platforms/filesystems (e.g. ext4 htree hashing). Sort
-    # both the actual and expected listings so this assertion only checks
-    # for presence, absence and duplication of paths, not their order.
-    native.genrule(
-        name = actual_listing,
-        srcs = [actual],
-        outs = ["_{}.listing".format(name)],
-        cmd = "$(BSDTAR_BIN) -tf $(execpath {}) | LC_ALL=C $(COREUTILS_BIN) sort > $@".format(actual),
-        toolchains = [
-            Label("@bsd_tar_toolchains//:resolved_toolchain"),
-            Label("@coreutils_toolchains//:resolved_toolchain"),
-        ],
+    _assert_output(
+        name = name,
+        cmd = "$(BSDTAR_BIN) -tf $(execpath {})".format(actual),
+        actual = actual,
+        expected = expected,
+        toolchains = [_TAR_TOOLCHAIN],
     )
 
+def assert_tar_file(name, actual, path, expected):
+    """Assert that a file in a tar archive has the expected content.
+
+    Args:
+        name: name of the test
+        actual: label of the archive
+        path: path of the file as in the archive
+        expected: expected content
+    """
+    _assert_output(
+        name = name,
+        cmd = "$(BSDTAR_BIN) -xOf $(execpath {}) {}".format(actual, path),
+        actual = actual,
+        expected = expected,
+        toolchains = [_TAR_TOOLCHAIN],
+    )
+
+def assert_fails(name, args, srcs, message):
+    """Assert that distroless-tool fails with a message.
+
+    Args:
+        name: name of the test
+        args: arguments, with `$(execpath)` of files in `srcs`
+        srcs: labels of the inputs
+        message: a string that the error output has
+    """
+    tool = Label("//distroless/toolchain:distroless-tool")
+    native.genrule(
+        name = name + "_actual",
+        testonly = True,
+        srcs = srcs,
+        outs = ["_{}.actual".format(name)],
+        cmd = """
+if $(execpath {tool}) {args} 2> $@.stderr; then
+    echo >&2 "it did not fail"
+    exit 1
+fi
+if grep -qF -- '{message}' $@.stderr; then
+    echo '{message}' > $@
+else
+    cat >&2 $@.stderr
+    exit 1
+fi
+""".format(args = " ".join(args), message = message, tool = tool),
+        tools = [tool],
+    )
     write_file(
-        name = expected_listing_raw,
-        out = "_{}.expected_raw".format(name),
-        content = [expected],
+        name = name + "_expected",
+        testonly = True,
+        out = "_{}.expected".format(name),
+        content = [message, ""],
         newline = "unix",
     )
-
-    native.genrule(
-        name = expected_listing,
-        srcs = [":" + expected_listing_raw],
-        outs = ["_{}.expected".format(name)],
-        cmd = "LC_ALL=C $(COREUTILS_BIN) sort $< > $@",
-        toolchains = [Label("@coreutils_toolchains//:resolved_toolchain")],
-    )
-
     diff_test(
         name = name,
-        file1 = actual_listing,
-        file2 = expected_listing,
-        timeout = "short",
-    )
-
-# buildifier: disable=function-docstring
-def assert_jks_listing(name, actual, expected):
-    actual_listing = "_{}_listing".format(name)
-
-    native.genrule(
-        name = actual_listing,
-        srcs = [
-            actual,
-            "@rules_java//toolchains:current_java_runtime",
-        ],
-        outs = ["_{}.listing".format(name)],
-        cmd = """\
-$(JAVABASE)/bin/keytool -J-Duser.language=en -J-Duser.country=US -J-Duser.timezone=UTC \\
-    -list -rfc -keystore $(location %s) -storepass changeit > $@
-""" % actual,
-        toolchains = ["@rules_java//toolchains:current_java_runtime"],
-    )
-
-    diff_test(
-        name = name,
-        file1 = actual_listing,
-        file2 = expected,
-        timeout = "short",
+        size = "small",
+        file1 = name + "_expected",
+        file2 = name + "_actual",
     )

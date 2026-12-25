@@ -1,97 +1,49 @@
 "locale"
 
-load(":awk_toolchain.bzl", "AWK_TOOLCHAIN_TYPE")
-load(":tar.bzl", "tar_lib")
+load(":tool.bzl", "PACKAGE_EXTENSIONS", "TOOLCHAINS", "layer_args", "layer_attrs", "run_tool")
 
-_DOC = """Create a locale archive from a Debian package.
-
-An example of this would be
+_DOC = """Make a layer with one locale of a Debian package.
 
 ```starlark
-# MODULE.bazel
-http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
-
-http_archive(
-    name = "libc-bin",
-    build_file_content = 'exports_files(["data.tar.xz"])',
-    sha256 = "8b048ab5c7e9f5b7444655541230e689631fd9855c384e8c4a802586d9bbc65a",
-    urls = ["https://snapshot.debian.org/archive/debian-security/20231106T230332Z/pool/updates/main/g/glibc/libc-bin_2.31-13+deb11u7_amd64.deb"],
-)
-
-# BUILD.bazel
-load("@rules_distroless//distroless:defs.bzl", "locale")
-
 locale(
-    name = "example",
-    package = "@libc-bin//:data.tar.xz"
+    name = "locale",
+    package = "@bookworm//libc-bin:deb",
 )
 ```
+
+`libc-bin` only has `C.UTF-8`, and `locales-all` has all others. The `locales` package
+does not work, since it only has the sources.
 """
 
 def _locale_impl(ctx):
-    awk = ctx.toolchains[AWK_TOOLCHAIN_TYPE].awk_info.files_to_run
-    bsdtar = ctx.toolchains[tar_lib.TOOLCHAIN_TYPE]
-    coreutils = ctx.toolchains["@bazel_lib//lib:coreutils_toolchain_type"]
-
-    output = ctx.actions.declare_file(ctx.attr.name + ".tar.gz")
-
-    args = ctx.actions.args()
-
-    args.add(bsdtar.tarinfo.binary)
-    args.add(output)
+    output, args = layer_args(ctx)
+    args.add(ctx.attr.charset, format = "--locale=%s")
     args.add(ctx.file.package)
-    args.add(ctx.attr.time)
-    args.add(coreutils.coreutils_info.bin)
-    args.add(awk.executable)
-    args.add("--include", "^./usr/$")
-    args.add("--include", "^./usr/lib/$")
-    args.add("--include", "^./usr/lib/locale/$")
-    args.add("--include", "./usr/lib/locale/%s" % ctx.attr.charset)
-    args.add("--include", "^./usr/share/$")
-    args.add("--include", "^./usr/share/doc/$")
-    args.add("--include", "^./usr/share/doc/libc-bin/$")
-    args.add("--include", "^./usr/share/doc/libc-bin/copyright$")
-
-    ctx.actions.run(
-        executable = ctx.executable._locale_sh,
+    run_tool(
+        ctx,
+        "locale",
+        args,
         inputs = [ctx.file.package],
         outputs = [output],
-        tools = [
-            bsdtar.default.files,
-            coreutils.default.files,
-            awk,
-        ],
-        arguments = [args],
-        mnemonic = "Locale",
+        mnemonic = "DistrolessLocale",
         progress_message = "Extracting locale %{label}",
-        # The tools come from several toolchains.
-        toolchain = None,
     )
-    return [
-        DefaultInfo(files = depset([output])),
-    ]
+    return [DefaultInfo(files = depset([output]))]
 
 locale = rule(
     doc = _DOC,
-    attrs = {
-        "_locale_sh": attr.label(
-            allow_single_file = True,
-            executable = True,
-            cfg = "exec",
-            default = ":locale.sh",
+    implementation = _locale_impl,
+    attrs = dict(
+        layer_attrs(),
+        charset = attr.string(
+            default = "C.UTF-8",
+            doc = "The name of the locale, e.g. `en_US.UTF-8`. `C.utf8` and `C.UTF-8` are the same.",
         ),
-        "package": attr.label(
-            allow_single_file = [".tar.zst", ".tar.xz", ".tar.gz", ".tar"],
+        package = attr.label(
+            allow_single_file = PACKAGE_EXTENSIONS,
+            doc = "A package with compiled locales, or its data archive.",
             mandatory = True,
         ),
-        "charset": attr.string(
-            default = "C.utf8",
-        ),
-        "time": attr.string(
-            doc = "time for the entries",
-            default = "0.0",
-        ),
-    },
-    implementation = _locale_impl,
-    toolchains = [AWK_TOOLCHAIN_TYPE, tar_lib.TOOLCHAIN_TYPE, "@bazel_lib//lib:coreutils_toolchain_type"],
+    ),
+    toolchains = TOOLCHAINS,
 )

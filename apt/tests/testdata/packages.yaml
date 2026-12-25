@@ -1,0 +1,19 @@
+# After a change, run: bazel run @apt_test//:lock
+sources:
+  - urls: [https://snapshot.debian.org/archive/debian/20240901T024950Z]
+    suites: [bullseye]
+    components: [main]
+    architectures: [amd64, arm64]
+    gpg_keys: [debian-test-keys.asc]
+    reproducible: true
+
+packages:
+  - libtinfo6
+  - media-types
+  - netbase
+
+layers:
+  - name: base
+    packages: [libc6]
+  - name: extra
+    packages: [netbase]

@@ -12,15 +12,6 @@ common --check_direct_dependencies=off
 # Enable platform specific options
 build --enable_platform_specific_config
 
-# Use a hermetic Java version
-build --java_runtime_version=remotejdk_11
-
-# Newer versions jdk creates collisions on /tmp
-# See: https://github.com/bazelbuild/bazel/issues/3236
-# https://github.com/bazel-contrib/rules_distroless/actions/runs/7118944984/job/19382981899?pr=9#step:8:51
-common:linux --sandbox_tmpfs_path=/tmp
-
-
 # Allow external dependencies to be retried. debian snapshot is unreliable and needs retries.
 common --experimental_repository_downloader_retries=10
 
