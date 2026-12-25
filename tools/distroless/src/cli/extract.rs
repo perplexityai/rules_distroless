@@ -117,9 +117,10 @@ fn symlink(root: &Dir, target: &Path, name: &Path) -> std::io::Result<()> {
     root.symlink_contents(target, name)
 }
 
-/// Windows has another kind of link for directories.
+/// Windows has another kind of link for directories, and does not follow a link with `/`.
 #[cfg(windows)]
 fn symlink(root: &Dir, target: &Path, name: &Path) -> std::io::Result<()> {
+    let target: &Path = &target.components().collect::<std::path::PathBuf>();
     let resolved = name.parent().unwrap_or(Path::new("")).join(target);
     if root.is_dir(resolved) {
         root.symlink_dir(target, name)

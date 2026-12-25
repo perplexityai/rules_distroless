@@ -59,7 +59,8 @@ def assert_tar_listing(name, actual, expected):
     """
     _assert_output(
         name = name,
-        cmd = "$(BSDTAR_BIN) -tf $(execpath {})".format(actual),
+        # On Windows, bsdtar ends the lines of a listing with CRLF.
+        cmd = "$(BSDTAR_BIN) -tf $(execpath {}) | tr -d '\\r'".format(actual),
         actual = actual,
         expected = expected,
         toolchains = [_TAR_TOOLCHAIN],

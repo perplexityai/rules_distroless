@@ -441,6 +441,24 @@ fn extract() {
     );
 }
 
+/// The links that it makes can be followed, on Windows too.
+#[test]
+fn extract_symlinks() {
+    let dir = TempDir::new();
+    let files = [
+        file("a/b", "x"),
+        symlink("c/file", "../a/b"),
+        symlink("c/dir", "../a"),
+    ];
+    let input = dir.write("links.tar", make_tar(&files));
+    let to = dir.path("out");
+    ok(&["extract", "--out-dir", &to, &input]);
+    for name in ["c/file", "c/dir/b"] {
+        let path = Path::new(&to).join(name);
+        assert_eq!(fs::read_to_string(path).unwrap(), "x", "{name}");
+    }
+}
+
 /// An archive cannot write to another directory through a symlink.
 #[cfg(unix)]
 #[test]
