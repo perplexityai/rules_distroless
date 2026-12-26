@@ -60,11 +60,11 @@ try {
 
     Invoke-Checked $tool @('extract', "--out-dir=$root", $rootfs)
     Assert-Equal ([IO.File]::ReadAllText("$root/etc/passwd")) "root:!:0:0::/root:/bin/bash`n" '/etc/passwd'
-    # distroless-tool 2.0.0-alpha.2 keeps the `/` of the target, which Windows does not
-    # follow, so this does not read the file through the link.
     $link = Get-Item -LiteralPath "$root/etc/os-release"
     Assert-Equal $link.LinkType 'SymbolicLink' 'type of /etc/os-release'
     Assert-Equal $link.Target.Replace('\', '/') '../usr/lib/os-release' 'target of /etc/os-release'
+    # Windows follows the link only if its target has no `/`.
+    Assert-Equal ([IO.File]::ReadAllText("$root/etc/os-release")) "ID=smoke`n" '/etc/os-release'
     Assert-Equal ([IO.File]::ReadAllText("$root/usr/lib/os-release")) "ID=smoke`n" '/usr/lib/os-release'
 } finally {
     Remove-Item -Recurse -Force -LiteralPath $work
