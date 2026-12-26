@@ -113,6 +113,37 @@ For a fixed architecture, use `@bookworm//amd64:rootfs` or `@bookworm//amd64:<pa
 The manifest has more options, such as pins, overrides of single packages and sources without a signature.
 They are in the [documentation of the tool](tools/distroless/README.md).
 
+### Replace a package with a target
+
+`apt.override` replaces a package with a `.deb` file that Bazel builds, for example to add a security fix that the distribution does not have yet:
+
+```starlark
+apt.override(
+    package = "libexample1",
+    version = "1.2-3",
+    debs = {
+        "amd64": "//patched:libexample1_amd64",
+        "arm64": "//patched:libexample1_arm64",
+    },
+)
+apt.require_overrides(packages = ["libexample1"])
+```
+
+- All targets of the package sets then use the replacement.
+  Its control file, and so its version, is in the list of packages.
+  `PACKAGES` and `LOCK` still have what is in the lockfile.
+- The replacement can be made from the original package, which is `@bookworm//amd64:libexample1.original.deb`.
+- `version` is the one in the lockfile.
+  If an update changes it for an architecture in `debs`, in any of the package sets, that is an error until an override has the new version.
+- With `require_overrides`, it is also an error if a package set has the package without an override.
+- After such an error, `bazel run @bookworm//:lock` still works.
+- The root module changes the package sets of all modules, and other modules only their own.
+  `sets` limits either tag to some package sets.
+
+The resolver still uses the dependencies of the original package.
+`sysroot` does not support these overrides, since it reads the packages before the build.
+To replace a package with another download, use `overrides` in the manifest.
+
 ### One image layer per group of packages
 
 With `layers` in the manifest, an update of one package only changes its layer.
@@ -216,8 +247,9 @@ The repositories of `sysroot` always use the prebuilt binary for the host, since
 | Version 1                                         | Version 2                                                                           |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `apt.sources_list`, `apt.install`, `apt.lock`     | A manifest, and `apt.from_lock`                                                     |
-| `apt.package_override`                            | `overrides` in the manifest                                                         |
+| `apt.package_override`                            | `apt.override` for a target, or `overrides` in the manifest for a download          |
 | `apt.package_template`, `make_apt_extension`      | Removed. Use `rootfs` with `@<name>//<package>:deb`.                                |
+| `required_overrides`                              | `apt.require_overrides`                                                             |
 | `@<name>//:flat`                                  | `@<name>//:rootfs`                                                                  |
 | `@<name>//<package>:data`, `:control`             | `@<name>//<package>:deb`, which all rules accept                                    |
 | `flatten(deduplicate = True)`                     | `flatten`, which always does this                                                   |

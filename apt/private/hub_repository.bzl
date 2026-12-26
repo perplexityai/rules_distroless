@@ -30,14 +30,22 @@ def _select(architectures, label):
         repr("The package set only has these architectures: " + ", ".join(architectures)),
     )
 
-def _arch_build(rctx, lock, architecture):
+def _arch_build(attrs, lock, architecture):
+    if attrs.problems:
+        # Not an error of the module extension, so that the `lock` target still works.
+        return _HEADER + "fail({})\n".format(repr("The package set {} cannot be used:\n  - {}".format(
+            attrs.set_name,
+            "\n  - ".join(attrs.problems),
+        )))
+
+    overrides = json.decode(attrs.overrides).get(architecture, {})
     packages = lockfile.packages(lock, architecture)
     all_debs = {name: ":{}.deb".format(name) for name in packages}
 
     options = dict(
-        allow_overwrites = rctx.attr.allow_overwrites or None,
-        compress = rctx.attr.compress,
-        conflict_policy = rctx.attr.conflict_policy,
+        allow_overwrites = attrs.allow_overwrites or None,
+        compress = attrs.compress,
+        conflict_policy = attrs.conflict_policy,
         merged_usr = lock.get("mergedusr", False),
     )
 
@@ -66,11 +74,11 @@ def _arch_build(rctx, lock, architecture):
     result.append(_call("filegroup", name = "layers", srcs = layers))
 
     for name, closure in lockfile.closures(packages, lock).items():
-        result.append(_call(
-            "alias",
-            name = name + ".deb",
-            actual = repr("@{}_{}//:{}.deb".format(rctx.attr.set_name, architecture, name)),
-        ))
+        original = "@{}_{}//:{}.deb".format(attrs.set_name, architecture, name)
+        result.append(_call("alias", name = name + ".deb", actual = repr(overrides.get(name, original))))
+        if name in overrides:
+            # The target of the override may need the package that it replaces.
+            result.append(_call("alias", name = name + ".original.deb", actual = repr(original)))
         if name not in ["rootfs", "dpkg_status", "packages", "layers"]:
             result.append(_call("filegroup", name = name, srcs = [all_debs[dep] for dep in closure]))
     return "\n".join(result)
@@ -144,7 +152,7 @@ def _hub_repository_impl(rctx):
 
     names = {}
     for architecture in architectures:
-        rctx.file(architecture + "/BUILD.bazel", _arch_build(rctx, lock, architecture))
+        rctx.file(architecture + "/BUILD.bazel", _arch_build(rctx.attr, lock, architecture))
         for name in lockfile.packages(lock, architecture):
             names.setdefault(name, []).append(architecture)
     for name, package_architectures in names.items():
@@ -160,6 +168,18 @@ hub_repository = repository_rule(
         "conflict_policy": attr.string(),
         "lock": attr.label(mandatory = True),
         "manifest": attr.label(mandatory = True),
+        "overrides": attr.string(
+            default = "{}",
+            doc = "A JSON object from the architecture to one from the name of the package to a label.",
+        ),
+        "problems": attr.string_list(
+            doc = "Why no target for the packages can be used.",
+        ),
         "set_name": attr.string(mandatory = True),
     },
+)
+
+# For the tests.
+hub = struct(
+    arch_build = _arch_build,
 )

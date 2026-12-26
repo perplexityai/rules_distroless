@@ -8,6 +8,7 @@ bzl_library(
     srcs = [
         "arch_repository.bzl",
         "hub_repository.bzl",
+        "overrides.bzl",
     ],
     visibility = ["//apt:__subpackages__"],
     deps = [

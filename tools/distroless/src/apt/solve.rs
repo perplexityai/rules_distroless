@@ -367,6 +367,15 @@ impl<'a> Solver<'a> {
                 }
             }
         }
+        // As in apt, a request is for the package itself, and not for another one that
+        // provides its name.
+        let has_name = |&o: &usize| {
+            let p = self.package(o).map(|p| &index[p].name);
+            p.is_some_and(|name| alternatives.0.iter().any(|r| r.name == *name))
+        };
+        if root && c.options.iter().any(has_name) {
+            c.options.retain(has_name);
+        }
         // Only one version of a package can be installed. If another request has one from
         // its own suites, a dependency can use the same.
         for p in other {

@@ -180,6 +180,27 @@ fn solves() {
             "",
         ),
         (
+            "requested package that an installed one provides",
+            "packages: [new, old]",
+            "main/new=2 main/old=2",
+            &["new 2; Provides: old (= 2)", "old 2; Depends: new"],
+            "",
+        ),
+        (
+            "dependency that an installed package provides",
+            "packages: [a, base]",
+            "main/a=1 main/base=1",
+            &["a 1; Depends: x", "base 1; Provides: x (= 2)", "x 3"],
+            "",
+        ),
+        (
+            "requested version that only a provider has",
+            "packages: ['old (>= 2)']",
+            "main/new=2",
+            &["new 2; Provides: old (= 2)", "old 1"],
+            "",
+        ),
+        (
             "requested virtual package",
             "packages: [v]",
             "main/a=1",

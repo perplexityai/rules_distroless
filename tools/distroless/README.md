@@ -97,6 +97,8 @@ layers: # Without a layer, a package is in `default`.
 - The indices are checked with the SHA256 in the Release file.
   The tool prefers zstd, xz and gzip, in that order, and then no compression.
 - `~/.netrc`, or the file in `NETRC`, and the usual proxy variables work.
+- As in apt, a name in `packages` is that package, if it exists, even if another package provides the name.
+  A dependency can be met by any package that provides it, and one that is installed anyway is preferred.
 - Flat repositories, which have no components, are not supported.
 
 The lockfile is sorted JSON with `"kind": "distroless-lock"` and `"version": 2`.

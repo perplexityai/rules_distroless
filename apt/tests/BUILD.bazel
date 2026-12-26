@@ -1,5 +1,6 @@
 load(":hub_test.bzl", "hub_tests")
 load(":lockfile_test.bzl", "lockfile_tests")
+load(":overrides_test.bzl", "overrides_tests")
 
 # Target platforms for the tests.
 platform(
@@ -21,3 +22,5 @@ platform(
 hub_tests()
 
 lockfile_tests()
+
+overrides_tests()
