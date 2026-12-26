@@ -1,0 +1,7 @@
+# Configuration for publish-to-bcr.
+# https://github.com/bazel-contrib/publish-to-bcr#configuration
+
+# Without this, submissions depend on who pushed the tag.
+fixedReleaser:
+  login: longlho
+  email: holevietlong@gmail.com

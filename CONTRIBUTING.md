@@ -1,28 +1,41 @@
-# How to Contribute
+# Contributing
 
-We'd love to accept your patches and contributions to this project. There are
-just a few small guidelines you need to follow.
+Small, focused pull requests with tests are welcome. For a larger change, please open an
+[issue](https://github.com/perplexityai/rules_distroless/issues) first. Report security
+problems as [SECURITY.md](SECURITY.md) describes, and not in an issue.
 
-## Contributor License Agreement
+## Development
 
-Contributions to this project must be accompanied by a Contributor License
-Agreement. You (or your employer) retain the copyright to your contribution;
-this simply gives us permission to use and redistribute your contributions as
-part of the project. Head over to <https://cla.developers.google.com/> to see
-your current agreements on file or to sign a new one.
+You need [Bazelisk](https://github.com/bazelbuild/bazelisk). Run these in the root:
 
-You generally only need to submit a CLA once, so if you've already submitted one
-(even if it was for a different project), you probably don't need to do it
-again.
+```shell
+bazel test //...
+bazel run //:gazelle
+bazel run //:buildifier.fix
+```
 
-## Code Reviews
+Also run `bazel test //...` in `examples` and in the directories of `e2e`. The tool has its
+own tests, see [tools/distroless](tools/distroless/README.md).
 
-All submissions, including submissions by project members, require review. We
-use GitHub pull requests for this purpose. Consult
-[GitHub Help](https://help.github.com/articles/about-pull-requests/) for more
-information on using pull requests.
+Optionally, [pre-commit](https://pre-commit.com) checks the format of files and commit
+messages. `pre-commit install -t pre-commit -t commit-msg` adds its hooks.
 
-## Community Guidelines
+## Pull requests
 
-This project follows [Google's Open Source Community
-Guidelines](https://opensource.google/conduct/).
+- Use a title like `fix: ...` or `feat: ...`, as in
+  [Conventional Commits](https://www.conventionalcommits.org). It becomes the commit
+  message, from which the changelog and the next version are made. Mark breaking changes
+  with `!`, as in `feat!: ...`.
+- Update the documentation and the examples with the code.
+- The `ci` check must pass.
+
+Contributions are under the [license](LICENSE) of the project.
+
+## Releases
+
+- For the Bazel module, merge the pull request that Release Please opens. This makes the tag
+  `v1.2.3`, and the release workflow then submits the module to the Bazel Central Registry.
+- For `distroless-tool`, push a tag like `tool-v1.2.3` of a commit on `main`. Then update
+  `distroless/toolchain/private/versions.bzl`.
+
+Both only publish commits for which CI on `main` passed.

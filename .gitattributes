@@ -6,9 +6,6 @@
 # You may want to add additional exclusions for folders or files that users don't need.
 examples export-ignore
 
-# Occasionally there's a need to "stamp" the release version into a file
-distroless/version.bzl export-subst
-
 # Tests compare the bytes of files and of strings in them, also on Windows.
 * text=auto eol=lf
 examples/java_keystore/expected.jks.output -text

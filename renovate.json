@@ -1,0 +1,73 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "automerge": false,
+  "prConcurrentLimit": 5,
+  "ignorePaths": ["**/bazel-*/**", "**/testdata/**"],
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "BCR provenance requires version tags on reusable release workflows",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": [
+        "bazel-contrib/.github",
+        "bazel-contrib/publish-to-bcr"
+      ],
+      "pinDigests": false
+    },
+    {
+      "description": "The examples and e2e tests use the current checkout, not registry releases",
+      "matchManagers": ["bazel-module"],
+      "matchPackageNames": ["perplexity_rules_distroless"],
+      "enabled": false
+    },
+    {
+      "description": "rules_rs only works with some versions of llvm",
+      "matchManagers": ["bazel-module"],
+      "matchPackageNames": ["llvm", "rules_rs"],
+      "groupName": "Rust rules"
+    },
+    {
+      "description": "Bazel and Cargo must use the same version of Rust",
+      "matchPackageNames": ["rust"],
+      "groupName": "Rust"
+    },
+    {
+      "matchManagers": ["bazelisk"],
+      "groupName": "Bazel"
+    },
+    {
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Rust crates"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^MODULE\\.bazel$/"],
+      "matchStrings": [
+        "go_sdk\\.download\\(version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "go",
+      "datasourceTemplate": "golang-version"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^MODULE\\.bazel$/"],
+      "matchStrings": [
+        "rust-toolchain\\.toml\\.\\n\\s*version = \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "rust",
+      "datasourceTemplate": "rust-version"
+    }
+  ]
+}

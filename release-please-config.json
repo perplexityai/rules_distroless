@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "9560f1e8d9808d97a9b76c03e73bc09dd3007dde",
+  "release-type": "simple",
+  "initial-version": "2.0.0",
+  "include-component-in-tag": false,
+  "changelog-type": "default",
+  "packages": {
+    ".": {
+      "package-name": "perplexity_rules_distroless"
+    }
+  }
+}

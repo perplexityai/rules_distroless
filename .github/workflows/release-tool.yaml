@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag of the release, such as tool-v1.2.3. Without one, this only builds.
+        description: Tag to release, such as tool-v1.2.3. The tag must already exist. Without one, this only builds.
         type: string
 
 permissions:
@@ -19,7 +19,39 @@ env:
   TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
 
 jobs:
+  gate:
+    name: Check CI of the release commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      commit: ${{ steps.gate.outputs.commit }}
+    steps:
+      - name: Check the tag
+        if: ${{ env.TAG }}
+        run: |
+          if [[ ! "$TAG" =~ ^tool-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "The tag $TAG is not like tool-v1.2.3"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ env.TAG }}
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Wait for CI on main
+        id: gate
+        if: ${{ env.TAG }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ env.TAG }}
+        run: python3 .github/ci/release_gate.py
+
   build:
+    needs: gate
     strategy:
       matrix:
         include:
@@ -54,18 +86,18 @@ jobs:
       # The TLS library has assembly, and this avoids installing NASM on Windows.
       AWS_LC_SYS_PREBUILT_NASM: "1"
     steps:
-      - name: Check the tag
-        if: ${{ env.TAG }}
-        working-directory: .
-        run: |
-          if [[ ! "$TAG" =~ ^tool-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "The tag $TAG is not like tool-v1.2.3"
-            exit 1
-          fi
-          echo "DISTROLESS_TOOL_VERSION=${TAG#tool-v}" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.TAG || github.ref }}
           persist-credentials: false
+      - name: Set the version
+        if: ${{ env.TAG }}
+        env:
+          COMMIT: ${{ needs.gate.outputs.commit }}
+        run: |
+          # The tag must not have moved since the check of CI.
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          echo "DISTROLESS_TOOL_VERSION=${TAG#tool-v}" >> "$GITHUB_ENV"
       - name: Install the musl C compiler
         if: ${{ runner.os == 'Linux' }}
         run: |
@@ -91,7 +123,7 @@ jobs:
           retention-days: 5
 
   release:
-    needs: build
+    needs: [gate, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -109,9 +141,12 @@ jobs:
       - name: Create the release
         if: ${{ env.TAG }}
         env:
+          COMMIT: ${{ needs.gate.outputs.commit }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --latest=false)
+          # The binaries are from this commit, so the tag must still be there.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$COMMIT"
+          args=(--repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --latest=false)
           if [[ "${TAG#tool-v}" == *-* ]]; then
             args+=(--prerelease)
           fi

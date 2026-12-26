@@ -7,3 +7,4 @@ bazel-*
 .idea/
 .ijwb/
 tools/distroless/target/
+__pycache__/

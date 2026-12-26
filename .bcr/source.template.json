@@ -1,0 +1,5 @@
+{
+  "integrity": "",
+  "strip_prefix": "perplexity_rules_distroless-{VERSION}",
+  "url": "https://github.com/{OWNER}/{REPO}/releases/download/{TAG}/perplexity_rules_distroless-{TAG}.tar.gz"
+}
