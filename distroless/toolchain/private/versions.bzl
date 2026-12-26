@@ -1,13 +1,13 @@
 "The release of distroless-tool that the default toolchains use"
 
-VERSION = "2.0.0-alpha.3"
+VERSION = "2.0.0-alpha.4"
 
 SHA256 = {
-    "darwin_amd64": "3ceca017317e2ac72c5154d1ab9b4b24ec39e41fecd6aca44694dcd20ccda857",
-    "darwin_arm64": "597ff4c58b87828604aaf60da07e2bfebde2a05a352cbf89f12c6fddb42311ed",
-    "linux_amd64": "c9790795d035f9c06eb751527b171ebf6aaa2ae7ccfa357cc6f9a8ed8d163f20",
-    "linux_arm64": "f32a8da6ec95438183c6c53635d270ab08682afb2c5f1ba3b66d4057a138acf3",
-    "windows_amd64": "a1e2e39775f910c7c6f8dba741535849712ff4c8968f6cf48ca01b5b808de922",
+    "darwin_amd64": "e4c6ec352621d7c91c378cbdc71fcf8b6e82b7ca0b6b389a2fdbfd9eb76f8edf",
+    "darwin_arm64": "fd6bb8459a1652d39093471f9b569c1d1919cddbac4af6491006333416076440",
+    "linux_amd64": "09dfcd8a33305a778510dbc3898d8a8a85771862c4d50aaff44607d8b59e80cb",
+    "linux_arm64": "1fd2a158411442883a0a848a4eb611011ed3df556e4b3f7cadfe019860088772",
+    "windows_amd64": "a414ea1b4b416b8d0f811698f99e2cb6345738c2140b08edb0e1374c412c6cda",
 }
 
 # The constraints of the execution platform.
