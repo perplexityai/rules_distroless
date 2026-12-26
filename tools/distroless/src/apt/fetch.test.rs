@@ -54,7 +54,7 @@ fn urls() {
 #[test]
 fn redacts() {
     for (raw, want) in [
-        ("https://a:b@c/d:e@f", "https://a:xxxxx@c/d:e@f"),
+        ("socks5://a:b@c/d:e@f", "socks5://a:xxxxx@c/d:e@f"),
         ("https://a:b@c@d", "https://a:xxxxx@d"),
         ("https://a@c/", "https://a@c/"),
         ("https://c/", "https://c/"),
