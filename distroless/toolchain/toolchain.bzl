@@ -4,7 +4,7 @@ By default, this is a prebuilt static binary. To use another one, for example bu
 from source, define a toolchain:
 
 ```starlark
-load("@rules_distroless//distroless/toolchain:toolchain.bzl", "distroless_tool_toolchain")
+load("@perplexity_rules_distroless//distroless/toolchain:toolchain.bzl", "distroless_tool_toolchain")
 
 distroless_tool_toolchain(
     name = "my_tool",
@@ -14,7 +14,7 @@ distroless_tool_toolchain(
 toolchain(
     name = "my_tool_toolchain",
     toolchain = ":my_tool",
-    toolchain_type = "@rules_distroless//distroless/toolchain:type",
+    toolchain_type = "@perplexity_rules_distroless//distroless/toolchain:type",
 )
 ```
 

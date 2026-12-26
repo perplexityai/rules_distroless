@@ -1,10 +1,10 @@
-bazel_dep(name = "rules_distroless", version = "0.0.0", dev_dependency = True)
+bazel_dep(name = "perplexity_rules_distroless", version = "0.0.0", dev_dependency = True)
 local_path_override(
-    module_name = "rules_distroless",
+    module_name = "perplexity_rules_distroless",
     path = "../..",
 )
 
-apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
+apt = use_extension("@perplexity_rules_distroless//apt:extensions.bzl", "apt")
 apt.from_lock(
     name = "bullseye",
     lock = "//:bullseye.lock.json",

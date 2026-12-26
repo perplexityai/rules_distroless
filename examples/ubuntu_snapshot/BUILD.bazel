@@ -1,5 +1,5 @@
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
-load("@rules_distroless//distroless:defs.bzl", "rootfs")
+load("@perplexity_rules_distroless//distroless:defs.bzl", "rootfs")
 
 # `@noble//:rootfs` has everything. This has the same packages, without most documentation.
 rootfs(

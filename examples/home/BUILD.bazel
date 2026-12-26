@@ -1,5 +1,5 @@
-load("@rules_distroless//distroless:defs.bzl", "home")
-load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
+load("@perplexity_rules_distroless//distroless:defs.bzl", "home")
+load("@perplexity_rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
 
 home(
     name = "home",

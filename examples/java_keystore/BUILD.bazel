@@ -1,5 +1,5 @@
-load("@rules_distroless//distroless:defs.bzl", "java_keystore")
-load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
+load("@perplexity_rules_distroless//distroless:defs.bzl", "java_keystore")
+load("@perplexity_rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
 load(":keytool.bzl", "assert_keystore_listing")
 
 java_keystore(

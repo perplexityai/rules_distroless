@@ -1,6 +1,6 @@
 load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
-load("@rules_distroless//distroless:defs.bzl", "os_release", "rootfs")
-load("@rules_distroless//distroless/toolchain:toolchain.bzl", "distroless_tool_toolchain")
+load("@perplexity_rules_distroless//distroless:defs.bzl", "os_release", "rootfs")
+load("@perplexity_rules_distroless//distroless/toolchain:toolchain.bzl", "distroless_tool_toolchain")
 
 distroless_tool_toolchain(
     name = "custom_tool",
@@ -10,7 +10,7 @@ distroless_tool_toolchain(
 toolchain(
     name = "custom_tool_toolchain",
     toolchain = ":custom_tool",
-    toolchain_type = "@rules_distroless//distroless/toolchain:type",
+    toolchain_type = "@perplexity_rules_distroless//distroless/toolchain:type",
 )
 
 os_release(

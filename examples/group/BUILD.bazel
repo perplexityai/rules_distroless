@@ -1,5 +1,5 @@
-load("@rules_distroless//distroless:defs.bzl", "group")
-load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_file", "assert_tar_mtree")
+load("@perplexity_rules_distroless//distroless:defs.bzl", "group")
+load("@perplexity_rules_distroless//distroless/tests:asserts.bzl", "assert_tar_file", "assert_tar_mtree")
 
 group(
     name = "group",

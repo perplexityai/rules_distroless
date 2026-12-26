@@ -1,7 +1,7 @@
 """The module extension for Debian and Ubuntu packages
 
 ```starlark
-apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
+apt = use_extension("@perplexity_rules_distroless//apt:extensions.bzl", "apt")
 apt.from_lock(
     name = "bookworm",
     lock = "//:bookworm.lock.json",

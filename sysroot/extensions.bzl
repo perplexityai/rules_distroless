@@ -1,7 +1,7 @@
 """The module extension for Debian packages as C and C++ libraries
 
 ```starlark
-sysroot = use_extension("@rules_distroless//sysroot:extensions.bzl", "sysroot")
+sysroot = use_extension("@perplexity_rules_distroless//sysroot:extensions.bzl", "sysroot")
 sysroot.from_lock(
     name = "bookworm_dev",
     lock = "//:bookworm_dev.lock.json",

@@ -5,9 +5,9 @@ module(
     version = "0.0.0",
 )
 
-bazel_dep(name = "rules_distroless", version = "0.0.0")
+bazel_dep(name = "perplexity_rules_distroless", version = "0.0.0")
 local_path_override(
-    module_name = "rules_distroless",
+    module_name = "perplexity_rules_distroless",
     path = "..",
 )
 
@@ -48,7 +48,7 @@ http_archive(
 )
 
 # Packages, each with a manifest and a lockfile
-apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
+apt = use_extension("@perplexity_rules_distroless//apt:extensions.bzl", "apt")
 apt.from_lock(
     name = "bullseye",
     lock = "//debian_snapshot:bullseye.lock.json",

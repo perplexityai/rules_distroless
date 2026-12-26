@@ -1,5 +1,5 @@
-load("@rules_distroless//distroless:defs.bzl", "cacerts")
-load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
+load("@perplexity_rules_distroless//distroless:defs.bzl", "cacerts")
+load("@perplexity_rules_distroless//distroless/tests:asserts.bzl", "assert_tar_mtree")
 
 cacerts(
     name = "cacerts",

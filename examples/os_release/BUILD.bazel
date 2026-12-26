@@ -1,5 +1,5 @@
-load("@rules_distroless//distroless:defs.bzl", "os_release")
-load("@rules_distroless//distroless/tests:asserts.bzl", "assert_tar_file", "assert_tar_mtree")
+load("@perplexity_rules_distroless//distroless:defs.bzl", "os_release")
+load("@perplexity_rules_distroless//distroless/tests:asserts.bzl", "assert_tar_file", "assert_tar_mtree")
 
 os_release(
     name = "os_release",

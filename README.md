@@ -25,16 +25,21 @@ It works with Bazel 9 and later, on Linux and macOS.
 
 ## Setup
 
-Add this to `MODULE.bazel`, with the commit that you want to use:
+The module is `perplexity_rules_distroless`, since `rules_distroless` in the Bazel Central
+Registry is the project that this one is a fork of. Until version 2 is released, add this to
+`MODULE.bazel`, with the commit that you want to use:
 
 ```starlark
-bazel_dep(name = "rules_distroless", version = "2.0.0")
+bazel_dep(name = "perplexity_rules_distroless", version = "2.0.0")
 git_override(
-    module_name = "rules_distroless",
+    module_name = "perplexity_rules_distroless",
     commit = "...",
     remote = "https://github.com/perplexityai/rules_distroless.git",
 )
 ```
+
+To keep `@rules_distroless` in existing `load` statements, add
+`repo_name = "rules_distroless"` to `bazel_dep`.
 
 ## Packages
 
@@ -63,7 +68,7 @@ git_override(
 2. Add the package set to `MODULE.bazel`:
 
    ```starlark
-   apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
+   apt = use_extension("@perplexity_rules_distroless//apt:extensions.bzl", "apt")
    apt.from_lock(
        name = "bookworm",
        lock = "//:bookworm.lock.json",
@@ -128,7 +133,7 @@ oci_image(
 
 ## Rules
 
-Load these from `@rules_distroless//distroless:defs.bzl`. Each one makes a layer.
+Load these from `@perplexity_rules_distroless//distroless:defs.bzl`. Each one makes a layer.
 
 | Rule | Content | Example |
 | --- | --- | --- |
@@ -172,7 +177,7 @@ rootfs(
 To not use the prebuilt binary, define a toolchain with an executable of your own:
 
 ```starlark
-load("@rules_distroless//distroless/toolchain:toolchain.bzl", "distroless_tool_toolchain")
+load("@perplexity_rules_distroless//distroless/toolchain:toolchain.bzl", "distroless_tool_toolchain")
 
 distroless_tool_toolchain(
     name = "my_tool",
@@ -182,7 +187,7 @@ distroless_tool_toolchain(
 toolchain(
     name = "my_tool_toolchain",
     toolchain = ":my_tool",
-    toolchain_type = "@rules_distroless//distroless/toolchain:type",
+    toolchain_type = "@perplexity_rules_distroless//distroless/toolchain:type",
 )
 ```
 
@@ -196,7 +201,7 @@ layers and the `lock` target use it, and Bazel does not download the prebuilt bi
 rules for images, but uses the same lockfiles.
 
 ```starlark
-sysroot = use_extension("@rules_distroless//sysroot:extensions.bzl", "sysroot")
+sysroot = use_extension("@perplexity_rules_distroless//sysroot:extensions.bzl", "sysroot")
 sysroot.from_lock(
     name = "bookworm_dev",
     lock = "//:bookworm_dev.lock.json",
@@ -205,8 +210,8 @@ use_repo(sysroot, "bookworm_dev")
 ```
 
 Then use for example `@bookworm_dev//amd64:zlib1g-dev` in `deps`. The rules in
-`@rules_distroless//sysroot:defs.bzl` import single packages. The repositories of `sysroot`
-always use the prebuilt binary for the host, since repository rules cannot use toolchains.
+`@perplexity_rules_distroless//sysroot:defs.bzl` import single packages. The repositories of
+`sysroot` always use the prebuilt binary for the host, since repository rules cannot use toolchains.
 
 ## Changes from version 1
 
@@ -220,6 +225,7 @@ always use the prebuilt binary for the host, since repository rules cannot use t
 | `flatten(deduplicate = True)` | `flatten`, which always does this |
 | `dpkg_status`, `dpkg_statusd` in `//apt:defs.bzl` | `dpkg_status` in `//distroless:defs.bzl`, with `format = "status.d"` for the latter |
 | `awk_toolchain` | `distroless_tool_toolchain` |
+| The module `rules_distroless` | `perplexity_rules_distroless` |
 | Libraries in the same repository as the packages | `sysroot.from_lock` |
 
 Lockfiles of version 1 do not work. Write a manifest, and run the `lock` target.
@@ -229,10 +235,7 @@ By default, all entries of a layer now have the modification time 0. Use
 
 ## Contributing
 
-Run `bazel test //...` in the root, in `examples` and in the directories of `e2e`, and
-`bazel run //:gazelle` and `bazel run //:buildifier.fix`. The tool has its own tests, see
-[tools/distroless](tools/distroless/README.md). Small, focused pull requests with tests are
-welcome.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The project is a fork of
 [bazel-contrib/rules_distroless](https://github.com/bazel-contrib/rules_distroless).
