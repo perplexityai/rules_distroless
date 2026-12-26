@@ -76,6 +76,19 @@ jobs:
           build --remote_upload_local_results=$CACHE_WRITER
           build --build_metadata=COMMIT_SHA=$GITHUB_SHA
           EOF
+      # The tool, which the rules use as a released binary, needs Bazel 8.5 to build. The
+      # `tool` job tests it with cargo too.
+      - name: Remove the build of the tool
+        if: ${{ matrix.bazel-version == '7.x' && matrix.workspace.name == 'root' }}
+        run: |
+          sed -i.bak '/^# Builds `\/\/tools\/distroless`/,$d' MODULE.bazel
+          if cmp -s MODULE.bazel MODULE.bazel.bak || grep -q rules_rs MODULE.bazel; then
+            echo "MODULE.bazel still has the build of the tool."
+            exit 1
+          fi
+          sed -i.bak '/^common:.*_CPP_TOOLCHAIN=1$/d' .bazelrc
+          rm MODULE.bazel.bak .bazelrc.bak
+          echo "common --deleted_packages=tools/distroless,tools/platforms" >> .bazelrc.user
       - if: ${{ !matrix.workspace.lock_failure }}
         run: bazel test --test_output=errors //...
         working-directory: ${{ matrix.workspace.dir }}
@@ -119,7 +132,7 @@ jobs:
 
   lint:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -129,6 +142,8 @@ jobs:
           bazelisk-cache: true
       # `bazel run //:buildifier.fix` fixes what it can.
       - run: bazel run //:buildifier.check
+      # `bazel run //:gazelle` updates the BUILD files.
+      - run: bazel run //:gazelle -- -mode=diff
 
   tool:
     strategy:
@@ -161,6 +176,8 @@ jobs:
       - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
         with:
           bazelisk-cache: true
+          # Short, like the name of the Rust toolchain in MODULE.bazel.
+          output-base: D:/b
       - run: .github/ci/smoke-windows.ps1
         shell: pwsh
 

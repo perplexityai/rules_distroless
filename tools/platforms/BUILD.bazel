@@ -1,0 +1,7 @@
+# Only for this repository, see .bazelrc. This is not in `//platforms`, since users of the
+# rules can load that package, and they do not have `@llvm`.
+platform(
+    name = "windows_msvc",
+    constraint_values = ["@llvm//constraints/windows/abi:msvc"],
+    parents = ["@platforms//host"],
+)

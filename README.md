@@ -230,7 +230,7 @@ By default, all entries of a layer now have the modification time 0. Use
 ## Contributing
 
 Run `bazel test //...` in the root, in `examples` and in the directories of `e2e`, and
-`bazel run //:buildifier.fix`. The tool has its own tests, see
+`bazel run //:gazelle` and `bazel run //:buildifier.fix`. The tool has its own tests, see
 [tools/distroless](tools/distroless/README.md). Small, focused pull requests with tests are
 welcome.
 

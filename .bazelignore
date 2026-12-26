@@ -1,5 +1,5 @@
 # nested modules
 e2e/
 examples/
-# The Rust tool has its own tests, and is not built with Bazel
-tools/distroless/
+# output of cargo
+tools/distroless/target/

@@ -1,5 +1,8 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 
+# One target has all `.bzl` files here, so Gazelle must not add one for each.
+# gazelle:lang rs
+
 # Generated BUILD files load these.
 exports_files(glob(["*.bzl"]))
 

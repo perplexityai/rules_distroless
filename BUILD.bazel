@@ -20,10 +20,16 @@ buildifier(
 
 gazelle_binary(
     name = "gazelle_bin",
-    languages = ["@bazel_skylib_gazelle_plugin//bzl"],
+    languages = [
+        "@bazel_skylib_gazelle_plugin//bzl",
+        "@gazelle_rs//rs",
+    ],
+    # The plugin for Rust takes minutes to build.
+    tags = ["manual"],
 )
 
 gazelle(
     name = "gazelle",
     gazelle = "gazelle_bin",
+    tags = ["manual"],
 )

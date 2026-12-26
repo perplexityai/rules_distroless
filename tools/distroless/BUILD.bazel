@@ -1,0 +1,177 @@
+# Gazelle maintains the sources and dependencies: `bazel run //:gazelle`.
+load("@rules_rs//rs:rust_binary.bzl", "rust_binary")
+load("@rules_rs//rs:rust_test.bzl", "rust_test")
+
+# The imports of external crates, by the name of the library:
+#
+# gazelle:resolve rs aes @distroless_tool_crates//:aes
+# gazelle:resolve rs base64 @distroless_tool_crates//:base64
+# gazelle:resolve rs bstr @distroless_tool_crates//:bstr
+# gazelle:resolve rs bzip2 @distroless_tool_crates//:bzip2
+# gazelle:resolve rs cap_std @distroless_tool_crates//:cap-std
+# gazelle:resolve rs cbc @distroless_tool_crates//:cbc
+# gazelle:resolve rs flate2 @distroless_tool_crates//:flate2
+# gazelle:resolve rs hmac @distroless_tool_crates//:hmac
+# gazelle:resolve rs lzma_rust2 @distroless_tool_crates//:lzma-rust2
+# gazelle:resolve rs pbkdf2 @distroless_tool_crates//:pbkdf2
+# gazelle:resolve rs pgp @distroless_tool_crates//:pgp
+# gazelle:resolve rs rand @distroless_tool_crates//:rand
+# gazelle:resolve rs regex @distroless_tool_crates//:regex
+# gazelle:resolve rs rustls_native_certs @distroless_tool_crates//:rustls-native-certs
+# gazelle:resolve rs serde @distroless_tool_crates//:serde
+# gazelle:resolve rs serde_json @distroless_tool_crates//:serde_json
+# gazelle:resolve rs sha1 @distroless_tool_crates//:sha1
+# gazelle:resolve rs sha2 @distroless_tool_crates//:sha2
+# gazelle:resolve rs tempfile @distroless_tool_crates//:tempfile
+# gazelle:resolve rs unicode_normalization @distroless_tool_crates//:unicode-normalization
+# gazelle:resolve rs ureq @distroless_tool_crates//:ureq
+# gazelle:resolve rs yaml_rust2 @distroless_tool_crates//:yaml-rust2
+# gazelle:resolve rs zstd @distroless_tool_crates//:zstd
+
+rust_binary(
+    name = "distroless-tool",
+    srcs = [
+        "src/apt/fetch.rs",
+        "src/apt/index.rs",
+        "src/apt/manifest.rs",
+        "src/apt/mod.rs",
+        "src/apt/proxy.rs",
+        "src/apt/release.rs",
+        "src/apt/resolve.rs",
+        "src/apt/solve.rs",
+        "src/apt/yaml.rs",
+        "src/archive.rs",
+        "src/certs/der.rs",
+        "src/certs/keystore.rs",
+        "src/certs/mod.rs",
+        "src/cli/commands.rs",
+        "src/cli/contents.rs",
+        "src/cli/extract.rs",
+        "src/cli/flags.rs",
+        "src/cli/mod.rs",
+        "src/control.rs",
+        "src/debver.rs",
+        "src/etcfiles.rs",
+        "src/glob.rs",
+        "src/json.rs",
+        "src/layer.rs",
+        "src/locale.rs",
+        "src/lock.rs",
+        "src/main.rs",
+        "src/pgp/clearsign.rs",
+        "src/pgp/keyring.rs",
+        "src/pgp/mod.rs",
+        "src/rootfs/load.rs",
+        "src/rootfs/mod.rs",
+        "src/rootfs/status.rs",
+        "src/rootfs/usrmerge.rs",
+        "src/tar.rs",
+        "src/time.rs",
+        "src/util.rs",
+    ],
+    crate_name = "distroless_tool",
+    crate_root = "src/main.rs",
+    edition = "2024",
+    deps = [
+        "@distroless_tool_crates//:aes",
+        "@distroless_tool_crates//:base64",
+        "@distroless_tool_crates//:bstr",
+        "@distroless_tool_crates//:bzip2",
+        "@distroless_tool_crates//:cap-std",
+        "@distroless_tool_crates//:cbc",
+        "@distroless_tool_crates//:flate2",
+        "@distroless_tool_crates//:hmac",
+        "@distroless_tool_crates//:lzma-rust2",
+        "@distroless_tool_crates//:pbkdf2",
+        "@distroless_tool_crates//:pgp",
+        "@distroless_tool_crates//:regex",
+        "@distroless_tool_crates//:rustls-native-certs",
+        "@distroless_tool_crates//:serde",
+        "@distroless_tool_crates//:serde_json",
+        "@distroless_tool_crates//:sha1",
+        "@distroless_tool_crates//:sha2",
+        "@distroless_tool_crates//:tempfile",
+        "@distroless_tool_crates//:unicode-normalization",
+        "@distroless_tool_crates//:ureq",
+        "@distroless_tool_crates//:yaml-rust2",
+        "@distroless_tool_crates//:zstd",
+    ],
+)
+
+rust_test(
+    name = "distroless-tool_test",
+    srcs = [
+        "src/apt/fetch.rs",
+        "src/apt/index.rs",
+        "src/apt/manifest.rs",
+        "src/apt/mod.rs",
+        "src/apt/proxy.rs",
+        "src/apt/release.rs",
+        "src/apt/resolve.rs",
+        "src/apt/solve.rs",
+        "src/apt/tests.rs",
+        "src/apt/yaml.rs",
+        "src/archive.rs",
+        "src/certs/der.rs",
+        "src/certs/keystore.rs",
+        "src/certs/mod.rs",
+        "src/cli/commands.rs",
+        "src/cli/contents.rs",
+        "src/cli/extract.rs",
+        "src/cli/flags.rs",
+        "src/cli/mod.rs",
+        "src/cli/tests.rs",
+        "src/control.rs",
+        "src/debver.rs",
+        "src/etcfiles.rs",
+        "src/glob.rs",
+        "src/json.rs",
+        "src/layer.rs",
+        "src/locale.rs",
+        "src/lock.rs",
+        "src/main.rs",
+        "src/pgp/clearsign.rs",
+        "src/pgp/keyring.rs",
+        "src/pgp/mod.rs",
+        "src/pgp/tests.rs",
+        "src/rootfs/load.rs",
+        "src/rootfs/mod.rs",
+        "src/rootfs/status.rs",
+        "src/rootfs/tests.rs",
+        "src/rootfs/usrmerge.rs",
+        "src/tar.rs",
+        "src/testutil.rs",
+        "src/time.rs",
+        "src/util.rs",
+    ],
+    # Gazelle does not see `include_bytes!` and `include_str!`.
+    compile_data = glob(["testdata/*"]),
+    crate_name = "distroless_tool",
+    crate_root = "src/main.rs",
+    edition = "2024",
+    deps = [
+        "@distroless_tool_crates//:aes",
+        "@distroless_tool_crates//:base64",
+        "@distroless_tool_crates//:bstr",
+        "@distroless_tool_crates//:bzip2",
+        "@distroless_tool_crates//:cap-std",
+        "@distroless_tool_crates//:cbc",
+        "@distroless_tool_crates//:flate2",
+        "@distroless_tool_crates//:hmac",
+        "@distroless_tool_crates//:lzma-rust2",
+        "@distroless_tool_crates//:pbkdf2",
+        "@distroless_tool_crates//:pgp",
+        "@distroless_tool_crates//:rand",
+        "@distroless_tool_crates//:regex",
+        "@distroless_tool_crates//:rustls-native-certs",
+        "@distroless_tool_crates//:serde",
+        "@distroless_tool_crates//:serde_json",
+        "@distroless_tool_crates//:sha1",
+        "@distroless_tool_crates//:sha2",
+        "@distroless_tool_crates//:tempfile",
+        "@distroless_tool_crates//:unicode-normalization",
+        "@distroless_tool_crates//:ureq",
+        "@distroless_tool_crates//:yaml-rust2",
+        "@distroless_tool_crates//:zstd",
+    ],
+)

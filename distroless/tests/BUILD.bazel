@@ -3,6 +3,9 @@ load(":etc_test.bzl", "etc_tests")
 load(":package_files_test.bzl", "package_files_tests")
 load(":rootfs_test.bzl", "rootfs_tests")
 
+# Only the tests load the `.bzl` files here, so Gazelle must not add targets for them.
+# gazelle:lang rs
+
 exports_files(["ca.crt"])
 
 bzl_library(
