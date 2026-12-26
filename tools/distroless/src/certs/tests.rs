@@ -101,8 +101,8 @@ fn certificates() {
         (two, Ok(2)),
         (Vec::new(), Err("no certificates")),
         (
-            b"-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n".to_vec(),
-            Err("PRIVATE KEY"),
+            b"-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n".to_vec(),
+            Err("PUBLIC KEY"),
         ),
         (
             format!("{AMAZON}-----BEGIN CERTIFICATE-----\n!\n-----END CERTIFICATE-----\n").into(),
