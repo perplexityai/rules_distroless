@@ -1,0 +1,15 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: Test
+Suite: stable
+- - dash
+SHA256:
+ abc 1 main/Packages
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQQuon3jXjtCwREYdlAtr2M65xracQUCZZIAgAAKCRAtr2M65xra
+cQRoAQDc4xfZe7evY4g524EnNzQ82rlRws7BRGP9D2c4J5QNUwEAwuP4+90YZWTw
+je7QvaASNpkISJvgr3BlWvRlF7GmSgE=
+=6u6H
+-----END PGP SIGNATURE-----

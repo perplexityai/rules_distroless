@@ -227,38 +227,17 @@ fn sparse_files() {
 
 #[test]
 fn sparse_files_of_gnu_tar() {
-    let dir = crate::testutil::TempDir::new();
-    let path = dir.path("sparse");
-    let f = std::fs::File::create(&path).unwrap();
-    f.set_len(1 << 20).unwrap();
-    {
-        use std::io::{Seek, SeekFrom};
-        let mut f = &f;
-        for i in 0..10 {
-            f.seek(SeekFrom::Start(i * 90_000)).unwrap();
-            f.write_all(b"data").unwrap();
-        }
+    let mut want = vec![0; 1 << 20];
+    for i in 0..10 {
+        want[i * 90_000..][..4].copy_from_slice(b"data");
     }
-    let want = std::fs::read(&path).unwrap();
-    for format in [
-        &["--format=gnu"][..],
-        &["--format=pax", "--sparse-version=0.0"],
-        &["--format=pax", "--sparse-version=0.1"],
-        &["--format=pax", "--sparse-version=1.0"],
-    ] {
-        let out = std::process::Command::new("tar")
-            .args(["-c", "-S", "-C", &dir.path("")])
-            .args(format)
-            .arg("sparse")
-            .output();
-        let Ok(out) = out.as_ref().map(|out| &out.stdout) else {
-            return;
-        };
-        if out.is_empty() {
-            return; // Another tar than that of GNU.
-        }
-        let got = read(out).unwrap();
-        assert_eq!(got[0].0.name, "sparse", "{format:?}");
-        assert!(got[0].1 == want, "{format:?}: the content is not the same");
+    let archives = crate::testutil::fixtures(include_str!("../testdata/gnu-tar.txt"));
+    assert_eq!(archives.len(), 4);
+    for (format, data) in archives {
+        assert!(data.len() < want.len(), "{format}: the file is not sparse");
+        let got = read(&data).unwrap();
+        assert_eq!(got.len(), 1, "{format}");
+        assert_eq!(got[0].0.name, "sparse", "{format}");
+        assert!(got[0].1 == want, "{format}: the content is not the same");
     }
 }

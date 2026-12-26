@@ -24,6 +24,8 @@ cc_test(
     name = "zlib_test",
     size = "small",
     srcs = ["zlib_test.c"],
+    # Only libz has to be a shared library. That of the C++ runtime may not be found.
+    linkstatic = True,
     # The C++ toolchain is that of the host, which may not match the remote one.
     tags = ["no-remote-exec"],
     target_compatible_with = [

@@ -1,7 +1,7 @@
 //! Writes trust stores for Java.
 
 use aes::cipher::{BlockModeEncrypt, KeyIvInit, block_padding::Pkcs7};
-use hmac::{Hmac, KeyInit, Mac};
+use hmac::{Hmac, Mac, digest::KeyInit};
 use sha1::Sha1;
 use sha2::{Digest, Sha256};
 use unicode_normalization::UnicodeNormalization;
@@ -127,7 +127,8 @@ impl Keystore {
         let Ok(cipher) = cbc::Encryptor::<aes::Aes256>::new_from_slices(&key, iv) else {
             unreachable!("the lengths of the key and of the block are constant")
         };
-        let encrypted = cipher.encrypt_padded_vec::<Pkcs7>(&encode(der::SEQUENCE, &bags.concat()));
+        let bags = encode(der::SEQUENCE, &bags.concat());
+        let encrypted = cipher.encrypt_padded_vec::<Pkcs7>(&bags);
         let kdf = sequence(&[
             &encode(der::OCTET_STRING, salt),
             &encode_int(ITERATIONS),
@@ -152,7 +153,7 @@ impl Keystore {
         let safe = sequence(&[&content(ENCRYPTED_DATA, &encrypted)]);
 
         let key = mac_key(&password_bmp, mac_salt, ITERATIONS);
-        let Ok(mac) = Hmac::<Sha256>::new_from_slice(&key) else {
+        let Ok(mac) = <Hmac<Sha256> as KeyInit>::new_from_slice(&key) else {
             unreachable!("a key can have any length")
         };
         let mac = mac.chain_update(&safe).finalize().into_bytes();

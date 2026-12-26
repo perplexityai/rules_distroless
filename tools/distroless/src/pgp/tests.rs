@@ -1,4 +1,3 @@
-use std::process::{Command, Stdio};
 use std::sync::LazyLock;
 
 use pgp::armor::{self, BlockType};
@@ -492,67 +491,32 @@ fn keyring_formats() {
     assert!(Keyring::default().add_file("does-not-exist").is_err());
 }
 
-/// Checks files that GnuPG made.
+/// Checks files that GnuPG made, with testdata/generate.sh.
 #[test]
 fn gnupg() {
-    let home = TempDir::new();
-    let dir = home.path("");
-    let run = |stdin: &str, args: &[&str]| -> Option<Vec<u8>> {
-        let mut child = Command::new("gpg")
-            .args([
-                "--homedir",
-                &dir,
-                "--batch",
-                "--quiet",
-                "--pinentry-mode",
-                "loopback",
-                "--passphrase",
-                "",
-            ])
-            .args(args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
-            .ok()?;
-        std::io::Write::write_all(&mut child.stdin.take()?, stdin.as_bytes()).ok()?;
-        let out = child.wait_with_output().ok()?;
-        out.status.success().then_some(out.stdout)
-    };
-    let made = run(
-        "",
-        &[
-            "--quick-generate-key",
-            "test@example.com",
-            "rsa3072",
-            "sign",
-            "0",
-        ],
-    );
-    let Some(public) = made.and_then(|_| run("", &["--export"])) else {
-        eprintln!("gpg does not work here");
-        return;
-    };
+    let key = include_bytes!("../../testdata/gnupg.asc");
+    let inline = include_bytes!("../../testdata/gnupg.InRelease");
     let mut keys = Keyring::default();
-    keys.add(&public).unwrap();
-    let now = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() as i64;
-    let opts = Options {
-        now,
-        at_signing: false,
-    };
-    keys.verify_inline(&run(TEXT, &["--clearsign"]).unwrap(), opts)
-        .unwrap();
-    for args in [
-        &["--detach-sign"][..],
-        &["--detach-sign", "--armor"],
-        &["--detach-sign", "--textmode"],
+    keys.add(key).unwrap();
+    let text = keys.verify_inline(inline, NOW).unwrap();
+    assert_eq!(String::from_utf8(text).unwrap(), TEXT.trim_end());
+    want_error(
+        keys.verify_inline(&replace(inline, "stable", "sid"), NOW),
+        "the signature is invalid",
+    );
+    for armored in [
+        &include_bytes!("../../testdata/gnupg.sig.asc")[..],
+        include_bytes!("../../testdata/gnupg.text.sig.asc"),
     ] {
-        keys.verify_detached(TEXT.as_bytes(), &run(TEXT, args).unwrap(), opts)
-            .unwrap();
+        for signature in [armored, &dearmor(armored).unwrap()] {
+            keys.verify_detached(TEXT.as_bytes(), signature, NOW)
+                .unwrap();
+            want_error(
+                keys.verify_detached(b"other text", signature, NOW),
+                "the signature is invalid",
+            );
+        }
     }
-    let _ = Command::new("gpgconf")
-        .args(["--homedir", &dir, "--kill", "all"])
-        .status();
 }
 
 /// Files like pubring.gpg have a trust packet after every other one.

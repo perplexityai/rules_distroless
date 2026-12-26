@@ -66,19 +66,30 @@ fn compares() {
 
 #[test]
 fn compares_like_dpkg() {
-    let dpkg = |args: &[&str]| std::process::Command::new("dpkg").args(args).status();
-    if dpkg(&["--compare-versions", "1", "=", "1"]).is_err() {
-        return; // dpkg is not installed.
-    }
-    let versions = [
-        "1", "1~", "1~~", "1-1", "1-1~a", "1:0", "0:1", "1.0", "1.00", "1.a", "1.+", "1+b", "1a1",
-        "1a01", "1.-1", "01", "1-0", "1.0-0~",
+    // `dpkg --compare-versions` 1.22.22 says that the versions of a line are equal, and
+    // lower than those of the next line.
+    let sorted: &[&[&str]] = &[
+        &["1~~"],
+        &["1~"],
+        &["1", "0:1", "01", "1-0"],
+        &["1-1~a"],
+        &["1-1"],
+        &["1a1", "1a01"],
+        &["1+b"],
+        &["1.0-0~"],
+        &["1.0", "1.00"],
+        &["1.-1"],
+        &["1.a"],
+        &["1.+"],
+        &["1:0"],
     ];
-    for a in versions {
-        for b in versions {
-            for op in ["<<", "="] {
-                let want = dpkg(&["--compare-versions", a, op, b]).unwrap().success();
-                assert_eq!(satisfies(a, op, b), want, "{a} {op} {b}");
+    for (i, same) in sorted.iter().enumerate() {
+        for (j, others) in sorted.iter().enumerate() {
+            for a in *same {
+                for b in *others {
+                    assert_eq!(satisfies(a, "<<", b), i < j, "{a} << {b}");
+                    assert_eq!(satisfies(a, "=", b), i == j, "{a} = {b}");
+                }
             }
         }
     }

@@ -25,6 +25,41 @@ impl TempDir {
     }
 }
 
+/// Reads the files in a text of testdata/generate.sh, which describes the format. Every file
+/// starts with a line like `== name`.
+pub fn fixtures(text: &'static str) -> Vec<(&'static str, Vec<u8>)> {
+    text.split("\n== ")
+        .skip(1)
+        .map(|file| {
+            let (name, text) = file.split_once('\n').unwrap();
+            (name, unescape(&text.replace('\n', "")))
+        })
+        .collect()
+}
+
+fn unescape(mut text: &str) -> Vec<u8> {
+    let mut out = Vec::new();
+    while let Some(c) = text.chars().next() {
+        if let Some(rest) = text.strip_prefix("\\n") {
+            out.push(b'\n');
+            text = rest;
+        } else if let Some(rest) = text.strip_prefix("\\x") {
+            let (byte, rest) = rest.split_at(2);
+            out.push(u8::from_str_radix(byte, 16).unwrap());
+            text = rest;
+        } else if let Some(rest) = text.strip_prefix('{') {
+            let (zeros, rest) = rest.split_once('}').unwrap();
+            out.resize(out.len() + zeros.parse::<usize>().unwrap(), 0);
+            text = rest;
+        } else {
+            assert!(c.is_ascii() && c != '\\', "invalid text: {c:?}");
+            out.push(c as u8);
+            text = &text[1..];
+        }
+    }
+    out
+}
+
 /// The modification time of entries.
 pub const TIME: i64 = 1_700_000_000;
 

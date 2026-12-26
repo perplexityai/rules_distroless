@@ -136,12 +136,24 @@ fn deadline() {
     };
     want_error(expired.get(&server.url, None), "deadline exceeded");
     assert_eq!(server.count("/"), 0);
-    let slow = Fetcher {
-        backoff: Duration::from_secs(60),
-        deadline: Some(Instant::now() + Duration::from_millis(300)),
-        ..fetcher()
-    };
-    want_error(slow.get(&server.url, None), "deadline exceeded");
+}
+
+#[test]
+fn retry_wait() {
+    fn check(now: Instant) {
+        let mut f = Fetcher {
+            backoff: Duration::from_secs(60),
+            ..fetcher()
+        };
+        assert_eq!(f.retry_wait(1, now), Duration::from_secs(60));
+        assert_eq!(f.retry_wait(3, now), Duration::from_secs(240));
+        f.deadline = Some(now + Duration::from_secs(90));
+        assert_eq!(f.retry_wait(1, now), Duration::from_secs(60));
+        assert_eq!(f.retry_wait(3, now), Duration::from_secs(90));
+        f.deadline = Some(now);
+        assert_eq!(f.retry_wait(1, now), Duration::ZERO);
+    }
+    check(Instant::now());
 }
 
 #[test]

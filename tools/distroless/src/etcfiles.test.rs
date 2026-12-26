@@ -98,9 +98,9 @@ fn os_release_files() {
         os_release,
         &[
             (
-                r#"{"NAME": "Debian GNU/Linux", "ID": "debian", "VERSION_ID": 12, "V": 1.10, "QUOTED": "\"a b\"", "SHELL": "$x \"y\" `z` \\", "EMPTY": "", "URL": "https://example.com/?a"}"#,
+                r#"{"NAME": "Debian GNU/Linux", "ID": "debian", "VERSION_ID": 12, "V": 1.5, "QUOTED": "\"a b\"", "SHELL": "$x \"y\" `z` \\", "EMPTY": "", "URL": "https://example.com/?a"}"#,
                 Ok(
-                    "NAME=\"Debian GNU/Linux\"\nID=debian\nVERSION_ID=12\nV=1.10\nQUOTED=\"a b\"\nSHELL=\"\\$x \\\"y\\\" \\`z\\` \\\\\"\nEMPTY=\nURL=\"https://example.com/?a\"\n",
+                    "NAME=\"Debian GNU/Linux\"\nID=debian\nVERSION_ID=12\nV=1.5\nQUOTED=\"a b\"\nSHELL=\"\\$x \\\"y\\\" \\`z\\` \\\\\"\nEMPTY=\nURL=\"https://example.com/?a\"\n",
                 ),
             ),
             (r#"{"A B": "x"}"#, Err(r#"invalid key "A B""#)),

@@ -272,12 +272,17 @@ impl Fetcher {
             if !failure.retry || attempt == ATTEMPTS {
                 return Err(failure.error);
             }
-            let mut wait = self.backoff * (1 << (attempt - 1));
-            if let Some(deadline) = self.deadline {
-                wait = wait.min(deadline.saturating_duration_since(Instant::now()));
-            }
-            std::thread::sleep(wait);
+            std::thread::sleep(self.retry_wait(attempt, Instant::now()));
             self.check_deadline()?;
+        }
+    }
+
+    /// The time to wait after a failed attempt. It never goes past the deadline.
+    fn retry_wait(&self, attempt: u32, now: Instant) -> Duration {
+        let wait = self.backoff * (1 << (attempt - 1));
+        match self.deadline {
+            Some(deadline) => wait.min(deadline.saturating_duration_since(now)),
+            None => wait,
         }
     }
 

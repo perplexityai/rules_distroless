@@ -1,33 +1,31 @@
 # `rules_distroless`
 
-Bazel rules that make the root file system of a container image from Debian or Ubuntu
-packages, without a `Dockerfile`, and without `apt` or `dpkg` on the machine. They
-replace commands such as `apt-get install`, `useradd` or `update-ca-certificates`.
+Bazel rules that make the root file system of a container image from Debian or Ubuntu packages, without a `Dockerfile`, and without `apt` or `dpkg` on the machine.
+They replace commands such as `apt-get install`, `useradd` or `update-ca-certificates`.
 
 > [!CAUTION]
-> `main` has version 2, which has another API than the releases up to 0.x. See
-> [Changes from version 1](#changes-from-version-1).
+> `main` has version 2, which has another API than the releases up to 0.x.
+> See [Changes from version 1](#changes-from-version-1).
 
 ## Overview
 
-- `bazel run @<name>//:lock` resolves the packages in a manifest, checks the signatures of
-  the repositories, and writes a lockfile. Only this command needs the package indices.
-- The module extension reads the lockfile, and never uses the network. Each package set has
-  one repository with the targets, and one per architecture with the packages. A build for
-  `amd64` does not download the packages for `arm64`.
-- All rules run one static binary, [`distroless-tool`](tools/distroless/README.md). Bazel
-  downloads a prebuilt one for the execution platform, or uses [your own](#toolchain). The
-  rules need no shell, `tar`, `awk` or Java.
-- The layers are reproducible. Two packages with different files at the same path are an
-  error, unless you allow it.
+- `bazel run @<name>//:lock` resolves the packages in a manifest, checks the signatures of the repositories, and writes a lockfile.
+  Only this command needs the package indices.
+- The module extension reads the lockfile, and never uses the network.
+  Each package set has one repository with the targets, and one per architecture with the packages.
+  A build for `amd64` does not download the packages for `arm64`.
+- All rules run one static binary, [`distroless-tool`](tools/distroless/README.md).
+  Bazel downloads a prebuilt one for the execution platform, or uses [your own](#toolchain).
+  The rules need no shell, `tar`, `awk` or Java.
+- The layers are reproducible.
+  Two packages with different files at the same path are an error, unless you allow it.
 
 It works with Bazel 9 and later, on Linux and macOS.
 
 ## Setup
 
-The module is `perplexity_rules_distroless`, since `rules_distroless` in the Bazel Central
-Registry is the project that this one is a fork of. Until version 2 is released, add this to
-`MODULE.bazel`, with the commit that you want to use:
+The module is `perplexity_rules_distroless`, since `rules_distroless` in the Bazel Central Registry is the project that this one is a fork of.
+Until version 2 is released, add this to `MODULE.bazel`, with the commit that you want to use:
 
 ```starlark
 bazel_dep(name = "perplexity_rules_distroless", version = "2.0.0")
@@ -38,12 +36,12 @@ git_override(
 )
 ```
 
-To keep `@rules_distroless` in existing `load` statements, add
-`repo_name = "rules_distroless"` to `bazel_dep`.
+To keep `@rules_distroless` in existing `load` statements, add `repo_name = "rules_distroless"` to `bazel_dep`.
 
 ## Packages
 
-1. Write a manifest, for example `bookworm.yaml`. The paths of the keys are relative to it.
+1. Write a manifest, for example `bookworm.yaml`.
+   The paths of the keys are relative to it.
 
    ```yaml
    sources:
@@ -77,7 +75,8 @@ To keep `@rules_distroless` in existing `load` statements, add
    use_repo(apt, "bookworm")
    ```
 
-3. Create the lockfile, and commit it. Do the same after each change of the manifest.
+3. Create the lockfile, and commit it.
+   Do the same after each change of the manifest.
 
    ```shell
    bazel run @bookworm//:lock
@@ -98,28 +97,26 @@ To keep `@rules_distroless` in existing `load` statements, add
 
 These targets are for the architecture of the target platform:
 
-| Target | Content |
-| --- | --- |
-| `@bookworm//:rootfs` | All packages in one layer, with the list of packages |
-| `@bookworm//:layers` | All layers of the manifest, in order |
-| `@bookworm//:layer_<name>` | One layer of the manifest |
-| `@bookworm//:dpkg_status` | A layer with the list of packages, to use with `layers` |
-| `@bookworm//:packages` | The `.deb` files of all packages |
-| `@bookworm//<package>` | The `.deb` files of a package and its dependencies |
-| `@bookworm//<package>:deb` | Only the `.deb` file of the package |
+| Target                     | Content                                                 |
+| -------------------------- | ------------------------------------------------------- |
+| `@bookworm//:rootfs`       | All packages in one layer, with the list of packages    |
+| `@bookworm//:layers`       | All layers of the manifest, in order                    |
+| `@bookworm//:layer_<name>` | One layer of the manifest                               |
+| `@bookworm//:dpkg_status`  | A layer with the list of packages, to use with `layers` |
+| `@bookworm//:packages`     | The `.deb` files of all packages                        |
+| `@bookworm//<package>`     | The `.deb` files of a package and its dependencies      |
+| `@bookworm//<package>:deb` | Only the `.deb` file of the package                     |
 
-For a fixed architecture, use `@bookworm//amd64:rootfs` or `@bookworm//amd64:<package>`,
-for example. `@bookworm//:defs.bzl` has `PACKAGES`, `LAYERS` and `LOCK`, to use in
-`BUILD` files.
+For a fixed architecture, use `@bookworm//amd64:rootfs` or `@bookworm//amd64:<package>`, for example.
+`@bookworm//:defs.bzl` has `PACKAGES`, `LAYERS` and `LOCK`, to use in `BUILD` files.
 
-The manifest has more options, such as pins, overrides of single packages and sources
-without a signature. They are in the
-[documentation of the tool](tools/distroless/README.md).
+The manifest has more options, such as pins, overrides of single packages and sources without a signature.
+They are in the [documentation of the tool](tools/distroless/README.md).
 
 ### One image layer per group of packages
 
-With `layers` in the manifest, an update of one package only changes its layer. `LAYERS` has
-the labels, so that each one becomes a layer of the image:
+With `layers` in the manifest, an update of one package only changes its layer.
+`LAYERS` has the labels, so that each one becomes a layer of the image:
 
 ```starlark
 load("@bookworm//:defs.bzl", "LAYERS")
@@ -133,25 +130,26 @@ oci_image(
 
 ## Rules
 
-Load these from `@perplexity_rules_distroless//distroless:defs.bzl`. Each one makes a layer.
+Load these from `@perplexity_rules_distroless//distroless:defs.bzl`.
+Each one makes a layer.
 
-| Rule | Content | Example |
-| --- | --- | --- |
-| `rootfs` | Packages and archives, merged into one layer | [ubuntu_snapshot](examples/ubuntu_snapshot) |
-| `flatten` | The same as `rootfs`, with `tars` in place of `srcs` | [flatten](examples/flatten) |
-| `passwd` | `/etc/passwd` | [passwd](examples/passwd) |
-| `group` | `/etc/group` | [group](examples/group) |
-| `home` | Home directories | [home](examples/home) |
-| `os_release` | `/usr/lib/os-release` | [os_release](examples/os_release) |
-| `cacerts` | The CA certificates of a `ca-certificates` package | [cacerts](examples/cacerts) |
-| `java_keystore` | A JKS or PKCS #12 keystore from PEM certificates | [java_keystore](examples/java_keystore) |
-| `locale` | One locale of a `libc-bin` package | [locale](examples/locale) |
-| `dpkg_status` | The list of packages, for `dpkg` and vulnerability scanners | [statusd](examples/statusd) |
+| Rule            | Content                                                     | Example                                     |
+| --------------- | ----------------------------------------------------------- | ------------------------------------------- |
+| `rootfs`        | Packages and archives, merged into one layer                | [ubuntu_snapshot](examples/ubuntu_snapshot) |
+| `flatten`       | The same as `rootfs`, with `tars` in place of `srcs`        | [flatten](examples/flatten)                 |
+| `passwd`        | `/etc/passwd`                                               | [passwd](examples/passwd)                   |
+| `group`         | `/etc/group`                                                | [group](examples/group)                     |
+| `home`          | Home directories                                            | [home](examples/home)                       |
+| `os_release`    | `/usr/lib/os-release`                                       | [os_release](examples/os_release)           |
+| `cacerts`       | The CA certificates of a `ca-certificates` package          | [cacerts](examples/cacerts)                 |
+| `java_keystore` | A JKS or PKCS #12 keystore from PEM certificates            | [java_keystore](examples/java_keystore)     |
+| `locale`        | One locale of a `libc-bin` package                          | [locale](examples/locale)                   |
+| `dpkg_status`   | The list of packages, for `dpkg` and vulnerability scanners | [statusd](examples/statusd)                 |
 
 ### Conflicts
 
-`rootfs` fails if two inputs have different files at the same path. Files that are the same
-are fine, and so are those that a package may replace according to its `Replaces` field.
+`rootfs` fails if two inputs have different files at the same path.
+Files that are the same are fine, and so are those that a package may replace according to its `Replaces` field.
 To allow more, use the narrowest of these:
 
 ```starlark
@@ -191,14 +189,14 @@ toolchain(
 )
 ```
 
-Then add `register_toolchains("//:my_tool_toolchain")` to `MODULE.bazel`. The rules for
-layers and the `lock` target use it, and Bazel does not download the prebuilt binary. See
-[e2e/custom_toolchain](e2e/custom_toolchain).
+Then add `register_toolchains("//:my_tool_toolchain")` to `MODULE.bazel`.
+The rules for layers and the `lock` target use it, and Bazel does not download the prebuilt binary.
+See [e2e/custom_toolchain](e2e/custom_toolchain).
 
 ## C and C++ libraries
 
-`sysroot` makes `cc_library` targets from development packages. It is independent of the
-rules for images, but uses the same lockfiles.
+`sysroot` makes `cc_library` targets from development packages.
+It is independent of the rules for images, but uses the same lockfiles.
 
 ```starlark
 sysroot = use_extension("@perplexity_rules_distroless//sysroot:extensions.bzl", "sysroot")
@@ -209,33 +207,32 @@ sysroot.from_lock(
 use_repo(sysroot, "bookworm_dev")
 ```
 
-Then use for example `@bookworm_dev//amd64:zlib1g-dev` in `deps`. The rules in
-`@perplexity_rules_distroless//sysroot:defs.bzl` import single packages. The repositories of
-`sysroot` always use the prebuilt binary for the host, since repository rules cannot use toolchains.
+Then use for example `@bookworm_dev//amd64:zlib1g-dev` in `deps`.
+The rules in `@perplexity_rules_distroless//sysroot:defs.bzl` import single packages.
+The repositories of `sysroot` always use the prebuilt binary for the host, since repository rules cannot use toolchains.
 
 ## Changes from version 1
 
-| Version 1 | Version 2 |
-| --- | --- |
-| `apt.sources_list`, `apt.install`, `apt.lock` | A manifest, and `apt.from_lock` |
-| `apt.package_override` | `overrides` in the manifest |
-| `apt.package_template`, `make_apt_extension` | Removed. Use `rootfs` with `@<name>//<package>:deb`. |
-| `@<name>//:flat` | `@<name>//:rootfs` |
-| `@<name>//<package>:data`, `:control` | `@<name>//<package>:deb`, which all rules accept |
-| `flatten(deduplicate = True)` | `flatten`, which always does this |
+| Version 1                                         | Version 2                                                                           |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `apt.sources_list`, `apt.install`, `apt.lock`     | A manifest, and `apt.from_lock`                                                     |
+| `apt.package_override`                            | `overrides` in the manifest                                                         |
+| `apt.package_template`, `make_apt_extension`      | Removed. Use `rootfs` with `@<name>//<package>:deb`.                                |
+| `@<name>//:flat`                                  | `@<name>//:rootfs`                                                                  |
+| `@<name>//<package>:data`, `:control`             | `@<name>//<package>:deb`, which all rules accept                                    |
+| `flatten(deduplicate = True)`                     | `flatten`, which always does this                                                   |
 | `dpkg_status`, `dpkg_statusd` in `//apt:defs.bzl` | `dpkg_status` in `//distroless:defs.bzl`, with `format = "status.d"` for the latter |
-| `awk_toolchain` | `distroless_tool_toolchain` |
-| The module `rules_distroless` | `perplexity_rules_distroless` |
-| Libraries in the same repository as the packages | `sysroot.from_lock` |
+| `awk_toolchain`                                   | `distroless_tool_toolchain`                                                         |
+| The module `rules_distroless`                     | `perplexity_rules_distroless`                                                       |
+| Libraries in the same repository as the packages  | `sysroot.from_lock`                                                                 |
 
-Lockfiles of version 1 do not work. Write a manifest, and run the `lock` target.
+Lockfiles of version 1 do not work.
+Write a manifest, and run the `lock` target.
 
-By default, all entries of a layer now have the modification time 0. Use
-`time = "preserve"` to keep that of the inputs.
+By default, all entries of a layer now have the modification time 0. Use `time = "preserve"` to keep that of the inputs.
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The project is a fork of
-[bazel-contrib/rules_distroless](https://github.com/bazel-contrib/rules_distroless).
+The project is a fork of [bazel-contrib/rules_distroless](https://github.com/bazel-contrib/rules_distroless).

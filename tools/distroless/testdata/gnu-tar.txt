@@ -1,0 +1,201 @@
+# A sparse file in the formats of tar (GNU tar) 1.35, from generate.sh.
+== gnu
+sparse{94}
+0000644{1}
+0000000{1}
+0000000{1}
+00000120000{1}
+14524770400{1}
+022305{1}
+ S{100}
+ustar  {1}
+root{28}
+root{85}
+00000000000{1}
+00000010000{1}
+00000250000{1}
+00000010000{1}
+00000530000{1}
+00000010000{1}
+00001010000{1}
+00000010000{1}
+\x0100004000000{18}
+00001270000{1}
+00000010000{1}
+00001550000{1}
+00000010000{1}
+00002030000{1}
+00000010000{1}
+00002310000{1}
+00000010000{1}
+00002570000{1}
+00000010000{1}
+00003050000{1}
+00000010000{1}
+00004000000{1}
+00000000000{345}
+data{8076}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{10220}
+== 0.0
+pax{97}
+0000644{1}
+0000000{1}
+0000000{1}
+00000001226{1}
+14524770400{1}
+006633{1}
+ x{100}
+ustar{1}
+00{247}
+27 GNU.sparse.size=1048576\n
+27 GNU.sparse.numblocks=11\n
+23 GNU.sparse.offset=0\n
+28 GNU.sparse.numbytes=4096\n
+27 GNU.sparse.offset=86016\n
+28 GNU.sparse.numbytes=4096\n
+28 GNU.sparse.offset=176128\n
+28 GNU.sparse.numbytes=4096\n
+28 GNU.sparse.offset=266240\n
+28 GNU.sparse.numbytes=4096\n
+28 GNU.sparse.offset=356352\n
+28 GNU.sparse.numbytes=4096\n
+28 GNU.sparse.offset=446464\n
+28 GNU.sparse.numbytes=4096\n
+28 GNU.sparse.offset=536576\n
+28 GNU.sparse.numbytes=4096\n
+28 GNU.sparse.offset=626688\n
+28 GNU.sparse.numbytes=4096\n
+28 GNU.sparse.offset=716800\n
+28 GNU.sparse.numbytes=4096\n
+28 GNU.sparse.offset=806912\n
+28 GNU.sparse.numbytes=4096\n
+29 GNU.sparse.offset=1048576\n
+25 GNU.sparse.numbytes=0\n
+{362}
+sparse{94}
+0000644{1}
+0000000{1}
+0000000{1}
+00000120000{1}
+14524770400{1}
+011030{1}
+ 0{100}
+ustar{1}
+00root{28}
+root{211}
+data{8076}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{9196}
+== 0.1
+pax{97}
+0000644{1}
+0000000{1}
+0000000{1}
+00000000337{1}
+14524770400{1}
+006635{1}
+ x{100}
+ustar{1}
+00{247}
+27 GNU.sparse.size=1048576\n
+27 GNU.sparse.numblocks=11\n
+26 GNU.sparse.name=sparse\n
+143 GNU.sparse.map=0,4096,86016,4096,176128,4096,266240,4096,356352,4096,446464,4096,536576,4096,626688,4096,716800,4096,806912,4096,1048576,0\n
+{289}
+./GNUSparseFile.1/sparse{76}
+0000644{1}
+0000000{1}
+0000000{1}
+00000120000{1}
+14524770400{1}
+013733{1}
+ 0{100}
+ustar{1}
+00root{28}
+root{211}
+data{8076}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{9708}
+== 1.0
+pax{97}
+0000644{1}
+0000000{1}
+0000000{1}
+00000000145{1}
+14524770400{1}
+006632{1}
+ x{100}
+ustar{1}
+00{247}
+22 GNU.sparse.major=1\n
+22 GNU.sparse.minor=0\n
+26 GNU.sparse.name=sparse\n
+31 GNU.sparse.realsize=1048576\n
+{411}
+./GNUSparseFile.1/sparse{76}
+0000644{1}
+0000000{1}
+0000000{1}
+00000121000{1}
+14524770400{1}
+013734{1}
+ 0{100}
+ustar{1}
+00root{28}
+root{211}
+11\n
+0\n
+4096\n
+86016\n
+4096\n
+176128\n
+4096\n
+266240\n
+4096\n
+356352\n
+4096\n
+446464\n
+4096\n
+536576\n
+4096\n
+626688\n
+4096\n
+716800\n
+4096\n
+806912\n
+4096\n
+1048576\n
+0\n
+{385}
+data{8076}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{3980}
+data{9196}

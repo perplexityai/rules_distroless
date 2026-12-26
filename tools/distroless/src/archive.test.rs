@@ -70,23 +70,14 @@ fn streams_can_be_concatenated() {
 #[test]
 fn dpkg_deb() {
     let dir = TempDir::new();
-    let root = dir.path("a");
-    std::fs::create_dir_all(dir.path("a/DEBIAN")).unwrap();
-    dir.write(
-        "a/DEBIAN/control",
-        format!("{CONTROL}Maintainer: a <a@example.com>\nDescription: a\n"),
-    );
-    dir.write("a/file", "x");
-    for compression in ["none", "gzip", "xz", "zstd"] {
-        let out = dir.path(&format!("{compression}.deb"));
-        let status = std::process::Command::new("dpkg-deb")
-            .arg(format!("-Z{compression}"))
-            .args(["--root-owner-group", "--build", &root, &out])
-            .output();
-        if status.is_ok_and(|o| o.status.success()) {
-            assert_eq!(names(&out), ["./=", "./file=x"], "{compression}");
-        }
-    }
+    let packages = fixtures(include_str!("../testdata/dpkg-deb.txt"));
+    let [(_, data)] = &packages[..] else {
+        panic!("there is more than one package")
+    };
+    let path = dir.write("a.deb", data);
+    let control = Input::open(&path).unwrap().control.unwrap();
+    assert!(control.control.starts_with(CONTROL.as_bytes()));
+    assert_eq!(names(&path), ["./=", "./file=x"]);
 }
 
 #[test]
