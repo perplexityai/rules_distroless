@@ -1,1 +1,1 @@
-common --experimental_downloader_config=downloader.cfg
+common --downloader_config=downloader.cfg

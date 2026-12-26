@@ -42,7 +42,7 @@ jobs:
       fail-fast: false
       matrix:
         # The lowest supported version is in MODULE.bazel.
-        bazel-version: [7.x, 8.x, 9.x]
+        bazel-version: [9.x]
         os: [macos-15]
         workspace:
           - dir: "."
@@ -71,9 +71,6 @@ jobs:
       - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
         with:
           bazelisk-cache: true
-      - name: Remove the build of the tool
-        if: ${{ matrix.bazel-version == '7.x' && matrix.workspace.name == 'root' }}
-        run: .github/ci/remove-tool-build.sh
       - if: ${{ !matrix.workspace.lock_failure }}
         run: bazel test --test_output=errors //...
         working-directory: ${{ matrix.workspace.dir }}

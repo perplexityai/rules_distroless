@@ -11,10 +11,10 @@ cargo test
 DISTROLESS_TOOL_VERSION=dev cargo build --release --locked
 ```
 
-In this repository, `bazel test //tools/distroless/...` works too, with Bazel 8.5 or
-later. It downloads Rust and, except on Windows, a C compiler. After a change to the
-sources or crates, `bazel run //:gazelle` updates `BUILD.bazel`. A new crate also needs a
-`gazelle:resolve` line there.
+In this repository, `bazel test //tools/distroless/...` works too. It downloads
+Rust and, except on Windows, a C compiler. After a change to the sources or crates,
+`bazel run //:gazelle` updates `BUILD.bazel`. A new crate also needs a `gazelle:resolve`
+line there.
 
 With cargo, the build needs Rust and a C compiler, since the crates for zstd and TLS include C
 code. It needs no system libraries. For a static binary on Linux, build for

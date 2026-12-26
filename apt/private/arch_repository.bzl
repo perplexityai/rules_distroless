@@ -23,10 +23,7 @@ def _arch_repository_impl(rctx):
         json.encode_indent([name + ".deb" for name in packages], indent = "    "),
     ))
 
-    # Bazel < 8.3.0 has no repo_metadata.
-    if hasattr(rctx, "repo_metadata"):
-        return rctx.repo_metadata(reproducible = True)
-    return None
+    return rctx.repo_metadata(reproducible = True)
 
 arch_repository = repository_rule(
     doc = "Downloads the packages of one architecture, at the same time.",

@@ -21,7 +21,7 @@ replace commands such as `apt-get install`, `useradd` or `update-ca-certificates
 - The layers are reproducible. Two packages with different files at the same path are an
   error, unless you allow it.
 
-It works with Bazel 7.4 and later, on Linux and macOS.
+It works with Bazel 9 and later, on Linux and macOS.
 
 ## Setup
 

@@ -12,10 +12,7 @@ def _deb_filemap_impl(rctx):
     rctx.delete(deb_archive.PACKAGE)
     rctx.file("BUILD.bazel", 'exports_files(["filemap.json"], visibility = ["//visibility:public"])\n')
 
-    # Bazel < 8.3.0 has no repo_metadata.
-    if hasattr(rctx, "repo_metadata"):
-        return rctx.repo_metadata(reproducible = True)
-    return None
+    return rctx.repo_metadata(reproducible = True)
 
 deb_filemap = repository_rule(
     doc = "Lists the files of a Debian package. The name has to be that of the `deb_import` with the suffix `_filemap`.",

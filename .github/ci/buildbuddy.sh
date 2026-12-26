@@ -66,7 +66,7 @@ run_tests examples
 stop_bazel
 run_tests e2e/smoke
 # This build is for amd64.
-check_unfetched_repos "[+~]bullseye_arm64$"
+check_unfetched_repos "[+]bullseye_arm64$"
 stop_bazel
 run_tests e2e/custom_toolchain
 check_unfetched_repos "distroless_tool_"
@@ -75,9 +75,4 @@ check_lock_failure e2e/invalid_key "GPG verification failed"
 stop_bazel
 check_lock_failure e2e/no_gpg_keys "signature verification is required by default"
 stop_bazel
-
-# Last, since this edits the root module, which the other workspaces use.
-if [[ "$USE_BAZEL_VERSION" == 7.* ]]; then
-  bash "$root/.github/ci/remove-tool-build.sh"
-fi
 run_tests .

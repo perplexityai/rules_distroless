@@ -471,10 +471,7 @@ def _deb_import_impl(rctx):
         **_LOADS
     ))
 
-    # Bazel < 8.3.0 has no repo_metadata.
-    if hasattr(rctx, "repo_metadata"):
-        return rctx.repo_metadata(reproducible = True)
-    return None
+    return rctx.repo_metadata(reproducible = True)
 
 deb_import = repository_rule(
     doc = """Imports a Debian package for C and C++ toolchains and libraries.

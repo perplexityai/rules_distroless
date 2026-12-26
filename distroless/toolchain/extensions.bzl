@@ -30,10 +30,7 @@ def _distroless_tool_repository_impl(rctx):
     )
     rctx.file("BUILD.bazel", _BUILD.format(toolchain_bzl = Label("//distroless/toolchain:toolchain.bzl")))
 
-    # Bazel < 8.3.0 has no repo_metadata.
-    if hasattr(rctx, "repo_metadata"):
-        return rctx.repo_metadata(reproducible = True)
-    return None
+    return rctx.repo_metadata(reproducible = True)
 
 _distroless_tool_repository = repository_rule(
     implementation = _distroless_tool_repository_impl,

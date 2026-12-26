@@ -150,10 +150,7 @@ def _hub_repository_impl(rctx):
     for name, package_architectures in names.items():
         rctx.file(name + "/BUILD.bazel", _package_build(name, package_architectures))
 
-    # Bazel < 8.3.0 has no repo_metadata.
-    if hasattr(rctx, "repo_metadata"):
-        return rctx.repo_metadata(reproducible = True)
-    return None
+    return rctx.repo_metadata(reproducible = True)
 
 hub_repository = repository_rule(
     implementation = _hub_repository_impl,
