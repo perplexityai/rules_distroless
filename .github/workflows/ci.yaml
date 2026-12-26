@@ -1,4 +1,4 @@
-name: BuildBuddy CI
+name: CI
 
 # Controls when the action will run.
 on:
@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  statuses: read
 
 concurrency:
   # Cancel previous actions from the same PR: https://stackoverflow.com/a/72408109
@@ -19,13 +20,30 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # BuildBuddy runs the Linux tests, from buildbuddy.yaml.
+  buildbuddy:
+    name: BuildBuddy workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 .github/ci/buildbuddy_checks_test.py
+      - name: Wait for BuildBuddy
+        env:
+          # BuildBuddy reports results of a pull request on its head, not on the merge commit.
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/ci/buildbuddy_checks.py
+
   test:
     strategy:
       fail-fast: false
       matrix:
         # The lowest supported version is in MODULE.bazel.
         bazel-version: [7.x, 8.x, 9.x]
-        os: [ubuntu-24.04, macos-15]
+        os: [macos-15]
         workspace:
           - dir: "."
             name: root
@@ -33,9 +51,6 @@ jobs:
             name: examples
           - dir: e2e/smoke
             name: e2e-smoke
-            # A repository that must not exist after the build on Linux, which is for amd64.
-            unfetched_repos: "[+~]bullseye_arm64$"
-            unfetched_repos_os: Linux
           - dir: e2e/custom_toolchain
             name: e2e-custom-toolchain
             unfetched_repos: "distroless_tool_"
@@ -49,8 +64,6 @@ jobs:
     timeout-minutes: 60
     env:
       USE_BAZEL_VERSION: ${{ matrix.bazel-version }}
-      # Only pushes to main may write to the shared cache.
-      CACHE_WRITER: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'perplexityai/rules_distroless' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,37 +71,9 @@ jobs:
       - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
         with:
           bazelisk-cache: true
-      # Without a key, e.g. in a fork, everything runs on the runner.
-      - name: Configure BuildBuddy
-        env:
-          BB_KEY: ${{ env.CACHE_WRITER == 'true' && secrets.BB_RW_KEY || vars.BB_RO_KEY }}
-          BB_CONFIG: ${{ runner.os == 'Linux' && 'rbe' || 'buildbuddy' }}
-        run: |
-          if [[ -z "$BB_KEY" ]]; then
-            echo "::notice::No BuildBuddy key, running without BuildBuddy"
-            exit 0
-          fi
-          cat >> "$HOME/.bazelrc" <<EOF
-          import $GITHUB_WORKSPACE/.github/ci/buildbuddy.bazelrc
-          build --config=$BB_CONFIG
-          build --remote_header=x-buildbuddy-api-key=$BB_KEY
-          build --bes_header=x-buildbuddy-api-key=$BB_KEY
-          build --remote_upload_local_results=$CACHE_WRITER
-          build --build_metadata=COMMIT_SHA=$GITHUB_SHA
-          EOF
-      # The tool, which the rules use as a released binary, needs Bazel 8.5 to build. The
-      # `tool` job tests it with cargo too.
       - name: Remove the build of the tool
         if: ${{ matrix.bazel-version == '7.x' && matrix.workspace.name == 'root' }}
-        run: |
-          sed -i.bak '/^# Builds `\/\/tools\/distroless`/,$d' MODULE.bazel
-          if cmp -s MODULE.bazel MODULE.bazel.bak || grep -q rules_rs MODULE.bazel; then
-            echo "MODULE.bazel still has the build of the tool."
-            exit 1
-          fi
-          sed -i.bak '/^common:.*_CPP_TOOLCHAIN=1$/d' .bazelrc
-          rm MODULE.bazel.bak .bazelrc.bak
-          echo "common --deleted_packages=tools/distroless,tools/platforms" >> .bazelrc.user
+        run: .github/ci/remove-tool-build.sh
       - if: ${{ !matrix.workspace.lock_failure }}
         run: bazel test --test_output=errors //...
         working-directory: ${{ matrix.workspace.dir }}
@@ -109,7 +94,7 @@ jobs:
           test ! -e bullseye.lock.json
         working-directory: ${{ matrix.workspace.dir }}
       - name: Check which repositories the build did not fetch
-        if: ${{ matrix.workspace.unfetched_repos && (!matrix.workspace.unfetched_repos_os || matrix.workspace.unfetched_repos_os == runner.os) }}
+        if: ${{ matrix.workspace.unfetched_repos }}
         env:
           UNFETCHED_REPOS: ${{ matrix.workspace.unfetched_repos }}
         run: |
@@ -185,11 +170,15 @@ jobs:
   # above vary and can't be pinned individually in branch protection rules.
   ci:
     if: ${{ !cancelled() }}
-    needs: [lint, test, tool, windows]
+    needs: [buildbuddy, lint, test, tool, windows]
     runs-on: ubuntu-24.04
     steps:
       - name: Check job results
         run: |
+          if [[ "${{ needs.buildbuddy.result }}" != "success" ]]; then
+            echo "The buildbuddy job failed: ${{ needs.buildbuddy.result }}"
+            exit 1
+          fi
           if [[ "${{ needs.lint.result }}" != "success" ]]; then
             echo "The lint job failed: ${{ needs.lint.result }}"
             exit 1
