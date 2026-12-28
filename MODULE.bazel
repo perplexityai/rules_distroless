@@ -2,7 +2,6 @@ module(
     name = "perplexity_rules_distroless",
     version = "0.0.0",
     bazel_compatibility = [">=9.0.0"],
-    compatibility_level = 2,
 )
 
 bazel_dep(name = "bazel_skylib", version = "1.5.0")
