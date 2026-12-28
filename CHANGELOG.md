@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/perplexityai/rules_distroless/compare/v2.0.0...v2.0.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* remove compatibility_level from the module ([#8](https://github.com/perplexityai/rules_distroless/issues/8)) ([c076b90](https://github.com/perplexityai/rules_distroless/commit/c076b905e3558c0f52151d2e99af315e7e3c315d))
+
 ## 2.0.0 (2026-12-26)
 
 
