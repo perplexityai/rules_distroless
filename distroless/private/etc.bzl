@@ -52,7 +52,7 @@ _os_release = rule(
         mode = mode_attr(),
         path = attr.string(),
         symlink = attr.bool(),
-        **_SPEC
+        **_SPEC,
     ),
     toolchains = TOOLCHAINS,
 )

@@ -20,7 +20,7 @@ def assert_keystore_listing(name, actual, expected):
         outs = ["_{}.listing".format(name)],
         cmd = """
 $(JAVABASE)/bin/keytool -J-Duser.language=en -J-Duser.country=US -J-Duser.timezone=UTC \
-    -list -rfc -keystore $(location {}) -storepass changeit > $@
+    -list -rfc -keystore $(execpath {}) -storepass changeit > $@
 """.format(actual),
         toolchains = [runtime],
     )
