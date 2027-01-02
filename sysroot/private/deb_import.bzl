@@ -468,7 +468,7 @@ def _deb_import_impl(rctx):
         outs = outs,
         foreign_symlinks = foreign_symlinks,
         symlink_outs = symlinks.keys(),
-        **_LOADS
+        **_LOADS,
     ))
 
     return rctx.repo_metadata(reproducible = True)

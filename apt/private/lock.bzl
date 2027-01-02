@@ -103,5 +103,5 @@ def apt_lock(name, manifest, lock, **kwargs):
         # for another execution platform.
         exec_compatible_with = HOST_CONSTRAINTS,
         windows = "@platforms//os:windows" in HOST_CONSTRAINTS,
-        **kwargs
+        **kwargs,
     )
